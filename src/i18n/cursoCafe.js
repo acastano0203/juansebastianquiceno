@@ -247,8 +247,7 @@ export const CURSO_CAFE_MESSAGES = {
       regla: 'Regla de oro: de cada clase sales con una herramienta hecha, no solo con apuntes.',
       cierre: 'No esperes a tener el café perfecto para ordenar tus números y tus papeles. Construyamos, sesión por sesión, tu paquete exportador.',
       cta: 'Quiero mi cupo en la cohorte',
-      whatsapp: '¿Dudas sobre el temario? Pregúntanos por WhatsApp',
-      msgWhatsApp: 'Hola Juan Sebastián, tengo una pregunta sobre el temario del curso de exportación de café',
+      agenda: '¿Dudas sobre el temario? Agenda una sesión',
     },
     paraTi: {
       titulo: 'Este curso es para ti si eres…',
@@ -620,8 +619,7 @@ export const CURSO_CAFE_MESSAGES = {
       regla: 'Golden rule: you leave every class with a finished tool, not just notes.',
       cierre: 'Do not wait for the perfect coffee to get your numbers and paperwork in order. Let’s build your export package, session by session.',
       cta: 'Save my spot in the cohort',
-      whatsapp: 'Questions about the syllabus? Ask us on WhatsApp',
-      msgWhatsApp: 'Hi Juan Sebastián, I have a question about the coffee export course syllabus',
+      agenda: 'Questions about the syllabus? Book a session',
     },
     paraTi: {
       titulo: 'This course is for you if you are…',

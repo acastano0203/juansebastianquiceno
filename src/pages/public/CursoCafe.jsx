@@ -20,14 +20,16 @@ import {
   TaskDone01Icon,
   TeacherIcon,
   Touch01Icon,
-  WhatsappIcon,
 } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE } from '../../config/cursoCafe';
 import { registrarOrigen } from '../../services/academia';
 import { pagoDisponible } from '../../services/pagoCurso';
 import ModalInscripcionCurso from '../../components/public/ModalInscripcionCurso';
-import { Curvas, Revelar, useArriba } from '../../components/academia/comun';
+import { Curvas, useArriba } from '../../components/academia/comun';
+import { Animaciones, Aparecer, AparecerImagen, Elemento, Grupo } from '../../components/ui/Aparecer';
+import AgendaDiagnostico from '../../components/public/AgendaDiagnostico';
+import { ANCLA_AGENDA } from '../../lib/contacto';
 import ReproductorYouTube from '../../components/public/ReproductorYouTube';
 import SiteHeader from '../../components/public/SiteHeader';
 import { classes } from '../../components/ui/Button';
@@ -89,6 +91,14 @@ function BotonComprar({ children, variant = 'gold', size = 'lg', className = '' 
   );
 }
 
+/**
+ * Aparece al entrar en pantalla con la misma animación de la portada (Motion: fundido + desplazamiento corto,
+ * una sola vez, respeta "reducir movimiento"). retraso en milisegundos.
+ */
+function Revelar({ retraso = 0, ...rest }) {
+  return <Aparecer retraso={retraso / 1000} {...rest} />;
+}
+
 function Eyebrow({ children, claro = false }) {
   return <p className={'m-0 text-xs font-semibold tracking-[0.18em] uppercase ' + (claro ? 'text-gold' : 'text-clay')}>{children}</p>;
 }
@@ -147,15 +157,19 @@ function Hero() {
       <div className="relative mx-auto max-w-[1240px]">
         <SiteHeader />
         <div className="grid items-center gap-10 pt-6 md:pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-          <div className="flex min-w-0 flex-col gap-6 animate-[aparecer_.5s_ease-out]">
-            <Eyebrow claro>{h.eyebrow}</Eyebrow>
-            <h1 className="m-0 font-serif text-[36px] leading-[1.06] font-semibold tracking-[-0.01em] text-balance text-white md:text-[56px]">
+          <Grupo className="flex min-w-0 flex-col gap-6" pausa={0.1}>
+            <Elemento>
+              <Eyebrow claro>{h.eyebrow}</Eyebrow>
+            </Elemento>
+            <Elemento as="h1" className="m-0 font-serif text-[36px] leading-[1.06] font-semibold tracking-[-0.01em] text-balance text-white md:text-[56px]">
               {h.titulo}
               <em className="text-gold italic">{h.tituloEm}</em>
               {h.titulo2}
-            </h1>
-            <p className="m-0 max-w-[560px] text-base leading-[1.6] text-pale md:text-[18px]">{h.lead}</p>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            </Elemento>
+            <Elemento as="p" className="m-0 max-w-[560px] text-base leading-[1.6] text-pale md:text-[18px]">
+              {h.lead}
+            </Elemento>
+            <Elemento as="ul" className="m-0 flex list-none flex-col gap-3 p-0">
               {h.puntos.map((p) => (
                 <li key={p} className="flex gap-3 text-[15px] leading-[1.45] text-white">
                   <span className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-gold text-ink">
@@ -164,16 +178,16 @@ function Hero() {
                   {p}
                 </li>
               ))}
-            </ul>
-            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
+            </Elemento>
+            <Elemento className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
               <BotonComprar size="xl" className="whitespace-nowrap">{h.cta}</BotonComprar>
               <p className="m-0 flex items-center gap-2 text-[13px] text-sage">
                 <Lock size={14} aria-hidden="true" />
                 {h.garantias}
               </p>
-            </div>
-          </div>
-          <div className="min-w-0">
+            </Elemento>
+          </Grupo>
+          <AparecerImagen retraso={0.2} className="min-w-0">
             <Video
               id={CURSO_CAFE.videoVenta}
               img={portadaVideo}
@@ -183,7 +197,7 @@ function Hero() {
             >
               <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-3.5 py-2 text-[13px] font-semibold text-ink">{h.video}</span>
             </Video>
-          </div>
+          </AparecerImagen>
         </div>
       </div>
     </section>
@@ -194,14 +208,14 @@ function Cifras() {
   const { t } = useI18n();
   return (
     <section className="px-[22px] py-12 md:px-10 md:py-16">
-      <ul className="mx-auto m-0 grid max-w-[1100px] list-none grid-cols-2 gap-x-6 gap-y-8 p-0 md:grid-cols-4">
+      <Grupo as="ul" pausa={0.12} className="mx-auto m-0 grid max-w-[1100px] list-none grid-cols-2 gap-x-6 gap-y-8 p-0 md:grid-cols-4">
         {t('curso.cifras').map((c) => (
-          <li key={c.valor} className="flex flex-col items-center gap-1 text-center">
+          <Elemento as="li" key={c.valor} className="flex flex-col items-center gap-1 text-center">
             <span className="font-serif text-[36px] leading-none font-semibold text-ink md:text-[44px]">{c.valor}</span>
             <span className="max-w-[200px] text-[13px] leading-[1.4] text-muted md:text-sm">{c.texto}</span>
-          </li>
+          </Elemento>
         ))}
-      </ul>
+      </Grupo>
     </section>
   );
 }
@@ -251,7 +265,7 @@ function Evidencia() {
             const caso = e.casos[i];
             return (
               // Las imágenes traen su propio texto abajo: el título va debajo de la tarjeta, no encima
-              <figure key={c.id} className="m-0 flex flex-col gap-3">
+              <AparecerImagen as="figure" key={c.id} retraso={i * 0.1} className="m-0 flex flex-col gap-3">
                 <Video
                   id={c.id}
                   img={c.img}
@@ -263,7 +277,7 @@ function Evidencia() {
                   <span className="self-start rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-ink uppercase">{caso.badge}</span>
                   <span className="font-serif text-[15px] leading-[1.25] font-semibold text-white md:text-[17px]">{caso.titulo}</span>
                 </figcaption>
-              </figure>
+              </AparecerImagen>
             );
           })}
         </div>
@@ -480,10 +494,10 @@ function Modulos() {
             <ModuloCard key={x.t} modulo={x} i={i} fecha={cohorte?.cortas[i]} />
           ))}
         </ol>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <Revelar className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           <BotonComprar>{m.cta}</BotonComprar>
           <p className="m-0 text-sm font-medium text-muted">{t('curso.modulos.precio', { precio: precioTexto(CURSO_CAFE.precio) })}</p>
-        </div>
+        </Revelar>
       </div>
     </section>
   );
@@ -666,9 +680,9 @@ function Temario() {
           </p>
           <p className="m-0 max-w-[640px] text-[15.5px] leading-[1.6] text-muted">{m.cierre}</p>
           <BotonComprar size="xl">{m.cta}</BotonComprar>
-          <a href={wa(m.msgWhatsApp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-clay underline-offset-4 hover:underline">
-            <Hi icon={WhatsappIcon} size={19} />
-            {m.whatsapp}
+          <a href={ANCLA_AGENDA} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-clay underline-offset-4 hover:underline">
+            <Hi icon={Calendar03Icon} size={19} />
+            {m.agenda}
           </a>
         </Revelar>
       </div>
@@ -711,10 +725,10 @@ function Instructor() {
     <section className="relative overflow-hidden bg-ink px-[22px] py-16 text-white md:px-10 md:py-24">
       <Curvas variante="seccion" />
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-        <Revelar as="figure" className="m-0 flex flex-col gap-3">
+        <AparecerImagen as="figure" className="m-0 flex flex-col gap-3">
           <img src={fotoTrilladora} alt={t('curso.hero.fotoAlt')} loading="lazy" className="block aspect-[4/3] w-full rounded-[32px_96px_32px_6px] border-2 border-gold/40 object-cover shadow-[0_30px_60px_rgba(0,0,0,.35)]" />
           <figcaption className="text-[13px] text-sage">{p.fotoPie}</figcaption>
-        </Revelar>
+        </AparecerImagen>
         <Revelar className="flex flex-col gap-5">
           <Eyebrow claro>{p.eyebrow}</Eyebrow>
           <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-semibold text-balance md:text-[44px]">{p.nombre}</h2>
@@ -763,9 +777,9 @@ function Testimonios({ onVideo }) {
             </Revelar>
           ))}
         </div>
-        <div className="flex justify-center">
+        <Revelar className="flex justify-center">
           <BotonComprar variant="ink">{p.cta}</BotonComprar>
-        </div>
+        </Revelar>
       </div>
     </section>
   );
@@ -971,6 +985,7 @@ export default function CursoCafe() {
   };
   return (
     <Compra.Provider value={() => setModal(true)}>
+    <Animaciones>
     <div className="min-w-0 bg-white text-ink">
       <Hero />
       <Cifras />
@@ -983,12 +998,14 @@ export default function CursoCafe() {
       <Testimonios onVideo={verTestimonio} />
       <Oferta cancelado={cancelado} />
       <Garantia />
+      <AgendaDiagnostico />
       <Preguntas />
       <Cierre />
       <Pie />
       <BarraMovil />
       {modal && <ModalInscripcionCurso onCerrar={() => setModal(false)} />}
     </div>
+    </Animaciones>
     </Compra.Provider>
   );
 }
