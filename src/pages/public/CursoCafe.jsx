@@ -1,6 +1,27 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BadgeCheck, BookOpen, CircleAlert, Clock, Coffee, Gift, Lock, MessageCircle, Play, Scale, ShieldCheck, Store, Users } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  ArrowDown01Icon,
+  Calendar03Icon,
+  Certificate01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  CoffeeBeansIcon,
+  ComputerVideoIcon,
+  Idea01Icon,
+  InformationCircleIcon,
+  Location01Icon,
+  MentoringIcon,
+  NoteEditIcon,
+  Plant02Icon,
+  Target02Icon,
+  TaskDone01Icon,
+  TeacherIcon,
+  Touch01Icon,
+  WhatsappIcon,
+} from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE } from '../../config/cursoCafe';
 import { registrarOrigen } from '../../services/academia';
@@ -251,10 +272,183 @@ function Evidencia() {
   );
 }
 
+const VISTA_PREVIA = 132; // alto (px) del detalle que se ve, difuminado, con la tarjeta cerrada
+
+/**
+ * Módulo del curso: cabecera siempre visible y debajo el detalle, recortado y difuminado.
+ * Al hacer clic se despliega todo con animación de altura; el contenido se mide para que la animación
+ * llegue exacto al final (y se vuelve a medir si cambia el ancho).
+ */
+function ModuloCard({ modulo: x, i, fecha }) {
+  const { t } = useI18n();
+  const m = t('curso.temario');
+  const [abierto, setAbierto] = useState(false);
+  const interior = useRef(null);
+  const [alto, setAlto] = useState(0);
+  useEffect(() => {
+    const el = interior.current;
+    if (!el) return undefined;
+    const medir = () => setAlto(el.scrollHeight);
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const alternar = () => setAbierto((v) => !v);
+  const meta = [t('curso.temario.semana', { n: i + 1 }), fecha].filter(Boolean).join(' · ');
+  return (
+    <Revelar as="li" retraso={(i % 2) * 90} className="min-w-0">
+      {/* Toda la tarjeta abre/cierra con el clic; el botón del pie es el control accesible (teclado y lector) */}
+      <article
+        onClick={alternar}
+        className={
+          'group/mod relative cursor-pointer overflow-hidden rounded-[24px_24px_24px_6px] border bg-white transition-[box-shadow,border-color,transform] duration-300 ' +
+          (abierto
+            ? 'border-gold/70 shadow-[0_26px_56px_rgba(4,20,21,.14)]'
+            : 'border-line shadow-[0_12px_30px_rgba(4,20,21,.05)] hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_22px_46px_rgba(4,20,21,.1)]')
+        }
+      >
+        {/* Franja dorada que crece al abrir */}
+        <span
+          aria-hidden="true"
+          className={'absolute inset-y-0 left-0 w-1 origin-top bg-gradient-to-b from-gold to-clay transition-transform duration-500 ' + (abierto ? 'scale-y-100' : 'scale-y-0')}
+        />
+
+        <header className="flex items-start gap-4 px-5 pt-5 md:px-6 md:pt-6">
+          <span
+            className={
+              'grid size-14 flex-none place-items-center rounded-2xl font-serif text-[22px] font-semibold transition-colors duration-300 ' +
+              (abierto ? 'bg-ink text-gold' : 'bg-mist text-ink group-hover/mod:bg-ink group-hover/mod:text-gold')
+            }
+          >
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-semibold tracking-[0.08em] text-clay uppercase">
+              {t('curso.temario.modulo', { n: i + 1 })}
+              <span aria-hidden="true" className="text-line">
+                |
+              </span>
+              {meta}
+            </span>
+            <h3 className="m-0 font-serif text-[20px] leading-[1.2] font-semibold md:text-[22px]">{x.t}</h3>
+            <span className="flex flex-wrap gap-1.5 pt-0.5">
+              <span className={'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ' + TIPOS[0].chip}>
+                <Hi icon={TeacherIcon} size={12} sw={2} />
+                {m.como.items[0].tipo}
+              </span>
+              <span className={'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ' + TIPOS[1].chip}>
+                <Hi icon={TaskDone01Icon} size={12} sw={2} />
+                {m.como.items[1].tipo}
+              </span>
+              {x.inmersion && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-good px-2 py-0.5 text-[11px] font-bold text-white">
+                  <Hi icon={Plant02Icon} size={12} sw={2} />
+                  {m.inmersion}
+                </span>
+              )}
+            </span>
+          </span>
+        </header>
+
+        {/* Detalle: recortado y difuminado mientras está cerrado */}
+        <div
+          id={`mod-d${i}`}
+          className="relative overflow-hidden transition-[max-height] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
+          style={{ maxHeight: abierto ? alto || 'none' : VISTA_PREVIA }}
+        >
+          <div ref={interior} className="flex flex-col gap-4 px-5 pt-4 pb-2 md:px-6">
+            <p className="m-0 flex gap-2.5 text-[15px] leading-[1.6]">
+              <Hi icon={Target02Icon} size={19} className="mt-0.5 flex-none text-clay" />
+              <span>
+                <strong>{m.objetivo}: </strong>
+                {x.objetivo}
+              </span>
+            </p>
+            <div className="flex flex-col gap-2.5 rounded-2xl bg-mist p-4">
+              <span className="text-[11px] font-bold tracking-[0.1em] text-ink uppercase">
+                {m.como.items[0].tipo} · {m.teoria}
+              </span>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {x.temas.map((tema, k) => (
+                  <li
+                    key={tema}
+                    style={{ transitionDelay: abierto ? `${120 + k * 60}ms` : '0ms' }}
+                    className={
+                      'flex gap-2.5 text-[14.5px] leading-[1.5] transition-[opacity,transform] duration-500 motion-reduce:transition-none ' +
+                      (abierto ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-60')
+                    }
+                  >
+                    <Hi icon={CheckmarkCircle02Icon} size={18} className="mt-px flex-none text-clay" />
+                    {tema}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-1.5 rounded-2xl border-[1.5px] border-dashed border-gold bg-[#FFF8E6] p-4">
+              <span className="text-[11px] font-bold tracking-[0.1em] text-clay uppercase">
+                {m.como.items[1].tipo} · {m.practica}
+              </span>
+              <strong className="flex gap-2.5 font-serif text-[16.5px] leading-[1.3]">
+                <Hi icon={TaskDone01Icon} size={19} className="mt-0.5 flex-none text-clay" />
+                {x.entregable}
+              </strong>
+            </div>
+            <p className="m-0 flex gap-2.5 rounded-2xl bg-line-2 p-4 text-[14px] leading-[1.5]">
+              <Hi icon={NoteEditIcon} size={18} className="mt-px flex-none" />
+              <span>
+                <strong>{m.prepara}: </strong>
+                {x.prepara}
+              </span>
+            </p>
+            {x.inmersion && (
+              <p className="m-0 flex gap-2.5 rounded-2xl bg-good/10 p-4 text-[14px] leading-[1.5]">
+                <Hi icon={Plant02Icon} size={18} className="mt-px flex-none text-good" />
+                <span>
+                  <strong>{m.inmersion}: </strong>
+                  {x.inmersion}
+                </span>
+              </p>
+            )}
+          </div>
+          {/* Difuminado sobre la parte recortada */}
+          <span
+            aria-hidden="true"
+            className={
+              'pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white via-white/85 to-transparent transition-opacity duration-300 ' +
+              (abierto ? 'opacity-0' : 'opacity-100')
+            }
+          />
+        </div>
+
+        <footer className="px-5 pt-1 pb-5 md:px-6 md:pb-6">
+          <button
+            type="button"
+            aria-expanded={abierto}
+            aria-controls={`mod-d${i}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              alternar();
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+          >
+            {abierto ? m.menos : m.ver}
+            <span className={'grid transition-transform duration-300 ' + (abierto ? 'rotate-180' : '')}>
+              <Hi icon={ArrowDown01Icon} size={17} sw={2} />
+            </span>
+          </button>
+        </footer>
+      </article>
+    </Revelar>
+  );
+}
+
 function Modulos() {
   const { t } = useI18n();
   const m = t('curso.modulos');
   const { lecciones, horas, acceso } = CURSO_CAFE;
+  const cohorte = useCohorte();
   const detalles = [
     lecciones && t('curso.modulos.lecciones', { n: lecciones }),
     horas && t('curso.modulos.horas', { n: horas }),
@@ -277,21 +471,206 @@ function Modulos() {
             </p>
           )}
         </Revelar>
-        <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
-          {m.items.map((x, i) => (
-            <Revelar as="li" key={x.t} retraso={(i % 3) * 80} className="flex gap-4 rounded-[22px_22px_22px_6px] border border-line bg-white p-6 transition-transform duration-200 hover:-translate-y-1">
-              <span className="font-serif text-[32px] leading-none font-semibold text-gold">{String(i + 1).padStart(2, '0')}</span>
-              <span className="flex flex-col gap-2">
-                <h3 className="m-0 font-serif text-[19px] leading-[1.25] font-semibold">{x.t}</h3>
-                <p className="m-0 text-[14.5px] leading-[1.6] text-muted">{x.d}</p>
-              </span>
-            </Revelar>
+        <p className="-mt-4 m-0 flex items-center gap-2 text-[14px] font-medium text-clay">
+          <Hi icon={Touch01Icon} size={18} />
+          {m.pista}
+        </p>
+        <ol className="m-0 grid list-none items-start gap-4 p-0 md:gap-5 lg:grid-cols-2">
+          {t('curso.temario.sesiones').map((x, i) => (
+            <ModuloCard key={x.t} modulo={x} i={i} fecha={cohorte?.cortas[i]} />
           ))}
         </ol>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
           <BotonComprar>{m.cta}</BotonComprar>
           <p className="m-0 text-sm font-medium text-muted">{t('curso.modulos.precio', { precio: precioTexto(CURSO_CAFE.precio) })}</p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+const Hi = ({ icon, size = 20, sw = 1.8, className = '' }) => <HugeiconsIcon icon={icon} size={size} strokeWidth={sw} className={className} aria-hidden="true" />;
+
+// Color de cada tipo de aprendizaje (teoría, práctica, acompañamiento), en el orden de t('curso.temario.como.items')
+const TIPOS = [
+  { icon: TeacherIcon, chip: 'bg-ink text-white', caja: 'bg-ink text-gold' },
+  { icon: TaskDone01Icon, chip: 'bg-gold text-ink', caja: 'bg-gold/20 text-clay' },
+  { icon: MentoringIcon, chip: 'bg-clay text-white', caja: 'bg-clay-pale text-clay' },
+];
+
+/** Los 7 viernes de la cohorte (CURSO_CAFE.cohorte.inicio). null si no hay fecha o la cohorte ya empezó. */
+function useCohorte() {
+  const { lang } = useI18n();
+  const iso = CURSO_CAFE.cohorte?.inicio;
+  if (!iso) return null;
+  const [a, m, d] = iso.split('-').map(Number);
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  if (new Date(a, m - 1, d) < hoy) return null;
+  const loc = lang === 'en' ? 'en-US' : 'es-CO';
+  const corta = new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+  const larga = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long' });
+  const dias = Array.from({ length: 7 }, (_, i) => new Date(a, m - 1, d + i * 7));
+  return { cortas: dias.map((x) => corta.format(x)), inicio: larga.format(dias[0]), fin: larga.format(dias[6]) };
+}
+
+/** Plan de estudios de la cohorte en vivo: cómo se aprende, la ruta, las 7 sesiones en detalle e inmersiones */
+function Temario() {
+  const { t } = useI18n();
+  const m = t('curso.temario');
+  const cohorte = useCohorte();
+  return (
+    <section id="temario" className="scroll-mt-4 bg-clay-bg/40 px-[22px] py-16 md:px-10 md:py-24">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-14 md:gap-16">
+        {/* Cabecera + ficha de la cohorte */}
+        <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          <Revelar className="flex flex-col gap-4">
+            <Eyebrow>{m.eyebrow}</Eyebrow>
+            <H2 t1={m.titulo} em={m.tituloEm} />
+            <p className="m-0 text-base leading-[1.65] text-muted md:text-[17px]">{m.intro}</p>
+          </Revelar>
+          <Revelar retraso={120} className="flex flex-col gap-5 rounded-[26px_26px_26px_8px] bg-ink p-6 text-white shadow-[0_24px_50px_rgba(4,20,21,.18)] md:p-7">
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14.5px]">
+              <li className="flex items-start gap-2.5 font-semibold text-gold">
+                <Hi icon={Calendar03Icon} size={19} className="mt-px flex-none" />
+                {cohorte ? t('curso.temario.cohorte', { inicio: cohorte.inicio, fin: cohorte.fin }) : m.cohortePendiente}
+              </li>
+              <li className="flex items-start gap-2.5 text-pale">
+                <Hi icon={Clock01Icon} size={19} className="mt-px flex-none text-gold" />
+                {t('curso.temario.horario', { horario: CURSO_CAFE.cohorte?.horario ?? '' })}
+              </li>
+              <li className="flex items-start gap-2.5 text-pale">
+                <Hi icon={ComputerVideoIcon} size={19} className="mt-px flex-none text-gold" />
+                {m.modalidad}
+              </li>
+            </ul>
+            <dl className="m-0 grid grid-cols-2 gap-3">
+              {m.datos.map((x) => (
+                <div key={x.t} className="flex flex-col gap-1 rounded-2xl bg-white/[.06] p-4">
+                  <dt className="font-serif text-[30px] leading-none font-semibold text-white">{x.v}</dt>
+                  <dd className="m-0 text-[13px] leading-[1.35] text-sage">{x.t}</dd>
+                </div>
+              ))}
+            </dl>
+          </Revelar>
+        </div>
+
+        {/* Teoría, práctica y acompañamiento */}
+        <div className="flex flex-col gap-6">
+          <Revelar>
+            <h3 className="m-0 font-serif text-[24px] leading-[1.2] font-semibold md:text-[28px]">{m.como.titulo}</h3>
+          </Revelar>
+          <div className="grid gap-4 md:grid-cols-3">
+            {m.como.items.map((x, i) => (
+              <Revelar key={x.t} retraso={i * 90} className="flex flex-col gap-3 rounded-[22px_22px_22px_6px] bg-white p-6 shadow-[0_18px_40px_rgba(4,20,21,.06)]">
+                <span className="flex items-center justify-between gap-3">
+                  <span className={'grid size-12 place-items-center rounded-xl ' + TIPOS[i].caja}>
+                    <Hi icon={TIPOS[i].icon} size={24} />
+                  </span>
+                  <span className={'rounded-full px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] uppercase ' + TIPOS[i].chip}>{x.tipo}</span>
+                </span>
+                <h4 className="m-0 font-serif text-[20px] font-semibold">{x.t}</h4>
+                <p className="m-0 text-[15px] leading-[1.6] text-muted">{x.d}</p>
+              </Revelar>
+            ))}
+          </div>
+        </div>
+
+        {/* La ruta: de origen a comprador */}
+        <Revelar className="flex flex-col gap-6 rounded-[26px_26px_26px_8px] border border-line bg-white p-6 md:p-8">
+          <h3 className="m-0 font-serif text-[22px] leading-[1.2] font-semibold md:text-[26px]">{m.ruta.titulo}</h3>
+          <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {m.ruta.etapas.map((x, i) => (
+              <li key={x.t} className="relative flex items-center gap-3 rounded-2xl bg-mist p-4">
+                <span className="grid size-9 flex-none place-items-center rounded-full bg-ink font-serif text-[15px] font-semibold text-gold">{i + 1}</span>
+                <span className="flex flex-col">
+                  <strong className="text-[15px] leading-[1.25]">{x.t}</strong>
+                  <span className="text-[12.5px] text-muted">{x.m}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="m-0 flex gap-3 text-[14.5px] leading-[1.6] text-muted">
+            <Hi icon={Idea01Icon} size={20} className="mt-0.5 flex-none text-clay" />
+            {m.ruta.porQue}
+          </p>
+        </Revelar>
+
+        {/* Inmersiones presenciales */}
+        <Revelar className="relative overflow-hidden rounded-[28px_28px_28px_8px] bg-ink p-6 text-white md:p-10">
+          <div className="flex flex-col gap-6">
+            <div className="flex max-w-[680px] flex-col gap-3">
+              <Eyebrow claro>{m.inmersiones.eyebrow}</Eyebrow>
+              <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-semibold md:text-[34px]">{m.inmersiones.titulo}</h3>
+              <p className="m-0 text-[15.5px] leading-[1.6] text-pale">{m.inmersiones.intro}</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {m.inmersiones.items.map((x, i) => (
+                <div key={x.t} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.05] p-5 md:p-6">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="grid size-12 place-items-center rounded-xl bg-gold text-ink">
+                      <Hi icon={i === 0 ? Plant02Icon : CoffeeBeansIcon} size={24} />
+                    </span>
+                    <span className="rounded-full border border-gold/50 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-gold uppercase">{x.semana}</span>
+                  </span>
+                  <h4 className="m-0 font-serif text-[20px] font-semibold">{x.t}</h4>
+                  <p className="m-0 text-[14.5px] leading-[1.6] text-pale">{x.d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="m-0 flex gap-2.5 text-[13.5px] leading-[1.55] text-sage">
+              <Hi icon={Location01Icon} size={18} className="mt-px flex-none text-gold" />
+              {m.inmersiones.nota}
+            </p>
+          </div>
+        </Revelar>
+
+        {/* Qué incluye + bueno saber */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <Revelar className="flex flex-col gap-4 rounded-[22px_22px_22px_6px] bg-white p-6 md:p-7">
+            <h3 className="m-0 flex items-center gap-2.5 font-serif text-[21px] font-semibold">
+              <Hi icon={Certificate01Icon} size={24} className="text-clay" />
+              {m.incluye.titulo}
+            </h3>
+            <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              {m.incluye.items.map((x) => (
+                <li key={x} className="flex items-center gap-2.5 rounded-xl bg-mist px-3.5 py-3 text-[14.5px] font-medium">
+                  <Hi icon={CheckmarkCircle02Icon} size={18} className="flex-none text-good" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </Revelar>
+          <Revelar retraso={90} className="flex flex-col gap-4 rounded-[22px_22px_22px_6px] bg-white p-6 md:p-7">
+            <h3 className="m-0 flex items-center gap-2.5 font-serif text-[21px] font-semibold">
+              <Hi icon={InformationCircleIcon} size={24} className="text-clay" />
+              {m.notas.titulo}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {m.notas.items.map((x) => (
+                <li key={x} className="flex gap-2.5 text-[14px] leading-[1.55] text-muted">
+                  <span className="mt-[9px] size-1.5 flex-none rounded-full bg-gold" aria-hidden="true" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </Revelar>
+        </div>
+
+        {/* Cierre de la sección: regla de oro y llamado a inscribirse */}
+        <Revelar className="flex flex-col items-center gap-5 text-center">
+          <p className="m-0 max-w-[760px] font-serif text-[22px] leading-[1.3] font-semibold text-balance md:text-[28px]">
+            <span className="text-clay">“</span>
+            {m.regla}
+            <span className="text-clay">”</span>
+          </p>
+          <p className="m-0 max-w-[640px] text-[15.5px] leading-[1.6] text-muted">{m.cierre}</p>
+          <BotonComprar size="xl">{m.cta}</BotonComprar>
+          <a href={wa(m.msgWhatsApp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-clay underline-offset-4 hover:underline">
+            <Hi icon={WhatsappIcon} size={19} />
+            {m.whatsapp}
+          </a>
+        </Revelar>
       </div>
     </section>
   );
@@ -598,6 +977,7 @@ export default function CursoCafe() {
       <Problema />
       <Evidencia />
       <Modulos />
+      <Temario />
       <ParaTi />
       <Instructor />
       <Testimonios onVideo={verTestimonio} />

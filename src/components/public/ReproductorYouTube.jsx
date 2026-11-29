@@ -52,9 +52,11 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
-  // cargando → arrancando (ya suena, pero YouTube aún muestra su capa de inicio) → reproduciendo | pausado | terminado
+  // cargando → arrancando (corre en silencio y tapado mientras YouTube muestra su capa de inicio) → reproduciendo | pausado | terminado
   const [estado, setEstado] = useState('cargando');
   const inicio = useRef(null); // segundo del video en que arrancó; null = aún no arranca
+  const listo = useRef(false); // true cuando ya pasó la capa de inicio y se rebobinó con sonido
+  const silencioRef = useRef(false); // copia de `silencio` para leerla dentro del intervalo
   const [tiempo, setTiempo] = useState({ actual: 0, total: 0 });
   const [silencio, setSilencio] = useState(false);
   const [completa, setCompleta] = useState(false);
@@ -67,6 +69,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       if (!vivo || !destino.current) return;
       if (player.current) {
         inicio.current = null;
+        listo.current = false;
         setEstado('cargando');
         player.current.loadVideoById(videoId);
         return;
@@ -94,6 +97,9 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
               e.target.unloadModule?.('captions');
               e.target.unloadModule?.('cc');
               if (inicio.current === null) {
+                // Mientras la portada tapa la capa de inicio de YouTube, el video corre sin sonido:
+                // así el audio no se adelanta a la imagen
+                e.target.mute();
                 inicio.current = e.target.getCurrentTime();
                 setEstado('arrancando');
               } else setEstado('reproduciendo');
@@ -124,8 +130,15 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       if (!p?.getCurrentTime) return;
       const actual = p.getCurrentTime();
       setTiempo({ actual, total: p.getDuration() || 0 });
-      // YouTube muestra su capa de inicio (título, logo, "copiar enlace") unos 4 s; mientras, se ve la portada
-      if (inicio.current !== null && actual - inicio.current >= 4.2) setEstado((x) => (x === 'arrancando' ? 'reproduciendo' : x));
+      // YouTube muestra su capa de inicio (título, logo, "copiar enlace") unos 4 s; mientras, se ve la portada.
+      // Al quitarla se rebobina al inicio y se activa el sonido, para que imagen y audio empiecen juntos.
+      if (inicio.current !== null && !listo.current && actual - inicio.current >= 4.2) {
+        listo.current = true;
+        p.seekTo(inicio.current, true);
+        if (!silencioRef.current) p.unMute();
+        setTiempo({ actual: inicio.current, total: p.getDuration() || 0 });
+        setEstado('reproduciendo');
+      }
     }, 250);
     return () => clearInterval(id);
   }, []);
@@ -148,8 +161,12 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const sonido = () => {
     const p = player.current;
     if (!p) return;
-    if (silencio) p.unMute();
-    else p.mute();
+    // Durante el arranque el video sigue en silencio; la preferencia se aplica al mostrarse
+    if (listo.current) {
+      if (silencio) p.unMute();
+      else p.mute();
+    }
+    silencioRef.current = !silencio;
     setSilencio(!silencio);
   };
   const pantalla = () => {

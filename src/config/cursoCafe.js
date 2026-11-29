@@ -21,6 +21,11 @@ export const CURSO_CAFE = {
   horas: null,
   /** TODO: 'vida' para acceso de por vida, o número de meses. */
   acceso: null,
+  /**
+   * Cohorte en vivo del plan de estudios: 7 viernes seguidos desde `inicio` ('AAAA-MM-DD', debe ser viernes).
+   * Si la fecha ya pasó o está en null, la página no muestra fechas ("fechas por anunciar").
+   */
+  cohorte: { inicio: '2026-06-12', horario: '6:00 – 8:00 p. m.' },
   /** Video de presentación (YouTube Short, vertical 9:16): cabecera de la landing y banner de la portada. */
   videoVenta: '_BhguC0-26o',
   /** WhatsApp de Juan Sebastián (mismo de la página anterior y del pie del sitio). */

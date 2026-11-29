@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, BookOpenText, ChartLine, Gift, GraduationCap, Package, Play, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChartLine, GraduationCap, Package, Play, ShieldCheck } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { CoffeeBeansIcon, Download04Icon, GiftIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE, RUTA_CURSO_CAFE } from '../../config/cursoCafe';
 import ReproductorYouTube from './ReproductorYouTube';
@@ -59,20 +61,28 @@ function Vitrina() {
         retraso={0.55}
         y={10}
         className={
-          'relative z-10 mx-0 mb-0 flex w-[88%] max-w-[340px] items-stretch self-start overflow-hidden rounded-[18px_18px_18px_4px] border border-gold/50 bg-ink shadow-[0_24px_48px_rgba(0,0,0,.45)] ring-4 ring-clay transition-[margin] duration-300 sm:-ml-4 ' +
+          'group/guia relative z-10 mx-0 mb-0 flex w-[88%] max-w-[340px] items-stretch self-start overflow-hidden rounded-[18px_18px_18px_4px] border border-gold/50 bg-ink shadow-[0_24px_48px_rgba(0,0,0,.45)] ring-4 ring-clay transition-[margin] duration-300 sm:-ml-4 ' +
           (activo ? 'mt-4' : '-mt-14')
         }
       >
-        {/* Ícono de guía: libro abierto con sello PDF, en los colores de la marca */}
+        {/* Ícono de guía: portada de libro (lomo dorado, café y año) con sello de descarga PDF, íconos de Hugeicons */}
         <span role="img" aria-label={b.guiaAlt} className="relative grid w-[34%] flex-none place-items-center bg-gradient-to-br from-gold/25 via-gold/10 to-transparent py-4">
-          <span className="relative grid size-[62px] place-items-center rounded-[14px_14px_14px_4px] border border-gold/60 bg-ink shadow-[0_8px_20px_rgba(0,0,0,.35)] sm:size-[68px]">
-            <BookOpenText size={30} strokeWidth={1.6} className="text-gold" aria-hidden="true" />
-            <span className="absolute -right-2 -bottom-2 rounded-md bg-gold px-1.5 py-0.5 text-[9px] leading-none font-extrabold tracking-[0.08em] text-ink">PDF</span>
+          <span className="relative flex h-[84px] w-[64px] -rotate-6 overflow-hidden rounded-[4px_10px_10px_4px] border border-gold/60 bg-gradient-to-br from-[#123b3c] to-ink shadow-[6px_10px_22px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover/guia:rotate-0 sm:h-[92px] sm:w-[70px]">
+            <span className="w-[9px] flex-none bg-gradient-to-r from-gold to-gold/70 shadow-[inset_-2px_0_3px_rgba(0,0,0,.25)]" />
+            <span className="flex flex-1 flex-col items-center justify-center gap-1 border-l border-ink/40">
+              <HugeiconsIcon icon={CoffeeBeansIcon} size={28} strokeWidth={1.6} className="text-gold" aria-hidden="true" />
+              <span className="h-px w-6 bg-gold/50" />
+              <span className="text-[9px] leading-none font-extrabold tracking-[0.12em] text-gold/90">2026</span>
+            </span>
+          </span>
+          <span className="absolute right-[10%] bottom-3 inline-flex items-center gap-1 rounded-full bg-gold px-1.5 py-[3px] text-[9px] leading-none font-extrabold tracking-[0.08em] text-ink shadow-[0_4px_10px_rgba(0,0,0,.35)]">
+            <HugeiconsIcon icon={Download04Icon} size={11} strokeWidth={2.2} aria-hidden="true" />
+            PDF
           </span>
         </span>
         <figcaption className="flex min-w-0 flex-col gap-1.5 px-3.5 py-3.5 sm:px-4 sm:py-4">
           <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] text-ink uppercase">
-            <Gift size={12} className="flex-none" aria-hidden="true" />
+            <HugeiconsIcon icon={GiftIcon} size={12} strokeWidth={2} className="flex-none" aria-hidden="true" />
             {b.guia}
           </span>
           <strong className="font-serif text-[15px] leading-[1.2] font-semibold text-white sm:text-[16px]">{b.guiaTitulo}</strong>
