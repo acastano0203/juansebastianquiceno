@@ -1,7 +1,7 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
 import { useI18n } from '../../i18n/LanguageContext';
-import { Board, Chart, Doc, Graduacion, Logout, Pen, Usuarios } from '../ui/Icons';
+import { Board, Chart, Doc, Graduacion, Logout, Pen, Usuarios, Video } from '../ui/Icons';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { Cubo } from '../cubicaje/PaqueteIcono';
 
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/admin/propuestas', key: 'proposals', modulo: 'propuestas', Icon: Pen },
   { to: '/admin/resultados', key: 'results', modulo: 'resultados', Icon: Chart },
   { to: '/admin/inscripciones', key: 'inscripciones', modulo: 'inscripciones', Icon: Graduacion },
+  { to: '/admin/curso', key: 'curso', modulo: 'curso', Icon: Video },
 ];
 
 const iniciales = (nombre = '') =>

@@ -13,6 +13,13 @@ import Sedes from './pages/public/Sedes';
 import CursoCafe from './pages/public/CursoCafe';
 import CursoCafeGracias from './pages/public/CursoCafeGracias';
 import Inscripciones from './pages/admin/Inscripciones';
+import CursoAdmin from './pages/admin/Curso';
+import AulaLayout from './pages/aula/AulaLayout';
+import AulaInicio from './pages/aula/Inicio';
+import AulaLeccion from './pages/aula/Leccion';
+import AulaTest from './pages/aula/Test';
+import AulaIngresar from './pages/aula/Ingresar';
+import AulaNuevaClave from './pages/aula/NuevaClave';
 import { RUTA_CURSO_CAFE } from './config/cursoCafe';
 import CubicajePublico from './pages/public/Cubicaje';
 import Academia from './pages/public/academia/Academia';
@@ -61,6 +68,14 @@ export default function App() {
       <Route path="/academia/masterclass" element={<AcademiaMasterclass />} />
       <Route path="/academia/gracias" element={<AcademiaGracias />} />
       <Route path="/academia/inscripcion" element={<AcademiaInscripcion />} />
+      {/* Aula del curso: solo alumnos que pagaron y crearon su contraseña (o el equipo con permiso "curso") */}
+      <Route path="/aula/ingresar" element={<AulaIngresar />} />
+      <Route path="/aula/nueva-clave" element={<AulaNuevaClave />} />
+      <Route path="/aula" element={<AulaLayout />}>
+        <Route index element={<AulaInicio />} />
+        <Route path="leccion/:id" element={<AulaLeccion />} />
+        <Route path="test/:id" element={<AulaTest />} />
+      </Route>
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>
         {/* Cada página exige el permiso de su módulo (roles.permisos); sin él, se redirige a la primera permitida */}
@@ -71,6 +86,7 @@ export default function App() {
         <Route path="propuestas/:id" element={<Permiso modulo="propuestas"><Propuesta /></Permiso>} />
         <Route path="resultados" element={<Permiso modulo="resultados"><Resultados /></Permiso>} />
         <Route path="inscripciones" element={<Permiso modulo="inscripciones"><Inscripciones /></Permiso>} />
+        <Route path="curso" element={<Permiso modulo="curso"><CursoAdmin /></Permiso>} />
         <Route path="cubicaje" element={<Permiso modulo="cubicaje"><DashboardCubicaje /></Permiso>} />
         <Route path="cubicaje/lista" element={<Permiso modulo="cubicaje"><ListaCubicajes /></Permiso>} />
         <Route path="cubicaje/nuevo" element={<Permiso modulo="cubicaje"><EditarCubicaje key="nuevo" /></Permiso>} />

@@ -7,6 +7,7 @@ export const MODULOS = [
   { clave: 'propuestas', ruta: '/admin/propuestas' },
   { clave: 'resultados', ruta: '/admin/resultados' },
   { clave: 'inscripciones', ruta: '/admin/inscripciones' },
+  { clave: 'curso', ruta: '/admin/curso' },
   { clave: 'cubicaje', ruta: '/admin/cubicaje' },
   { clave: 'usuarios', ruta: '/admin/usuarios' },
 ];

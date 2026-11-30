@@ -1,0 +1,153 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Logout03Icon, ViewIcon } from '@hugeicons/core-free-icons';
+import { useI18n } from '../../i18n/LanguageContext';
+import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
+import { Button } from '../../components/ui/Button';
+import { obtenerSupabase } from '../../lib/supabase';
+import { armarSecuencia, avance, estadoSecuencia, mejoresIntentos } from '../../lib/curso';
+import { aulaDisponible, cargarAula, cerrarSesion, marcarLeccion, quienSoy } from '../../services/aula';
+
+// Aula del curso. Solo entra un alumno activo (compró y creó su contraseña) o alguien del equipo con permiso
+// "curso" (vista previa). Carga una vez todo el curso y lo comparte con las páginas hijas por el contexto del Outlet.
+export default function AulaLayout() {
+  const { t } = useI18n();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [alumno, setAlumno] = useState(undefined); // undefined: cargando · null: sin sesión
+  const [datos, setDatos] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (!aulaDisponible) return undefined;
+    let vivo = true;
+    let sub;
+    quienSoy().then((q) => vivo && setAlumno(q));
+    obtenerSupabase().then((sb) => {
+      sub = sb.auth.onAuthStateChange((evento) => {
+        if (evento === 'SIGNED_OUT' && vivo) setAlumno(null);
+      }).data.subscription;
+    });
+    return () => {
+      vivo = false;
+      sub?.unsubscribe();
+    };
+  }, []);
+
+  const cargar = useCallback(async () => {
+    setError(false);
+    try {
+      const d = await cargarAula(alumno.id);
+      setDatos({ ...d, completadas: new Set(d.completadas) });
+    } catch {
+      setError(true);
+    }
+  }, [alumno?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (alumno?.activo) cargar();
+  }, [alumno?.activo, cargar]);
+
+  const ctx = useMemo(() => {
+    if (!datos) return null;
+    const mejores = mejoresIntentos(datos.intentos);
+    const aprobados = new Set(Object.entries(mejores).filter(([, m]) => m.aprobado).map(([id]) => id));
+    const pasos = estadoSecuencia(armarSecuencia(datos.lecciones, datos.tests), datos.completadas, aprobados);
+    return {
+      alumno,
+      ...datos,
+      pasos,
+      mejores,
+      avance: avance(pasos),
+      /** Marca o desmarca una lección (actualiza la pantalla de una vez y revierte si falla). */
+      marcarVista: async (id, vista) => {
+        const cambiar = (v) =>
+          setDatos((d) => {
+            const s = new Set(d.completadas);
+            if (v) s.add(id);
+            else s.delete(id);
+            return { ...d, completadas: s };
+          });
+        cambiar(vista);
+        try {
+          await marcarLeccion(id, vista);
+        } catch {
+          cambiar(!vista);
+        }
+      },
+      registrarIntento: (testId, r) =>
+        setDatos((d) => ({ ...d, intentos: [...d.intentos, { test_id: testId, puntaje: r.puntaje, aprobado: r.aprobado, creado_en: new Date().toISOString() }] })),
+    };
+  }, [datos, alumno]);
+
+  if (!aulaDisponible || alumno === null) return <Navigate to="/aula/ingresar" replace state={{ from: location.pathname }} />;
+  if (alumno === undefined) return <div className="min-h-screen bg-mist" aria-busy="true" />;
+
+  const salir = async () => {
+    await cerrarSesion();
+    navigate('/aula/ingresar', { replace: true });
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-mist text-ink">
+      <header className="bg-ink text-white">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-[22px] py-4 md:px-10">
+          <Link to="/aula" className="flex flex-col gap-0.5 no-underline">
+            <span className="text-xs font-semibold tracking-[0.2em]">JUAN SEBASTIÁN QUICENO</span>
+            <span className="text-[13px] text-sage">{t('aula.marca')}</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
+            {alumno.equipo && (
+              <Link to="/admin/curso" className="hidden min-h-11 items-center rounded-full px-3 text-sm text-sage no-underline hover:text-white sm:flex">
+                {t('aula.administrar')}
+              </Link>
+            )}
+            <span className="hidden max-w-[180px] truncate text-sm text-pale md:inline">{alumno.nombre}</span>
+            <button
+              type="button"
+              onClick={salir}
+              aria-label={t('aula.salir')}
+              title={t('aula.salir')}
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-sage hover:bg-ink-2 hover:text-white"
+            >
+              <HugeiconsIcon icon={Logout03Icon} size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {alumno.equipo && (
+        <p className="m-0 flex items-center justify-center gap-2 bg-gold/30 px-4 py-2 text-center text-[13px]">
+          <HugeiconsIcon icon={ViewIcon} size={16} aria-hidden="true" />
+          {t('aula.vistaPrevia')}
+        </p>
+      )}
+
+      <main className="mx-auto box-border w-full max-w-[1280px] flex-1 px-[22px] pt-8 pb-16 md:px-10">
+        {!alumno.activo ? (
+          <div className="mx-auto flex max-w-[520px] flex-col gap-4 rounded-2xl bg-white p-6">
+            <p className="m-0 text-[15px] leading-[1.6]">{t('aula.ingresar.sinAcceso')}</p>
+            <Button variant="outline-ink" size="md" onClick={salir} className="self-start">
+              {t('aula.salir')}
+            </Button>
+          </div>
+        ) : error ? (
+          <div role="alert" className="mx-auto flex max-w-[520px] flex-col gap-4 rounded-2xl bg-white p-6">
+            <p className="m-0 text-[15px]">{t('aula.errorCarga')}</p>
+            <Button variant="ink" size="md" onClick={cargar} className="self-start">
+              {t('aula.reintentar')}
+            </Button>
+          </div>
+        ) : !ctx ? (
+          <p className="m-0 text-muted" aria-busy="true">
+            {t('aula.cargando')}
+          </p>
+        ) : (
+          <Outlet context={ctx} />
+        )}
+      </main>
+    </div>
+  );
+}

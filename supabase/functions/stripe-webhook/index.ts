@@ -49,13 +49,15 @@ Deno.serve(async (req) => {
       // "completed" llega también con pagos que aún se están procesando (p. ej. transferencias): solo "paid" cuenta
       if (obj.payment_status === 'paid') {
         const moneda = String(obj.currency || '').toLowerCase();
+        // Los datos del pago se guardan siempre; el estado solo avanza (si la persona ya creó su cuenta en el aula,
+        // la función alumno-acceso lo dejó en "acceso_enviado" y no se devuelve a "pagado")
         await porSesion({
-          estado: 'pagado',
           pagado_en: new Date((evento.created ?? Date.now() / 1000) * 1000).toISOString(),
           monto: aUnidades(obj.amount_total ?? 0, moneda),
           moneda: moneda.toUpperCase(),
           stripe_payment_intent: obj.payment_intent ?? null,
-        }).neq('estado', 'acceso_enviado');
+        });
+        await porSesion({ estado: 'pagado' }).in('estado', ['pendiente', 'abandonado']);
       }
       break;
     case 'checkout.session.async_payment_failed':
@@ -63,7 +65,12 @@ Deno.serve(async (req) => {
       await porSesion({ estado: 'abandonado' }).eq('estado', 'pendiente');
       break;
     case 'charge.refunded':
-      if (obj.payment_intent) await sb.from('inscripciones_curso').update({ estado: 'reembolsado' }).eq('stripe_payment_intent', obj.payment_intent);
+      if (obj.payment_intent) {
+        const { data: filas } = await sb.from('inscripciones_curso').update({ estado: 'reembolsado' }).eq('stripe_payment_intent', obj.payment_intent).select('id');
+        // Sin pago, sin aula: el alumno de esa compra deja de ver el curso
+        const ids = (filas ?? []).map((f: { id: string }) => f.id);
+        if (ids.length) await sb.from('alumnos').update({ activo: false }).in('inscripcion_id', ids);
+      }
       break;
   }
   return new Response(JSON.stringify({ recibido: true }), { headers: { 'Content-Type': 'application/json' } });

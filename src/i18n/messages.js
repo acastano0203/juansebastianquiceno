@@ -13,6 +13,7 @@ import { VIDEOS_MESSAGES } from './videos';
 import { SEDES_MESSAGES } from './sedes';
 import { PIE_MESSAGES } from './pie';
 import { CURSO_CAFE_MESSAGES } from './cursoCafe';
+import { AULA_MESSAGES } from './aula';
 export const MESSAGES = {
   es: {
     lang: { label: 'Idioma', es: 'Español', en: 'English' },
@@ -191,6 +192,7 @@ export const MESSAGES = {
         propuestas: { t: 'Propuestas', d: 'Armar y enviar propuestas comerciales.' },
         resultados: { t: 'Resultados', d: 'Métricas del mes y conversión.' },
         inscripciones: { t: 'Inscripciones curso', d: 'Inscritos y pagos del curso de café; marcar acceso enviado.' },
+        curso: { t: 'Curso de café', d: 'Lecciones, videos, materiales y tests del aula; avance de los alumnos.' },
         cubicaje: { t: 'Cubicaje', d: 'Crear y consultar cubicajes de carga.' },
         usuarios: { t: 'Usuarios', d: 'Crear usuarios y asignarles rol (los roles solo los gestiona un administrador).' },
       },
@@ -247,7 +249,7 @@ export const MESSAGES = {
       },
       sinAcceso: { titulo: 'Sin acceso', texto: 'Tu rol no tiene acceso a ningún módulo del panel. Pídele a un administrador que te asigne uno.' },
     },
-    side: { panel: 'Panel', usuarios: 'Usuarios', inscripciones: 'Inscripciones curso', pipeline: 'Prospectos', briefs: 'Briefs', proposals: 'Propuestas', results: 'Resultados', logout: 'Cerrar sesión', role: 'Consultor' },
+    side: { panel: 'Panel', usuarios: 'Usuarios', inscripciones: 'Inscripciones curso', curso: 'Curso de café', pipeline: 'Prospectos', briefs: 'Briefs', proposals: 'Propuestas', results: 'Resultados', logout: 'Cerrar sesión', role: 'Consultor' },
     pipe: {
       title: 'Prospectos',
       active: 'Activos',
@@ -390,6 +392,7 @@ export const MESSAGES = {
     videos: VIDEOS_MESSAGES.es,
     sedes: SEDES_MESSAGES.es,
     curso: CURSO_CAFE_MESSAGES.es,
+    ...AULA_MESSAGES.es,
     ...PIE_MESSAGES.es,
   },
 
@@ -570,6 +573,7 @@ export const MESSAGES = {
         propuestas: { t: 'Proposals', d: 'Build and send sales proposals.' },
         resultados: { t: 'Results', d: 'Monthly metrics and conversion.' },
         inscripciones: { t: 'Course sign-ups', d: 'Coffee course sign-ups and payments; mark access sent.' },
+        curso: { t: 'Coffee course', d: 'Classroom lessons, videos, materials and quizzes; student progress.' },
         cubicaje: { t: 'Load planning', d: 'Create and review load plans.' },
         usuarios: { t: 'Users', d: 'Create users and assign roles (only an administrator manages roles).' },
       },
@@ -626,7 +630,7 @@ export const MESSAGES = {
       },
       sinAcceso: { titulo: 'No access', texto: 'Your role doesn’t give access to any panel module. Ask an administrator to assign you one.' },
     },
-    side: { panel: 'Panel', usuarios: 'Users', inscripciones: 'Course sign-ups', pipeline: 'Leads', briefs: 'Briefs', proposals: 'Proposals', results: 'Results', logout: 'Sign out', role: 'Consultant' },
+    side: { panel: 'Panel', usuarios: 'Users', inscripciones: 'Course sign-ups', curso: 'Coffee course', pipeline: 'Leads', briefs: 'Briefs', proposals: 'Proposals', results: 'Results', logout: 'Sign out', role: 'Consultant' },
     pipe: {
       title: 'Leads',
       active: 'Active',
@@ -769,6 +773,7 @@ export const MESSAGES = {
     videos: VIDEOS_MESSAGES.en,
     sedes: SEDES_MESSAGES.en,
     curso: CURSO_CAFE_MESSAGES.en,
+    ...AULA_MESSAGES.en,
     ...PIE_MESSAGES.en,
   },
 };
