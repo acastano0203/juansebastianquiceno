@@ -6,6 +6,7 @@ import { ButtonLink } from '../ui/Button';
 import { Close, Menu } from '../ui/Icons';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { ENLACES_SITIO } from '../../config/menu';
+import AccesoCurso from './AccesoCurso';
 
 
 const claseEscritorio = ({ isActive }) =>
@@ -26,12 +27,14 @@ export default function SiteHeader() {
         <Brand logo />
         <div className="hidden items-center gap-5 lg:flex">
           <LanguageSwitcher />
+          <AccesoCurso />
           <ButtonLink to="/simulador" variant="outline-gold" size="md" lift className="px-[22px] whitespace-nowrap">
             {t('nav.cta')}
           </ButtonLink>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
           <LanguageSwitcher compact />
+          <AccesoCurso variante="icono" />
           <button
             type="button"
             aria-label={open ? t('nav.close') : t('nav.open')}
@@ -60,6 +63,7 @@ export default function SiteHeader() {
               {t(e.clave)}
             </NavLink>
           ))}
+          <AccesoCurso variante="menu" onClick={() => setOpen(false)} />
           <ButtonLink to="/simulador" variant="gold" size="md" className="mt-1">
             {t('nav.cta')}
           </ButtonLink>

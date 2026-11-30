@@ -7,6 +7,7 @@ import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { classes } from '../ui/Button';
 import { Close, Menu } from '../ui/Icons';
 import { useAgendar } from './ModalAgendar';
+import AccesoCurso from '../public/AccesoCurso';
 
 // Mismo menú del sitio (config/menu.js) con "Inicio" delante: desde la Academia no hay hero con el logo que lleve a la portada.
 const ENLACES = [{ to: '/', clave: 'aca.nav.inicio', end: true }, ...ENLACES_SITIO];
@@ -36,12 +37,14 @@ export default function AcademiaHeader({ onAgendar }) {
         <Brand logo />
         <div className="hidden items-center gap-4 lg:flex">
           <LanguageSwitcher />
+          <AccesoCurso />
           <button type="button" onClick={agendar} className={classes({ variant: 'outline-gold', size: 'md', lift: true, className: 'px-5 whitespace-nowrap' })}>
             {t('aca.nav.agendar')}
           </button>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
           <LanguageSwitcher compact />
+          <AccesoCurso variante="icono" />
           <button
             type="button"
             aria-label={abierto ? t('nav.close') : t('nav.open')}
@@ -70,6 +73,7 @@ export default function AcademiaHeader({ onAgendar }) {
               {t(e.clave)}
             </NavLink>
           ))}
+          <AccesoCurso variante="menu" onClick={() => setAbierto(false)} />
           <button
             type="button"
             onClick={() => {
