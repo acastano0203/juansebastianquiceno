@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { armarSecuencia, avance, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductorVimeo, validarTest } from './curso';
+import { armarSecuencia, avance, datosVideo, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductor, urlReproductorVimeo, validarTest } from './curso';
+
+describe('datosVideo (OneDrive)', () => {
+  it('reconoce enlaces de OneDrive y arma el de inserción', () => {
+    const od = 'https://1drv.ms/v/c/3c466660697661fa/IQD6YXZpYGZGIIA8654JAAAAAXUPUs5dXK2JbBBhDyqXJmo?e=hf1EgF';
+    expect(datosVideo(od)).toEqual({ tipo: 'onedrive' });
+    expect(urlReproductor(od)).toBe(od + '&embed=1');
+    expect(datosVideo('https://vimeo.com/123456789')).toEqual({ tipo: 'vimeo', id: '123456789' });
+    expect(datosVideo('https://drive.google.com/x')).toBeNull();
+  });
+});
 
 describe('datosVimeo', () => {
   it('reconoce los formatos habituales', () => {

@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Video01Icon } from '@hugeicons/core-free-icons';
-import { urlReproductorVimeo } from '../../lib/curso';
+import { urlReproductor } from '../../lib/curso';
 
-// Reproductor de Vimeo embebido. Escucha la API de postMessage del reproductor para avisar cuando el video
+// Reproductor embebido de la lección: Vimeo u OneDrive. Con Vimeo Escucha la API de postMessage del reproductor para avisar cuando el video
 // termina (onTerminado), sin cargar el SDK de Vimeo. Si el navegador bloquea los mensajes, el alumno igual
 // puede marcar la lección como vista con el botón.
 export default function ReproductorVimeo({ enlace, titulo, sinVideo, onTerminado }) {
-  const src = urlReproductorVimeo(enlace);
+  const src = urlReproductor(enlace);
   const ref = useRef(null);
   const alTerminar = useRef(onTerminado);
   alTerminar.current = onTerminado;

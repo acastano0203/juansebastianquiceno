@@ -20,7 +20,7 @@ import { Button } from '../../components/ui/Button';
 import ModalLeccion from '../../components/admin/curso/ModalLeccion';
 import ModalTest from '../../components/admin/curso/ModalTest';
 import { fechaCorta } from '../../components/aula/Comentarios';
-import { datosVimeo, mejoresIntentos } from '../../lib/curso';
+import { datosVideo, mejoresIntentos } from '../../lib/curso';
 import {
   activarAlumno,
   borrarComentario,
@@ -135,7 +135,7 @@ function Contenido({ datos, setDatos, onError }) {
                     <Etiqueta tono={l.publicada ? 'bg-[#DDF1E2] text-good' : 'bg-line-2 text-muted'}>{l.publicada ? x.publicada : x.borrador}</Etiqueta>
                     <span className="flex items-center gap-1">
                       <Icono i={Video01Icon} size={14} />
-                      {datosVimeo(l.vimeo_url) ? `Vimeo ${datosVimeo(l.vimeo_url).id}` : x.sinVideo}
+                      {datosVideo(l.vimeo_url) ? (datosVideo(l.vimeo_url).tipo === 'vimeo' ? `Vimeo ${datosVideo(l.vimeo_url).id}` : 'OneDrive') : x.sinVideo}
                     </span>
                     {l.duracion_min ? <span>· {t('aula.min', { n: l.duracion_min })}</span> : null}
                     <span className="flex items-center gap-1">

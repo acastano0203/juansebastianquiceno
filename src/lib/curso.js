@@ -34,6 +34,43 @@ export function urlReproductorVimeo(enlace) {
 }
 
 /**
+ * Enlace de OneDrive tal como lo da "Compartir" (1drv.ms/v/…, onedrive.live.com/…, photos.onedrive.com/share/…).
+ * Devuelve { url } con el enlace limpio o null si no es de OneDrive.
+ */
+export function datosOneDrive(enlace) {
+  if (!enlace) return null;
+  let u;
+  try {
+    const s = String(enlace).trim();
+    u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+  } catch {
+    return null;
+  }
+  if (!/^(1drv\.ms|onedrive\.live\.com|photos\.onedrive\.com)$/i.test(u.hostname)) return null;
+  if (u.pathname.split('/').filter(Boolean).length < 1) return null;
+  return { url: u.toString() };
+}
+
+/** Video de una lección: Vimeo u OneDrive. { tipo: 'vimeo' | 'onedrive', id? } o null. */
+export function datosVideo(enlace) {
+  const v = datosVimeo(enlace);
+  if (v) return { tipo: 'vimeo', id: v.id };
+  if (datosOneDrive(enlace)) return { tipo: 'onedrive' };
+  return null;
+}
+
+/** URL para el iframe del aula, sea de Vimeo o de OneDrive (con embed=1, el reproductor sin la página de OneDrive). */
+export function urlReproductor(enlace) {
+  const vimeo = urlReproductorVimeo(enlace);
+  if (vimeo) return vimeo;
+  const od = datosOneDrive(enlace);
+  if (!od) return null;
+  const u = new URL(od.url);
+  u.searchParams.set('embed', '1');
+  return u.toString();
+}
+
+/**
  * Orden del curso: cada lección seguida de los tests ubicados después de ella.
  * lecciones ya vienen ordenadas; tests tiene despues_de = id de la lección.
  */

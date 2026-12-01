@@ -5,7 +5,7 @@ import { useI18n } from '../../../i18n/LanguageContext';
 import Dialogo from '../Dialogo';
 import { Button } from '../../ui/Button';
 import ReproductorVimeo from '../../aula/ReproductorVimeo';
-import { datosVimeo } from '../../../lib/curso';
+import { datosVideo } from '../../../lib/curso';
 import { agregarEnlace, borrarMaterial, guardarLeccion, MAX_MATERIAL, subirMaterial } from '../../../services/aula';
 
 const peso = (b) => (!b ? '' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
@@ -142,7 +142,7 @@ export default function ModalLeccion({ leccion, numero, ordenNuevo, materiales, 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const vimeoMal = f.vimeo_url.trim() && !datosVimeo(f.vimeo_url);
+  const vimeoMal = f.vimeo_url.trim() && !datosVideo(f.vimeo_url);
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -170,12 +170,12 @@ export default function ModalLeccion({ leccion, numero, ordenNuevo, materiales, 
         </label>
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
           {x.vimeo}
-          <input className="field" value={f.vimeo_url} maxLength={300} placeholder="https://vimeo.com/123456789" onChange={set('vimeo_url')} aria-invalid={!!vimeoMal} aria-describedby="vimeo-ayuda" />
+          <input className="field" value={f.vimeo_url} maxLength={300} placeholder="https://vimeo.com/123456789 · https://1drv.ms/v/…" onChange={set('vimeo_url')} aria-invalid={!!vimeoMal} aria-describedby="vimeo-ayuda" />
           <span id="vimeo-ayuda" className={'text-[12px] font-normal ' + (vimeoMal ? 'text-clay-ink' : 'text-muted')}>
             {vimeoMal ? x.vimeoInvalido : x.vimeoAyuda}
           </span>
         </label>
-        {datosVimeo(f.vimeo_url) && (
+        {datosVideo(f.vimeo_url) && (
           <div className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold">{x.vista}</span>
             <ReproductorVimeo enlace={f.vimeo_url} titulo={f.titulo || x.vista} />
