@@ -155,3 +155,36 @@ export function hilos(comentarios) {
     respuestas: comentarios.filter((r) => r.respuesta_a === c.id).sort((a, b) => a.creado_en.localeCompare(b.creado_en)),
   }));
 }
+
+/** Sin tildes ni mayúsculas, para buscar "exportacion" y encontrar "Exportación". */
+const plano = (s = '') =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+
+/**
+ * Apuntes agrupados por lección, en el orden del curso (pasos de tipo lección) y dentro de cada una del más viejo al
+ * más nuevo. Con busqueda, deja solo los apuntes cuyo texto (o el título de su lección) la contiene, sin importar tildes.
+ * Devuelve [{ paso, apuntes }] sin lecciones vacías.
+ */
+export function apuntesPorLeccion(pasos, apuntes, busqueda = '') {
+  const q = plano(busqueda.trim());
+  return pasos
+    .filter((p) => p.tipo === 'leccion')
+    .map((paso) => ({
+      paso,
+      apuntes: apuntes
+        .filter((a) => a.leccion_id === paso.id && (!q || plano(a.texto).includes(q) || plano(paso.dato.titulo).includes(q)))
+        .sort((a, b) => a.creado_en.localeCompare(b.creado_en)),
+    }))
+    .filter((g) => g.apuntes.length > 0);
+}
+
+/** Minutos totales → "2 h 15 min" / "45 min" */
+export function duracionTotal(minutos) {
+  if (!minutos) return '';
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}

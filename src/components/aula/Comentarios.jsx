@@ -99,7 +99,7 @@ function Comentario({ c, puedeBorrar, onBorrar, children }) {
 }
 
 /** Conversación de una lección: comentarios y respuestas de alumnos y equipo. */
-export default function Comentarios({ leccionId, alumno }) {
+export default function Comentarios({ leccionId, alumno, embebido = false }) {
   const { t } = useI18n();
   const x = t('aula.comentarios');
   const [lista, setLista] = useState(null);
@@ -128,12 +128,14 @@ export default function Comentarios({ leccionId, alumno }) {
   const puedeBorrar = (c) => c.autor_id === alumno.id || alumno.equipo;
 
   return (
-    <section aria-labelledby="comentarios-t" className="flex flex-col gap-5 rounded-2xl bg-white p-5 md:p-6">
+    <section aria-labelledby={embebido ? undefined : 'comentarios-t'} aria-label={embebido ? x.titulo : undefined} className={'flex flex-col gap-5 ' + (embebido ? '' : 'rounded-2xl bg-white p-5 md:p-6')}>
       <div className="flex flex-col gap-1">
-        <h2 id="comentarios-t" className="m-0 flex items-center gap-2 font-serif text-[22px] font-semibold">
-          <HugeiconsIcon icon={Comment01Icon} size={22} aria-hidden="true" />
-          {x.titulo}
-        </h2>
+        {!embebido && (
+          <h2 id="comentarios-t" className="m-0 flex items-center gap-2 font-serif text-[22px] font-semibold">
+            <HugeiconsIcon icon={Comment01Icon} size={22} aria-hidden="true" />
+            {x.titulo}
+          </h2>
+        )}
         <p className="m-0 text-sm text-muted">{x.sub}</p>
       </div>
       <Formulario placeholder={x.placeholder} boton={x.publicar} onEnviar={(texto) => publicar(texto)} />

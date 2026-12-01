@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Logout03Icon, ViewIcon } from '@hugeicons/core-free-icons';
+import { Home01Icon, Logout03Icon, Notebook01Icon, ViewIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
 import { Button } from '../../components/ui/Button';
 import { obtenerSupabase } from '../../lib/supabase';
 import { armarSecuencia, avance, estadoSecuencia, mejoresIntentos } from '../../lib/curso';
-import { aulaDisponible, cargarAula, cerrarSesion, marcarLeccion, quienSoy } from '../../services/aula';
+import { aulaDisponible, borrarApunte, cargarAula, cerrarSesion, crearApunte, editarApunte, marcarLeccion, quienSoy } from '../../services/aula';
 
 // Aula del curso. Solo entra un alumno activo (compró y creó su contraseña) o alguien del equipo con permiso
 // "curso" (vista previa). Carga una vez todo el curso y lo comparte con las páginas hijas por el contexto del Outlet.
@@ -76,6 +76,19 @@ export default function AulaLayout() {
           cambiar(!vista);
         }
       },
+      /** Apuntes personales: la lista vive aquí para que la lección, el inicio y "Mis apuntes" estén siempre al día. */
+      agregarApunte: async (leccionId, texto) => {
+        const nuevo = await crearApunte(leccionId, texto);
+        setDatos((d) => ({ ...d, apuntes: [...d.apuntes, nuevo] }));
+      },
+      cambiarApunte: async (id, texto) => {
+        const nuevo = await editarApunte(id, texto);
+        setDatos((d) => ({ ...d, apuntes: d.apuntes.map((a) => (a.id === id ? nuevo : a)) }));
+      },
+      quitarApunte: async (id) => {
+        await borrarApunte(id);
+        setDatos((d) => ({ ...d, apuntes: d.apuntes.filter((a) => a.id !== id) }));
+      },
       registrarIntento: (testId, r) =>
         setDatos((d) => ({ ...d, intentos: [...d.intentos, { test_id: testId, puntaje: r.puntaje, aprobado: r.aprobado, creado_en: new Date().toISOString() }] })),
     };
@@ -84,6 +97,7 @@ export default function AulaLayout() {
   if (!aulaDisponible || alumno === null) return <Navigate to="/aula/ingresar" replace state={{ from: location.pathname }} />;
   if (alumno === undefined) return <div className="min-h-screen bg-mist" aria-busy="true" />;
 
+  const enApuntes = location.pathname.startsWith('/aula/apuntes');
   const salir = async () => {
     await cerrarSesion();
     navigate('/aula/ingresar', { replace: true });
@@ -97,13 +111,29 @@ export default function AulaLayout() {
             <span className="text-xs font-semibold tracking-[0.2em]">JUAN SEBASTIÁN QUICENO</span>
             <span className="text-[13px] text-sage">{t('aula.marca')}</span>
           </Link>
+          {alumno.activo && (
+            <nav aria-label={t('aula.nav.titulo')} className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+              {[
+                { to: '/aula', icono: Home01Icon, texto: t('aula.nav.curso'), activo: !enApuntes },
+                { to: '/aula/apuntes', icono: Notebook01Icon, texto: t('aula.nav.apuntes'), activo: enApuntes },
+              ].map((n) => (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  aria-current={n.activo ? 'page' : undefined}
+                  className={
+                    'flex min-h-11 items-center gap-2 rounded-full px-4 text-sm no-underline transition-colors ' +
+                    (n.activo ? 'bg-white/10 font-semibold text-white' : 'text-sage hover:text-white')
+                  }
+                >
+                  <HugeiconsIcon icon={n.icono} size={18} aria-hidden="true" />
+                  {n.texto}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
-            {alumno.equipo && (
-              <Link to="/admin/curso" className="hidden min-h-11 items-center rounded-full px-3 text-sm text-sage no-underline hover:text-white sm:flex">
-                {t('aula.administrar')}
-              </Link>
-            )}
             <span className="hidden max-w-[180px] truncate text-sm text-pale md:inline">{alumno.nombre}</span>
             <button
               type="button"

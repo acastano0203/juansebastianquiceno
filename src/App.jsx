@@ -13,11 +13,12 @@ import Sedes from './pages/public/Sedes';
 import CursoCafe from './pages/public/CursoCafe';
 import CursoCafeGracias from './pages/public/CursoCafeGracias';
 import Inscripciones from './pages/admin/Inscripciones';
-import CursoAdmin from './pages/admin/Curso';
+// Administración del curso fuera del panel por ahora (todo se maneja desde el aula); el código sigue en pages/admin/Curso.jsx
 import AulaLayout from './pages/aula/AulaLayout';
 import AulaInicio from './pages/aula/Inicio';
 import AulaLeccion from './pages/aula/Leccion';
 import AulaTest from './pages/aula/Test';
+import AulaApuntes from './pages/aula/Apuntes';
 import AulaIngresar from './pages/aula/Ingresar';
 import AulaNuevaClave from './pages/aula/NuevaClave';
 import { RUTA_CURSO_CAFE } from './config/cursoCafe';
@@ -75,6 +76,7 @@ export default function App() {
         <Route index element={<AulaInicio />} />
         <Route path="leccion/:id" element={<AulaLeccion />} />
         <Route path="test/:id" element={<AulaTest />} />
+        <Route path="apuntes" element={<AulaApuntes />} />
       </Route>
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>
@@ -86,7 +88,6 @@ export default function App() {
         <Route path="propuestas/:id" element={<Permiso modulo="propuestas"><Propuesta /></Permiso>} />
         <Route path="resultados" element={<Permiso modulo="resultados"><Resultados /></Permiso>} />
         <Route path="inscripciones" element={<Permiso modulo="inscripciones"><Inscripciones /></Permiso>} />
-        <Route path="curso" element={<Permiso modulo="curso"><CursoAdmin /></Permiso>} />
         <Route path="cubicaje" element={<Permiso modulo="cubicaje"><DashboardCubicaje /></Permiso>} />
         <Route path="cubicaje/lista" element={<Permiso modulo="cubicaje"><ListaCubicajes /></Permiso>} />
         <Route path="cubicaje/nuevo" element={<Permiso modulo="cubicaje"><EditarCubicaje key="nuevo" /></Permiso>} />

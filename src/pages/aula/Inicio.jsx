@@ -1,10 +1,10 @@
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, Award01Icon, Clock01Icon, Notebook01Icon, PlayCircleIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { ButtonLink } from '../../components/ui/Button';
 import Temario, { BarraAvance, rutaPaso } from '../../components/aula/Temario';
-import { pasoSiguiente } from '../../lib/curso';
+import { duracionTotal, pasoSiguiente } from '../../lib/curso';
 
 // Portada del aula: saludo, avance, botón para seguir donde iba y el temario completo.
 export default function Inicio() {
@@ -16,6 +16,16 @@ export default function Inicio() {
   const terminado = pasos.length > 0 && pasos.every((p) => p.hecho);
   const nLecciones = pasos.filter((p) => p.tipo === 'leccion').length;
   const nTests = pasos.length - nLecciones;
+  const vistas = pasos.filter((p) => p.tipo === 'leccion' && p.hecho).length;
+  const aprobados = pasos.filter((p) => p.tipo === 'test' && p.hecho).length;
+  const minutos = pasos.reduce((n, p) => n + (p.tipo === 'leccion' ? p.dato.duracion_min || 0 : 0), 0);
+  const x = t('aula.inicio');
+  const tarjetas = [
+    { icono: PlayCircleIcon, valor: `${vistas}/${nLecciones}`, texto: x.statLecciones },
+    nTests > 0 && { icono: Award01Icon, valor: `${aprobados}/${nTests}`, texto: x.statTests },
+    minutos > 0 && { icono: Clock01Icon, valor: duracionTotal(minutos), texto: x.statDuracion },
+    { icono: Notebook01Icon, valor: String(ctx.apuntes.length), texto: x.statApuntes, to: '/aula/apuntes' },
+  ].filter(Boolean);
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-8">
@@ -45,6 +55,34 @@ export default function Inicio() {
           </>
         )}
       </section>
+
+      {pasos.length > 0 && (
+        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4">
+          {tarjetas.map((c) => {
+            const cuerpo = (
+              <>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-mist-3 text-ink">
+                  <HugeiconsIcon icon={c.icono} size={20} aria-hidden="true" />
+                </span>
+                <span className="font-serif text-[26px] leading-none font-semibold">{c.valor}</span>
+                <span className="text-[13px] text-muted">{c.texto}</span>
+              </>
+            );
+            const clase = 'flex h-full flex-col gap-3 rounded-2xl bg-white p-4 md:p-5';
+            return (
+              <li key={c.texto}>
+                {c.to ? (
+                  <Link to={c.to} className={clase + ' text-ink no-underline transition-shadow hover:shadow-[0_0_0_1.5px_var(--color-ink)]'}>
+                    {cuerpo}
+                  </Link>
+                ) : (
+                  <div className={clase}>{cuerpo}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {pasos.length > 0 && (
         <section className="flex flex-col gap-3">

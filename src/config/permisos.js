@@ -7,7 +7,8 @@ export const MODULOS = [
   { clave: 'propuestas', ruta: '/admin/propuestas' },
   { clave: 'resultados', ruta: '/admin/resultados' },
   { clave: 'inscripciones', ruta: '/admin/inscripciones' },
-  { clave: 'curso', ruta: '/admin/curso' },
+  // Sin página en el panel por ahora: el permiso solo da la vista previa del aula (/aula) al equipo
+  { clave: 'curso', ruta: null },
   { clave: 'cubicaje', ruta: '/admin/cubicaje' },
   { clave: 'usuarios', ruta: '/admin/usuarios' },
 ];
@@ -22,5 +23,5 @@ export function puedeEntrar(user, modulo) {
 
 /** Primera página del panel a la que el usuario tiene acceso (null si no tiene ninguna). */
 export function rutaInicial(user) {
-  return MODULOS.find((m) => puedeEntrar(user, m.clave))?.ruta ?? null;
+  return MODULOS.find((m) => m.ruta && puedeEntrar(user, m.clave))?.ruta ?? null;
 }

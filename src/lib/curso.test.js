@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { armarSecuencia, avance, datosVideo, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductor, urlReproductorVimeo, validarTest } from './curso';
+import { nombreArchivo, textoPdf } from './pdfApuntes';
+import { apuntesPorLeccion, armarSecuencia, avance, datosVideo, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductor, urlReproductorVimeo, validarTest, duracionTotal } from './curso';
 
 describe('datosVideo (OneDrive)', () => {
   it('reconoce enlaces de OneDrive y arma el de inserción', () => {
@@ -87,4 +88,47 @@ it('agrupa respuestas bajo su comentario', () => {
   ]);
   expect(r.map((c) => c.id)).toEqual(['2', '1']);
   expect(r[1].respuestas.map((c) => c.id)).toEqual(['3']);
+});
+
+describe('apuntesPorLeccion', () => {
+  const pasos = [
+    { tipo: 'leccion', id: 'l1', dato: { titulo: 'Presentación' } },
+    { tipo: 'test', id: 't1', dato: { titulo: 'Test 1' } },
+    { tipo: 'leccion', id: 'l2', dato: { titulo: 'Exportación directa' } },
+    { tipo: 'leccion', id: 'l3', dato: { titulo: 'Sin apuntes' } },
+  ];
+  const apuntes = [
+    { id: 'b', leccion_id: 'l2', texto: 'Incoterms FOB', creado_en: '2026-12-02' },
+    { id: 'a', leccion_id: 'l2', texto: 'Café verde', creado_en: '2026-12-01' },
+    { id: 'c', leccion_id: 'l1', texto: 'Objetivos', creado_en: '2026-12-03' },
+  ];
+  it('agrupa en el orden del curso, sin lecciones vacías', () => {
+    const g = apuntesPorLeccion(pasos, apuntes);
+    expect(g.map((x) => x.paso.id)).toEqual(['l1', 'l2']);
+    expect(g[1].apuntes.map((a) => a.id)).toEqual(['a', 'b']);
+  });
+  it('busca sin importar tildes, también en el título de la lección', () => {
+    expect(apuntesPorLeccion(pasos, apuntes, 'cafe').flatMap((x) => x.apuntes.map((a) => a.id))).toEqual(['a']);
+    expect(apuntesPorLeccion(pasos, apuntes, 'EXPORTACION').flatMap((x) => x.apuntes.map((a) => a.id))).toEqual(['a', 'b']);
+    expect(apuntesPorLeccion(pasos, apuntes, 'nada')).toEqual([]);
+  });
+});
+
+describe('duracionTotal', () => {
+  it('formatea minutos', () => {
+    expect(duracionTotal(0)).toBe('');
+    expect(duracionTotal(45)).toBe('45 min');
+    expect(duracionTotal(120)).toBe('2 h');
+    expect(duracionTotal(135)).toBe('2 h 15 min');
+  });
+});
+
+describe('pdf de apuntes', () => {
+  it('deja solo caracteres que la fuente del PDF puede dibujar', () => {
+    expect(textoPdf('“Café” — señal… • ok 😀')).toBe('"Café" - señal... - ok ');
+    expect(textoPdf('¿Año?\nlínea')).toBe('¿Año?\nlínea');
+  });
+  it('arma un nombre de archivo seguro', () => {
+    expect(nombreArchivo('Apuntes Curso de Café', 'José Pérez')).toBe('apuntes-curso-de-cafe-jose-perez.pdf');
+  });
 });

@@ -5,7 +5,9 @@
 // Secretos (supabase secrets set ...):
 //   STRIPE_SECRET_KEY   sk_live_... (o sk_test_... para pruebas)
 //   STRIPE_PRICE_ID     price_... del producto "Curso de Exportación de Café" creado en Stripe
-//   SITE_URL            https://juansebastianquiceno.com (a dónde vuelve la persona después de pagar)
+//   SITE_URL            a dónde vuelve la persona después de pagar. Acepta varios separados por coma
+//                       (el primero es el principal): https://juansebastianquiceno.com,https://juansebastianquiceno.vercel.app,http://localhost:5173
+//                       Se usa el que coincida con el sitio desde donde se pagó; si ninguno coincide, el primero.
 //   ALLOWED_ORIGINS     opcional: dominios que pueden llamar a esta función, separados por coma
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
 // Despliegue: supabase functions deploy pago-curso --no-verify-jwt
@@ -61,7 +63,10 @@ Deno.serve(async (req) => {
 
   const STRIPE = Deno.env.get('STRIPE_SECRET_KEY');
   const PRICE = Deno.env.get('STRIPE_PRICE_ID');
-  const SITE = (Deno.env.get('SITE_URL') || '').replace(/\/$/, '');
+  // Solo se vuelve a un sitio de la lista: el Origin del navegador elige cuál, nunca una URL arbitraria
+  const SITIOS = (Deno.env.get('SITE_URL') || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+  const origen = (req.headers.get('origin') || '').replace(/\/+$/, '');
+  const SITE = SITIOS.includes(origen) ? origen : SITIOS[0];
   if (!STRIPE || !PRICE || !SITE) return json({ error: 'sin_configurar' }, 500, headers);
 
   const raw = await req.text();
