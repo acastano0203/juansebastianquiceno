@@ -47,10 +47,6 @@ export function precalentarYouTube() {
 /** Props para la portada (botón) de un video: precalienta YouTube en cuanto la persona muestra intención. */
 export const propsPrecalentar = { onPointerEnter: precalentarYouTube, onTouchStart: precalentarYouTube, onFocus: precalentarYouTube };
 
-// Segundos que el video corre tapado y en silencio mientras YouTube muestra su capa de inicio (luego se rebobina).
-// Antes eran 4,2 s; el iframe ya recorta 80 px arriba y abajo, así que basta con menos.
-const ARRANQUE_TAPADO = 2.5;
-
 const mmss = (seg) => {
   const s = Math.max(0, Math.floor(seg || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -78,11 +74,8 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
-  // cargando → arrancando (corre en silencio y tapado mientras YouTube muestra su capa de inicio) → reproduciendo | pausado | terminado
+  // cargando → reproduciendo | pausado | terminado. Sin fase oculta ni rebobinado: el video se muestra apenas arranca
   const [estado, setEstado] = useState('cargando');
-  const inicio = useRef(null); // segundo del video en que arrancó; null = aún no arranca
-  const listo = useRef(false); // true cuando ya pasó la capa de inicio y se rebobinó con sonido
-  const silencioRef = useRef(false); // copia de `silencio` para leerla dentro del intervalo
   const [tiempo, setTiempo] = useState({ actual: 0, total: 0 });
   const [silencio, setSilencio] = useState(false);
   const [completa, setCompleta] = useState(false);
@@ -94,8 +87,6 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
     cargarApiYouTube().then((YT) => {
       if (!vivo || !destino.current) return;
       if (player.current) {
-        inicio.current = null;
-        listo.current = false;
         setEstado('cargando');
         player.current.loadVideoById(videoId);
         return;
@@ -113,8 +104,12 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
           onReady: (e) => {
             e.target.getIframe().setAttribute('title', titulo);
             e.target.playVideo();
-            // Si el navegador bloquea el autoplay (frecuente en celulares), no se queda "cargando": vuelve la portada
-            setTimeout(() => setEstado((x) => (x === 'cargando' ? 'pausado' : x)), 1500);
+            // Si el navegador bloqueó el autoplay (frecuente en celulares) el video ni arranca ni carga: vuelve la portada.
+            // Si está cargando (conexión lenta) se deja seguir, para no mostrar la portada y quitarla enseguida.
+            setTimeout(() => {
+              const st = e.target.getPlayerState?.();
+              if (st === -1 || st === window.YT.PlayerState.CUED) setEstado((x) => (x === 'cargando' ? 'pausado' : x));
+            }, 2500);
           },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
@@ -122,13 +117,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
               // Los subtítulos automáticos tapan el video: se descargan al arrancar
               e.target.unloadModule?.('captions');
               e.target.unloadModule?.('cc');
-              if (inicio.current === null) {
-                // Mientras la portada tapa la capa de inicio de YouTube, el video corre sin sonido:
-                // así el audio no se adelanta a la imagen
-                e.target.mute();
-                inicio.current = e.target.getCurrentTime();
-                setEstado('arrancando');
-              } else setEstado('reproduciendo');
+              setEstado('reproduciendo');
             } else if (e.data === S.PAUSED) setEstado('pausado');
             else if (e.data === S.ENDED) setEstado('terminado');
           },
@@ -156,15 +145,6 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       if (!p?.getCurrentTime) return;
       const actual = p.getCurrentTime();
       setTiempo({ actual, total: p.getDuration() || 0 });
-      // YouTube muestra su capa de inicio (título, logo, "copiar enlace") unos segundos; mientras, se ve la portada.
-      // Al quitarla se rebobina al inicio y se activa el sonido, para que imagen y audio empiecen juntos.
-      if (inicio.current !== null && !listo.current && actual - inicio.current >= ARRANQUE_TAPADO) {
-        listo.current = true;
-        p.seekTo(inicio.current, true);
-        if (!silencioRef.current) p.unMute();
-        setTiempo({ actual: inicio.current, total: p.getDuration() || 0 });
-        setEstado('reproduciendo');
-      }
     }, 250);
     return () => clearInterval(id);
   }, []);
@@ -178,7 +158,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const alternar = () => {
     const p = player.current;
     if (!p?.getPlayerState) return;
-    if (estado === 'reproduciendo' || estado === 'arrancando') p.pauseVideo();
+    if (estado === 'reproduciendo') p.pauseVideo();
     else {
       if (estado === 'terminado') p.seekTo(0, true);
       p.playVideo();
@@ -187,12 +167,8 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const sonido = () => {
     const p = player.current;
     if (!p) return;
-    // Durante el arranque el video sigue en silencio; la preferencia se aplica al mostrarse
-    if (listo.current) {
-      if (silencio) p.unMute();
-      else p.mute();
-    }
-    silencioRef.current = !silencio;
+    if (silencio) p.unMute();
+    else p.mute();
     setSilencio(!silencio);
   };
   const pantalla = () => {
@@ -208,7 +184,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const actual = arrastrando ?? tiempo.actual;
   const avance = tiempo.total ? (actual / tiempo.total) * 100 : 0;
   const detenido = estado === 'pausado' || estado === 'terminado';
-  const sonando = estado === 'reproduciendo' || estado === 'arrancando';
+  const sonando = estado === 'reproduciendo';
 
   return (
     <div ref={marco} className="group/rep absolute inset-0 overflow-hidden bg-ink">
@@ -223,12 +199,18 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       {/* Franja superior: el reproductor de YouTube muestra el título unos segundos al arrancar */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[72px] bg-gradient-to-b from-ink to-transparent" />
 
-      {(estado === 'cargando' || estado === 'arrancando') && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink">
-          {miniatura && <img src={miniatura} alt="" className="absolute inset-0 size-full object-cover opacity-60" />}
-          <span className="relative size-12 animate-spin rounded-full border-[3px] border-gold/30 border-t-gold" />
-        </div>
-      )}
+      {/* Mientras carga se ve la misma portada que la persona tocó (sin cambio brusco) con un indicador;
+          al arrancar el video se desvanece en lugar de desaparecer de golpe */}
+      <div
+        aria-hidden="true"
+        className={
+          'pointer-events-none absolute inset-0 flex items-center justify-center bg-ink transition-opacity duration-500 ' +
+          (estado === 'cargando' ? 'opacity-100' : 'opacity-0')
+        }
+      >
+        {miniatura && <img src={miniatura} alt="" className="absolute inset-0 size-full object-cover" />}
+        <span className="relative size-12 animate-spin rounded-full border-[3px] border-gold/30 border-t-gold" />
+      </div>
 
       {/* En pausa o al terminar: nuestra portada, no la pantalla de YouTube con videos sugeridos */}
       {detenido && <div className="absolute inset-0">{portadaPausa(alternar)}</div>}
@@ -237,7 +219,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       <div
         className={
           'absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent px-3 pt-10 pb-3 transition-opacity duration-300 md:gap-3 md:px-5 md:pb-4 ' +
-          (estado === 'reproduciendo' || estado === 'arrancando' ? 'opacity-0 group-hover/rep:opacity-100 focus-within:opacity-100' : 'opacity-100') +
+          (estado === 'reproduciendo' ? 'opacity-0 group-hover/rep:opacity-100 focus-within:opacity-100' : 'opacity-100') +
           (estado === 'cargando' ? ' invisible' : '')
         }
       >
