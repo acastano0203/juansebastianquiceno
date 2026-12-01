@@ -25,6 +25,32 @@ function cargarApiYouTube() {
   return cargaApi;
 }
 
+/**
+ * Adelanta lo que el reproductor necesita antes del clic: abre las conexiones con los servidores de YouTube
+ * y descarga su API. Se llama al pasar el mouse, tocar o enfocar una portada de video, así al hacer clic
+ * el reproductor se crea de inmediato en lugar de encadenar DNS + script + script + iframe. Una sola vez por página.
+ */
+let precalentado = false;
+export function precalentarYouTube() {
+  if (precalentado || typeof document === 'undefined') return;
+  precalentado = true;
+  ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://i.ytimg.com'].forEach((href) => {
+    const l = document.createElement('link');
+    l.rel = 'preconnect';
+    l.href = href;
+    l.crossOrigin = '';
+    document.head.appendChild(l);
+  });
+  cargarApiYouTube();
+}
+
+/** Props para la portada (botón) de un video: precalienta YouTube en cuanto la persona muestra intención. */
+export const propsPrecalentar = { onPointerEnter: precalentarYouTube, onTouchStart: precalentarYouTube, onFocus: precalentarYouTube };
+
+// Segundos que el video corre tapado y en silencio mientras YouTube muestra su capa de inicio (luego se rebobina).
+// Antes eran 4,2 s; el iframe ya recorta 80 px arriba y abajo, así que basta con menos.
+const ARRANQUE_TAPADO = 2.5;
+
 const mmss = (seg) => {
   const s = Math.max(0, Math.floor(seg || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -88,7 +114,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
             e.target.getIframe().setAttribute('title', titulo);
             e.target.playVideo();
             // Si el navegador bloquea el autoplay (frecuente en celulares), no se queda "cargando": vuelve la portada
-            setTimeout(() => setEstado((x) => (x === 'cargando' ? 'pausado' : x)), 3000);
+            setTimeout(() => setEstado((x) => (x === 'cargando' ? 'pausado' : x)), 1500);
           },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
@@ -130,9 +156,9 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       if (!p?.getCurrentTime) return;
       const actual = p.getCurrentTime();
       setTiempo({ actual, total: p.getDuration() || 0 });
-      // YouTube muestra su capa de inicio (título, logo, "copiar enlace") unos 4 s; mientras, se ve la portada.
+      // YouTube muestra su capa de inicio (título, logo, "copiar enlace") unos segundos; mientras, se ve la portada.
       // Al quitarla se rebobina al inicio y se activa el sonido, para que imagen y audio empiecen juntos.
-      if (inicio.current !== null && !listo.current && actual - inicio.current >= 4.2) {
+      if (inicio.current !== null && !listo.current && actual - inicio.current >= ARRANQUE_TAPADO) {
         listo.current = true;
         p.seekTo(inicio.current, true);
         if (!silencioRef.current) p.unMute();

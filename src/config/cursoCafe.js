@@ -1,18 +1,15 @@
 // Landing de campaña del Curso de Exportación de Café (antes juansebastianquiceno.com/presentacion-del-curso/).
 // Todo lo que cambia con la campaña vive aquí. Lo que está en null no se muestra en la página
 // (así nunca sale un "[FECHA]" o "[N]" al público): basta con llenarlo para que aparezca.
-import { ENLACES_ACADEMIA } from './academia';
 
 export const RUTA_CURSO_CAFE = '/curso-exportacion-cafe';
 
 export const CURSO_CAFE = {
-  /** Checkout de Hotmart. Vacío = los botones de compra abren WhatsApp con un mensaje de inscripción. */
-  checkout: ENLACES_ACADEMIA.hotmart,
   /** Precio de lanzamiento en COP (propuesta de marketing). */
   precio: 1_600_000,
   /** TODO: precio regular en COP (se muestra tachado). */
   precioRegular: null,
-  /** TODO: número de cuotas con tarjeta en Hotmart. */
+  /** TODO: número de cuotas con tarjeta. */
   cuotas: null,
   /** TODO: fecha fin del precio de lanzamiento, 'AAAA-MM-DD'. */
   validoHasta: null,

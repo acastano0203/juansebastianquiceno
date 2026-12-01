@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CoffeeBeansIcon, Download04Icon, GiftIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE, RUTA_CURSO_CAFE } from '../../config/cursoCafe';
-import ReproductorYouTube from './ReproductorYouTube';
+import ReproductorYouTube, { propsPrecalentar } from './ReproductorYouTube';
 import RootLines from '../ui/RootLines';
 import { classes } from '../ui/Button';
 import { ArrowRight } from '../ui/Icons';
@@ -40,7 +40,7 @@ function Vitrina() {
             )}
           />
         ) : (
-          <button type="button" onClick={() => setActivo(true)} aria-label={b.reproducir} className="group absolute inset-0 cursor-pointer border-0 bg-transparent p-0 text-left">
+          <button type="button" onClick={() => setActivo(true)} {...propsPrecalentar} aria-label={b.reproducir} className="group absolute inset-0 cursor-pointer border-0 bg-transparent p-0 text-left">
             <img src={foto} alt={b.fotoAlt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/30" aria-hidden="true" />
             <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ink/80 px-3 py-1.5 text-[11px] font-bold tracking-[0.1em] text-gold uppercase">

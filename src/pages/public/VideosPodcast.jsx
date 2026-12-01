@@ -3,7 +3,7 @@ import { ExternalLink, Headphones, Play, Podcast } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import PaginaSeccion from '../../components/public/PaginaSeccion';
 import RootLines from '../../components/ui/RootLines';
-import ReproductorYouTube from '../../components/public/ReproductorYouTube';
+import ReproductorYouTube, { propsPrecalentar } from '../../components/public/ReproductorYouTube';
 import { Button, classes } from '../../components/ui/Button';
 import negociacion from '../../assets/videos/negociacion-internacional.jpg';
 import logistica from '../../assets/videos/logistica-portuaria.jpg';
@@ -41,6 +41,7 @@ function Portada({ video, info, onClick, conTitulo = true }) {
     <button
       type="button"
       onClick={onClick}
+      {...propsPrecalentar}
       aria-label={t('videos.reproducir', { titulo: info.titulo })}
       className="group absolute inset-0 size-full cursor-pointer border-0 bg-transparent p-0 text-left"
     >

@@ -1,5 +1,5 @@
 // Landing de campaña del Curso de Exportación de Café.
-// Estructura y textos: propuesta de marketing ("Landing de venta (Hotmart).pdf").
+// Estructura y textos: propuesta de marketing (landing de venta del curso).
 // Donde la propuesta trae marcadores ([Testimonio real], [Video de venta], [Foto]...), se usa el contenido real
 // de juansebastianquiceno.com/presentacion-del-curso/: cifras, videos de casos, testimonios, foto y cita.
 // Los datos que dependen de la campaña (fechas, cuotas, lecciones) están en src/config/cursoCafe.js.
@@ -31,9 +31,9 @@ export const CURSO_CAFE_MESSAGES = {
     },
     marca: 'Juan Sebastián Quiceno',
     marcaSub: 'Desde la Raíz · COMEX & Café',
-    ctaHeader: 'Inscribirme ahora',
+    ctaHeader: 'Quiero inscribirme',
     hero: {
-      eyebrow: 'Curso online · Acceso inmediato por Hotmart',
+      eyebrow: 'Curso online · Acceso inmediato a nuestra aula virtual',
       titulo: 'Exporta tu café colombiano con ',
       tituloEm: 'margen propio',
       titulo2: ' y sin intermediarios',
@@ -86,8 +86,7 @@ export const CURSO_CAFE_MESSAGES = {
       horas: '{n} horas de contenido',
       accesoVida: 'Acceso de por vida',
       accesoMeses: 'Acceso por {n} meses',
-      cta: 'Quiero acceder a los 7 módulos',
-      precio: 'Precio de lanzamiento: {precio}',
+      cta: 'Quiero inscribirme',
     },
     // Plan de estudios (temario de la cohorte): textos del documento "Plan de Estudios — Cohorte Junio 2026".
     // Las fechas no van aquí: se calculan desde CURSO_CAFE.cohorte.inicio (config/cursoCafe.js).
@@ -246,8 +245,7 @@ export const CURSO_CAFE_MESSAGES = {
       },
       regla: 'Regla de oro: de cada clase sales con una herramienta hecha, no solo con apuntes.',
       cierre: 'No esperes a tener el café perfecto para ordenar tus números y tus papeles. Construyamos, sesión por sesión, tu paquete exportador.',
-      cta: 'Quiero mi cupo en la cohorte',
-      agenda: '¿Dudas sobre el temario? Agenda una sesión',
+      cta: 'Quiero inscribirme',
     },
     paraTi: {
       titulo: 'Este curso es para ti si eres…',
@@ -288,26 +286,26 @@ export const CURSO_CAFE_MESSAGES = {
         },
       ],
       verVideo: 'Ver Testimonio en Video',
-      cta: 'Quiero ser el próximo en exportar',
+      cta: 'Quiero inscribirme',
     },
     oferta: {
       eyebrow: 'Precio de lanzamiento',
       eyebrowHasta: 'Precio de lanzamiento · Válido hasta {fecha}',
       titulo: 'Todo lo que recibes hoy',
       curso: 'Curso completo Exportación de Café Colombiano',
-      cursoSub: '7 módulos en video con acceso inmediato por Hotmart',
+      cursoSub: '7 módulos con acceso inmediato a nuestra aula virtual',
       bono: 'BONO: libro «Internacionalización del Café: Manual de Ventas»',
       bonoSub: 'Escrito por Juan Sebastián. Hoy incluido sin costo con tu inscripción.',
       regular: 'Precio regular: {precio}',
-      cuotas: 'o en {n} cuotas con tarjeta a través de Hotmart',
+      cuotas: 'o en {n} cuotas con tarjeta',
       despues: 'Después del {fecha} el curso vuelve a su precio regular.',
-      cta: 'Sí, quiero inscribirme al curso',
+      cta: 'Quiero inscribirme',
       confianza: ['Pago 100% seguro', 'Acceso inmediato', 'Garantía de 7 días'],
     },
     garantia: {
       dias: 'Días',
       titulo: 'Garantía de satisfacción',
-      texto: 'Entra, revisa las clases y el libro. Si en los primeros 7 días sientes que el curso no es para ti, pides el reembolso desde Hotmart y te devuelven el 100% de tu dinero, sin preguntas.',
+      texto: 'Entra, revisa las clases y el libro. Si en los primeros 7 días sientes que el curso no es para ti, nos escribes y te devolvemos el 100% de tu dinero, sin preguntas.',
     },
     faq: {
       titulo: 'Preguntas ',
@@ -316,19 +314,19 @@ export const CURSO_CAFE_MESSAGES = {
       items: [
         { q: '¿Necesito tener una empresa constituida?', a: 'No. Puedes exportar como persona natural con RUT o como persona jurídica. El curso te explica las diferencias y cuál te conviene.' },
         { q: '¿Puedo exportar pequeñas cantidades o microlotes?', a: 'Sí. Verás cómo funciona el régimen Courier para envíos pequeños y cuándo conviene pasar al régimen Ordinario.' },
-        { q: '¿Cómo y cuándo recibo el acceso?', a: 'Apenas se confirme tu pago, Hotmart te envía el acceso a tu correo. Puedes ver las clases desde el computador o el celular.' },
+        { q: '¿Cómo y cuándo recibo el acceso?', a: 'Apenas se confirme tu pago, te enviamos a tu correo el acceso a nuestra aula virtual. Puedes ver las clases desde el computador o el celular.' },
         // TODO: ¿PDF dentro del curso o envío físico?
         { q: '¿Cómo recibo el libro de bono?', a: null },
         { q: '¿Recibo certificado?', a: 'Sí. Al terminar el programa recibes tu certificación, junto con los formatos, las presentaciones y las memorias de cada sesión.' },
-        { q: '¿Qué medios de pago aceptan?', a: 'Los que habilita Hotmart en tu país: tarjeta de crédito o débito y otros medios locales, según disponibilidad.' },
-        { q: '¿Y si el curso no es para mí?', a: 'Tienes 7 días de garantía. Si no te convence, solicitas el reembolso desde Hotmart.' },
+        { q: '¿Qué medios de pago aceptan?', a: 'Tarjeta de crédito o débito, con pago seguro en línea.' },
+        { q: '¿Y si el curso no es para mí?', a: 'Tienes 7 días de garantía. Si no te convence, nos escribes y te devolvemos tu dinero.' },
       ],
     },
     cierre: {
       titulo: 'Tu café merece llegar al mundo ',
       tituloEm: 'con tu nombre',
       texto: 'Empieza hoy, al precio de lanzamiento, y recibe el libro de regalo.',
-      cta: 'Inscribirme por {precio}',
+      cta: 'Quiero inscribirme',
       whatsapp: '¿Dudas? Escríbenos por WhatsApp',
     },
     pie: {
@@ -404,9 +402,9 @@ export const CURSO_CAFE_MESSAGES = {
     },
     marca: 'Juan Sebastián Quiceno',
     marcaSub: 'Desde la Raíz · Trade & Coffee',
-    ctaHeader: 'Enroll now',
+    ctaHeader: 'I want to enroll',
     hero: {
-      eyebrow: 'Online course · Instant access via Hotmart',
+      eyebrow: 'Online course · Instant access to our virtual classroom',
       titulo: 'Export your Colombian coffee with ',
       tituloEm: 'your own margin',
       titulo2: ' and no middlemen',
@@ -459,8 +457,7 @@ export const CURSO_CAFE_MESSAGES = {
       horas: '{n} hours of content',
       accesoVida: 'Lifetime access',
       accesoMeses: '{n}-month access',
-      cta: 'Get access to all 7 modules',
-      precio: 'Launch price: {precio}',
+      cta: 'I want to enroll',
     },
     // Study plan (cohort syllabus). Dates are computed from CURSO_CAFE.cohorte.inicio (config/cursoCafe.js).
     temario: {
@@ -618,8 +615,7 @@ export const CURSO_CAFE_MESSAGES = {
       },
       regla: 'Golden rule: you leave every class with a finished tool, not just notes.',
       cierre: 'Do not wait for the perfect coffee to get your numbers and paperwork in order. Let’s build your export package, session by session.',
-      cta: 'Save my spot in the cohort',
-      agenda: 'Questions about the syllabus? Book a session',
+      cta: 'I want to enroll',
     },
     paraTi: {
       titulo: 'This course is for you if you are…',
@@ -660,26 +656,26 @@ export const CURSO_CAFE_MESSAGES = {
         },
       ],
       verVideo: 'Watch Video Testimonial',
-      cta: 'I want to be the next to export',
+      cta: 'I want to enroll',
     },
     oferta: {
       eyebrow: 'Launch price',
       eyebrowHasta: 'Launch price · Valid until {fecha}',
       titulo: 'Everything you get today',
       curso: 'Full course: Colombian Coffee Export',
-      cursoSub: '7 video modules with instant access via Hotmart',
+      cursoSub: '7 modules with instant access to our virtual classroom',
       bono: 'BONUS: the book “Internacionalización del Café: Manual de Ventas”',
       bonoSub: 'Written by Juan Sebastián. Included free today with your enrollment.',
       regular: 'Regular price: {precio}',
-      cuotas: 'or in {n} card installments through Hotmart',
+      cuotas: 'or in {n} card installments',
       despues: 'After {fecha} the course goes back to its regular price.',
-      cta: 'Yes, I want to enroll',
+      cta: 'I want to enroll',
       confianza: ['100% secure payment', 'Instant access', '7-day guarantee'],
     },
     garantia: {
       dias: 'Days',
       titulo: 'Satisfaction guarantee',
-      texto: 'Go in, review the lessons and the book. If within the first 7 days you feel the course isn’t for you, request a refund through Hotmart and get 100% of your money back, no questions asked.',
+      texto: 'Go in, review the lessons and the book. If within the first 7 days you feel the course isn’t for you, message us and we refund 100% of your money, no questions asked.',
     },
     faq: {
       titulo: 'Frequently asked ',
@@ -687,18 +683,18 @@ export const CURSO_CAFE_MESSAGES = {
       items: [
         { q: 'Do I need a registered company?', a: 'No. You can export as an individual with a RUT or as a company. The course explains the differences and which one suits you.' },
         { q: 'Can I export small quantities or microlots?', a: 'Yes. You’ll see how the Courier regime works for small shipments and when it makes sense to move to the Ordinary regime.' },
-        { q: 'How and when do I get access?', a: 'As soon as your payment is confirmed, Hotmart sends access to your email. You can watch the lessons on a computer or phone.' },
+        { q: 'How and when do I get access?', a: 'As soon as your payment is confirmed, we email you access to our virtual classroom. You can watch the lessons on a computer or phone.' },
         { q: 'How do I receive the bonus book?', a: null },
         { q: 'Do I get a certificate?', a: 'Yes. When you finish the program you receive your certificate, along with the formats, slides and notes from every session.' },
-        { q: 'Which payment methods do you accept?', a: 'Those Hotmart enables in your country: credit or debit card and other local methods, depending on availability.' },
-        { q: 'What if the course isn’t for me?', a: 'You have a 7-day guarantee. If you’re not convinced, request a refund through Hotmart.' },
+        { q: 'Which payment methods do you accept?', a: 'Credit or debit card, with secure online payment.' },
+        { q: 'What if the course isn’t for me?', a: 'You have a 7-day guarantee. If you’re not convinced, message us and we refund your money.' },
       ],
     },
     cierre: {
       titulo: 'Your coffee deserves to reach the world ',
       tituloEm: 'under your name',
       texto: 'Start today at the launch price and get the book as a gift.',
-      cta: 'Enroll for {precio}',
+      cta: 'I want to enroll',
       whatsapp: 'Questions? Message us on WhatsApp',
     },
     pie: {

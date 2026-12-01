@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, BookOpen, CircleAlert, Clock, Coffee, Gift, Lock, MessageCircle, Play, Scale, ShieldCheck, Store, Users } from 'lucide-react';
+import { BadgeCheck, BookOpen, CircleAlert, Clock, Coffee, Gift, MessageCircle, Play, Scale, ShieldCheck, Store, Users } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
@@ -28,9 +28,7 @@ import { pagoDisponible } from '../../services/pagoCurso';
 import ModalInscripcionCurso from '../../components/public/ModalInscripcionCurso';
 import { Curvas, useArriba } from '../../components/academia/comun';
 import { Animaciones, Aparecer, AparecerImagen, Elemento, Grupo } from '../../components/ui/Aparecer';
-import AgendaDiagnostico from '../../components/public/AgendaDiagnostico';
-import { ANCLA_AGENDA } from '../../lib/contacto';
-import ReproductorYouTube from '../../components/public/ReproductorYouTube';
+import ReproductorYouTube, { propsPrecalentar } from '../../components/public/ReproductorYouTube';
 import SiteHeader from '../../components/public/SiteHeader';
 import { classes } from '../../components/ui/Button';
 import { ArrowRight, Check } from '../../components/ui/Icons';
@@ -69,7 +67,7 @@ const Compra = createContext(null);
 
 /**
  * Botón de compra. Con pagos activos (Supabase + Stripe configurados): abre el formulario de inscripción.
- * Si no: Hotmart si hay enlace; si tampoco, WhatsApp con el mensaje de inscripción.
+ * Si no: WhatsApp con el mensaje de inscripción.
  */
 function BotonComprar({ children, variant = 'gold', size = 'lg', className = '' }) {
   const { t } = useI18n();
@@ -82,7 +80,7 @@ function BotonComprar({ children, variant = 'gold', size = 'lg', className = '' 
       </button>
     );
   }
-  const href = CURSO_CAFE.checkout || wa(t('curso.msgInscripcion'));
+  const href = wa(t('curso.msgInscripcion'));
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={classes({ variant, size, lift: true, className })}>
       {children}
@@ -133,7 +131,7 @@ function Video({ id, img, titulo, etiqueta, children, className = '' }) {
           )}
         />
       ) : (
-        <button type="button" onClick={() => setActivo(true)} aria-label={etiqueta} className="group absolute inset-0 cursor-pointer border-0 bg-transparent p-0 text-left">
+        <button type="button" onClick={() => setActivo(true)} {...propsPrecalentar} aria-label={etiqueta} className="group absolute inset-0 cursor-pointer border-0 bg-transparent p-0 text-left">
           <img src={img} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
           {children && <span className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" aria-hidden="true" />}
           <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
@@ -179,12 +177,8 @@ function Hero() {
                 </li>
               ))}
             </Elemento>
-            <Elemento className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
+            <Elemento className="pt-1">
               <BotonComprar size="xl" className="whitespace-nowrap">{h.cta}</BotonComprar>
-              <p className="m-0 flex items-center gap-2 text-[13px] text-sage">
-                <Lock size={14} aria-hidden="true" />
-                {h.garantias}
-              </p>
             </Elemento>
           </Grupo>
           <AparecerImagen retraso={0.2} className="min-w-0">
@@ -494,9 +488,8 @@ function Modulos() {
             <ModuloCard key={x.t} modulo={x} i={i} fecha={cohorte?.cortas[i]} />
           ))}
         </ol>
-        <Revelar className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <Revelar>
           <BotonComprar>{m.cta}</BotonComprar>
-          <p className="m-0 text-sm font-medium text-muted">{t('curso.modulos.precio', { precio: precioTexto(CURSO_CAFE.precio) })}</p>
         </Revelar>
       </div>
     </section>
@@ -680,10 +673,6 @@ function Temario() {
           </p>
           <p className="m-0 max-w-[640px] text-[15.5px] leading-[1.6] text-muted">{m.cierre}</p>
           <BotonComprar size="xl">{m.cta}</BotonComprar>
-          <a href={ANCLA_AGENDA} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-clay underline-offset-4 hover:underline">
-            <Hi icon={Calendar03Icon} size={19} />
-            {m.agenda}
-          </a>
         </Revelar>
       </div>
     </section>
@@ -841,25 +830,6 @@ function Oferta({ cancelado }) {
   );
 }
 
-function Garantia() {
-  const { t } = useI18n();
-  const g = t('curso.garantia');
-  return (
-    <section className="px-[22px] py-14 md:px-10 md:py-20">
-      <Revelar className="mx-auto flex max-w-[760px] flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-        <span className="flex size-[104px] flex-none flex-col items-center justify-center rounded-full border-[3px] border-gold text-ink">
-          <span className="font-serif text-[40px] leading-none font-semibold">7</span>
-          <span className="text-[11px] font-bold tracking-[0.12em] uppercase">{g.dias}</span>
-        </span>
-        <span className="flex flex-col gap-2">
-          <h2 className="m-0 font-serif text-[24px] font-semibold md:text-[28px]">{g.titulo}</h2>
-          <p className="m-0 text-[15px] leading-[1.65] text-muted">{g.texto}</p>
-        </span>
-      </Revelar>
-    </section>
-  );
-}
-
 function Preguntas() {
   const { t } = useI18n();
   const f = t('curso.faq');
@@ -910,7 +880,7 @@ function Cierre() {
       <Revelar className="relative mx-auto flex max-w-[760px] flex-col items-center gap-5">
         <H2 t1={c.titulo} em={c.tituloEm} claro />
         <p className="m-0 text-base text-pale md:text-[18px]">{c.texto}</p>
-        <BotonComprar size="xl">{t('curso.cierre.cta', { precio: precioTexto(CURSO_CAFE.precio) })}</BotonComprar>
+        <BotonComprar size="xl">{c.cta}</BotonComprar>
         <a href={wa(t('curso.msgWhatsApp'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-gold underline-offset-4 hover:underline">
           <MessageCircle size={18} aria-hidden="true" />
           {c.whatsapp}
@@ -997,8 +967,6 @@ export default function CursoCafe() {
       <Instructor />
       <Testimonios onVideo={verTestimonio} />
       <Oferta cancelado={cancelado} />
-      <Garantia />
-      <AgendaDiagnostico />
       <Preguntas />
       <Cierre />
       <Pie />
