@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, BookOpen, CircleAlert, Clock, Coffee, Gift, MessageCircle, Play, Scale, ShieldCheck, Store, Users } from 'lucide-react';
+import { BadgeCheck, BookOpen, CircleAlert, Clock, Coffee, Gift, Play, Scale, ShieldCheck, Store, Users } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
@@ -881,10 +881,6 @@ function Cierre() {
         <H2 t1={c.titulo} em={c.tituloEm} claro />
         <p className="m-0 text-base text-pale md:text-[18px]">{c.texto}</p>
         <BotonComprar size="xl">{c.cta}</BotonComprar>
-        <a href={wa(t('curso.msgWhatsApp'))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-gold underline-offset-4 hover:underline">
-          <MessageCircle size={18} aria-hidden="true" />
-          {c.whatsapp}
-        </a>
       </Revelar>
     </section>
   );
