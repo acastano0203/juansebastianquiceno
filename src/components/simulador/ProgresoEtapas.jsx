@@ -30,7 +30,7 @@ export default function ProgresoEtapas({ etapas, etapa, completas, onIr }) {
   }, [etapa]);
 
   return (
-    <aside className="no-print flex flex-col gap-4 bg-ink px-4 pt-4 pb-3 text-white lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:flex-none lg:gap-9 lg:px-6 lg:py-8">
+    <aside className="no-print flex flex-col gap-4 bg-ink px-4 pt-4 pb-3 text-white lg:w-[264px] lg:self-stretch lg:flex-none lg:gap-9 lg:px-6 lg:py-8">
       <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
         <Brand small />
         <LanguageSwitcher compact />

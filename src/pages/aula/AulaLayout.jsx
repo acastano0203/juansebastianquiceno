@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Home01Icon, Logout03Icon, Notebook01Icon, ViewIcon } from '@hugeicons/core-free-icons';
+import { Calculator01Icon, ContainerTruckIcon, Home01Icon, Logout03Icon, Notebook01Icon, ViewIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
 import { Button } from '../../components/ui/Button';
@@ -97,7 +97,10 @@ export default function AulaLayout() {
   if (!aulaDisponible || alumno === null) return <Navigate to="/aula/ingresar" replace state={{ from: location.pathname }} />;
   if (alumno === undefined) return <div className="min-h-screen bg-mist" aria-busy="true" />;
 
-  const enApuntes = location.pathname.startsWith('/aula/apuntes');
+  const ruta = location.pathname;
+  const enApuntes = ruta.startsWith('/aula/apuntes');
+  const enSimulador = ruta.startsWith('/aula/simulador');
+  const enCubicaje = ruta.startsWith('/aula/cubicaje');
   const salir = async () => {
     await cerrarSesion();
     navigate('/aula/ingresar', { replace: true });
@@ -105,24 +108,27 @@ export default function AulaLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-mist text-ink">
-      <header className="bg-ink text-white">
+      <header className="bg-ink text-white print:hidden">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-[22px] py-4 md:px-10">
           <Link to="/aula" className="flex flex-col gap-0.5 no-underline">
             <span className="text-xs font-semibold tracking-[0.2em]">JUAN SEBASTIÁN QUICENO</span>
             <span className="text-[13px] text-sage">{t('aula.marca')}</span>
           </Link>
           {alumno.activo && (
-            <nav aria-label={t('aula.nav.titulo')} className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+            <nav aria-label={t('aula.nav.titulo')} className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:order-none lg:mx-0 lg:w-auto lg:px-0">
               {[
-                { to: '/aula', icono: Home01Icon, texto: t('aula.nav.curso'), activo: !enApuntes },
+                { to: '/aula', icono: Home01Icon, texto: t('aula.nav.curso'), activo: !enApuntes && !enSimulador && !enCubicaje },
                 { to: '/aula/apuntes', icono: Notebook01Icon, texto: t('aula.nav.apuntes'), activo: enApuntes },
+                // Herramientas incluidas con el curso (3 meses desde la compra; ver lib/herramientas.js)
+                { to: '/aula/simulador', icono: Calculator01Icon, texto: t('aula.nav.simulador'), activo: enSimulador },
+                { to: '/aula/cubicaje', icono: ContainerTruckIcon, texto: t('aula.nav.cubicaje'), activo: enCubicaje },
               ].map((n) => (
                 <Link
                   key={n.to}
                   to={n.to}
                   aria-current={n.activo ? 'page' : undefined}
                   className={
-                    'flex min-h-11 items-center gap-2 rounded-full px-4 text-sm no-underline transition-colors ' +
+                    'flex min-h-11 flex-none items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap no-underline transition-colors ' +
                     (n.activo ? 'bg-white/10 font-semibold text-white' : 'text-sage hover:text-white')
                   }
                 >
@@ -149,7 +155,7 @@ export default function AulaLayout() {
       </header>
 
       {alumno.equipo && (
-        <p className="m-0 flex items-center justify-center gap-2 bg-gold/30 px-4 py-2 text-center text-[13px]">
+        <p className="m-0 flex items-center justify-center gap-2 bg-gold/30 px-4 py-2 text-center text-[13px] print:hidden">
           <HugeiconsIcon icon={ViewIcon} size={16} aria-hidden="true" />
           {t('aula.vistaPrevia')}
         </p>

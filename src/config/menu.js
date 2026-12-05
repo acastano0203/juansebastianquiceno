@@ -1,6 +1,7 @@
 // Menú del sitio público. Lo usan el encabezado principal (SiteHeader) y el de la Academia (AcademiaHeader),
 // en escritorio y en el menú hamburguesa (tablet y móvil): una sección nueva se agrega solo aquí.
-// Orden: las secciones migradas de juansebastianquiceno.com, como en su menú original, y luego las herramientas.
+// Orden: las secciones migradas de juansebastianquiceno.com, como en su menú original, y luego Café verde.
+// El Simulador y el Cubicaje ya no son públicos: viven en el aula del alumno (/aula/simulador, /aula/cubicaje).
 export const ENLACES_SITIO = [
   { to: '/sobre-mi', clave: 'sobre.menu' },
   { to: '/casos-de-exito', clave: 'casos.menu' },
@@ -9,5 +10,5 @@ export const ENLACES_SITIO = [
   { to: '/programas', clave: 'programas.menu' },
   { to: '/videos-podcast', clave: 'videos.menu' },
   { to: '/sedes', clave: 'sedes.menu' },
-  { to: '/simulador', clave: 'nav.simulador' },
+  { to: '/cafe-verde', clave: 'cafe.menu' },
 ];

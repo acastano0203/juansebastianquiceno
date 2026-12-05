@@ -1,9 +1,14 @@
-import { useId, useMemo, useState } from 'react';
-import { CalendarCheck, Clock, LoaderCircle, MessageCircle, Phone, Video } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Bean, CalendarCheck, Clock, LoaderCircle, MessageCircle, Minus, Phone, Plus, Video } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { useLeads } from '../../data/LeadsContext';
 import { getArea } from '../../data/catalog';
-import { ATENCION, HORAS_SESION, MINUTOS_RESPUESTA, TEMAS, diasDisponibles, enHorarioDeAtencion, instanteBogota, proximoDiaHabil } from '../../config/agenda';
+import { ATENCION, HORAS_SESION, MINUTOS_RESPUESTA, TEMAS, enHorarioDeAtencion, instanteBogota, proximoDiaHabil } from '../../config/agenda';
+import { ENTREGAS, LOTES, RUTA_CAFE_VERDE, lotePorId } from '../../config/cafeVerde';
+import CalendarioAgenda from './CalendarioAgenda';
+import { usd } from '../cafe/TarjetaLote';
 import { guardarAgendaDiagnostico } from '../../services/agendaDiagnostico';
 import { Campo, entrada } from '../academia/ModalAgendar';
 import RootLines from '../ui/RootLines';
@@ -30,9 +35,31 @@ function Formulario() {
   const { t, lang } = useI18n();
   const { registrarAgenda } = useLeads();
   const id = useId();
-  const dias = useMemo(() => diasDisponibles(5), []);
+  const [params] = useSearchParams();
   const [tema, setTema] = useState(TEMAS[0]);
-  const [dia, setDia] = useState(0);
+  const [dia, setDia] = useState(() => proximoDiaHabil());
+  const [loteId, setLoteId] = useState(LOTES[0].id);
+  const [sacos, setSacos] = useState(1);
+  const [entrega, setEntrega] = useState('nose');
+  // true cuando el pedido llega armado desde «Tu pedido»: se muestra como resumen fijo con opción de cambiarlo
+  const [pedidoFijo, setPedidoFijo] = useState(false);
+  const lote = lotePorId(loteId) || LOTES[0];
+  const cambiarSacos = (v) => setSacos(Math.min(Math.max(1, v), lote.sacos));
+
+  // ?tema=cafe&lote=<id>&sacos=&entrega=#agendar-sesion: llega desde «Tu pedido» (/cafe-verde o la portada)
+  useEffect(() => {
+    if (params.get('tema') !== 'cafe') return;
+    setTema('cafe');
+    const l = lotePorId(params.get('lote'));
+    if (l) {
+      setLoteId(l.id);
+      // Sacos y entrega llegan desde «Tu pedido»
+      const n = Math.round(Number(params.get('sacos')));
+      setSacos(n >= 1 ? Math.min(n, l.sacos) : 1);
+      setPedidoFijo(n >= 1);
+    }
+    if (ENTREGAS.includes(params.get('entrega'))) setEntrega(params.get('entrega'));
+  }, [params]);
   const [hora, setHora] = useState(1);
   const [canal, setCanal] = useState('whatsapp'); // whatsapp | llamada: cómo quiere que lo contacte soporte
   const [nombre, setNombre] = useState('');
@@ -43,7 +70,7 @@ function Formulario() {
   const [confirmacion, setConfirmacion] = useState(null);
 
   const fmtDia = (d, opts) => new Intl.DateTimeFormat(locale(lang), opts).format(d);
-  const resumen = `${fmtDia(dias[dia], { weekday: 'long', day: 'numeric', month: 'long' })} · ${horaTexto(HORAS_SESION[hora], lang)}`;
+  const resumen = `${fmtDia(dia, { weekday: 'long', day: 'numeric', month: 'long' })} · ${horaTexto(HORAS_SESION[hora], lang)}`;
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -59,11 +86,12 @@ function Formulario() {
     setEstado('enviando');
     const ahora = new Date();
     const enHorario = enHorarioDeAtencion(ahora);
-    const cita = instanteBogota(dias[dia], HORAS_SESION[hora]);
+    const cita = instanteBogota(dia, HORAS_SESION[hora]);
     // Fuera de horario la promesa es el siguiente día hábil a primera hora (+ el mismo plazo)
     const base = enHorario ? ahora : instanteBogota(proximoDiaHabil(ahora), `${ATENCION.desde}:00`);
     const contactarAntes = new Date(base.getTime() + MINUTOS_RESPUESTA * 60 * 1000);
-    const datos = { nombre, whatsapp, correo, tema, canal, cita, contactarAntes, lang };
+    const cafe = tema === 'cafe' ? { lote, sacos, entrega } : null;
+    const datos = { nombre, whatsapp, correo, tema, canal, cita, contactarAntes, lang, cafe };
     try {
       await guardarAgendaDiagnostico(datos);
     } catch {
@@ -71,7 +99,7 @@ function Formulario() {
       return;
     }
     registrarAgenda(datos);
-    setConfirmacion({ nombre: nombre.trim().split(' ')[0], correo: correo.trim(), canal, resumen, enHorario, diaContacto: fmtDia(proximoDiaHabil(ahora), { weekday: 'long', day: 'numeric', month: 'long' }) });
+    setConfirmacion({ nombre: nombre.trim().split(' ')[0], correo: correo.trim(), canal, resumen, enHorario, cafe: cafe && t('agenda.cafe.listo', { sacos: cafe.sacos, lote: cafe.lote.nombre, entrega: t(`cafe.entregas.${entrega}.t`) }), diaContacto: fmtDia(proximoDiaHabil(ahora), { weekday: 'long', day: 'numeric', month: 'long' }) });
     setEstado('listo');
   };
 
@@ -87,6 +115,12 @@ function Formulario() {
           <CalendarCheck size={18} className="flex-none text-clay" aria-hidden="true" />
           <span className="first-letter:uppercase">{t('agenda.listoCuando', { resumen: c.resumen })}</span>
         </p>
+        {c.cafe && (
+          <p className="m-0 flex items-center gap-2 text-[15px] text-ink">
+            <Bean size={18} className="flex-none text-clay" aria-hidden="true" />
+            {c.cafe}
+          </p>
+        )}
         <p className="m-0 flex gap-2.5 rounded-2xl bg-mist p-4 text-[15px] leading-[1.55] text-ink">
           {c.canal === 'llamada' ? <Phone size={20} className="mt-0.5 flex-none text-clay" aria-hidden="true" /> : <MessageCircle size={20} className="mt-0.5 flex-none text-clay" aria-hidden="true" />}
           <span>{c.enHorario ? t(`agenda.listoPromesa.${c.canal}`, { correo: c.correo }) : t(`agenda.listoFuera.${c.canal}`, { correo: c.correo, dia: c.diaContacto })}</span>
@@ -118,41 +152,144 @@ function Formulario() {
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="pb-2 text-sm font-semibold">{t('agenda.tema')}</legend>
         <div className="grid grid-cols-2 gap-2">
-          {TEMAS.map((x) => (
-            <button key={x} type="button" aria-pressed={tema === x} onClick={() => setTema(x)} className={chip(tema === x) + ' text-left leading-[1.25] sm:px-3'}>
-              {getArea(x, lang).nombre}
-            </button>
-          ))}
+          {TEMAS.map((x) =>
+            x === 'cafe' ? (
+              <button key={x} type="button" aria-pressed={tema === x} onClick={() => setTema(x)} className={chip(tema === x) + ' col-span-2 inline-flex items-center gap-2 text-left leading-[1.25] sm:px-3'}>
+                <Bean size={17} aria-hidden="true" className={tema === x ? 'text-gold' : 'text-clay'} />
+                {t('agenda.cafe.tema')}
+              </button>
+            ) : (
+              <button key={x} type="button" aria-pressed={tema === x} onClick={() => setTema(x)} className={chip(tema === x) + ' text-left leading-[1.25] sm:px-3'}>
+                {getArea(x, lang).nombre}
+              </button>
+            ),
+          )}
         </div>
       </fieldset>
 
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="pb-2 text-sm font-semibold">{t('agenda.dia')}</legend>
-        <div className="grid grid-cols-5 gap-2">
-          {dias.map((d, i) => (
-            <button
-              key={d.toDateString()}
-              type="button"
-              aria-pressed={dia === i}
-              aria-label={fmtDia(d, { weekday: 'long', day: 'numeric', month: 'long' })}
-              onClick={() => setDia(i)}
-              className={chip(dia === i) + ' flex min-h-16 flex-col items-center justify-center gap-0.5 px-0'}
+      {/* Compra de café verde: el lote y los sacos van en la misma cita, no en un formulario aparte */}
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence initial={false}>
+          {tema === 'cafe' && (
+            <motion.div
+              key="cafe"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="-mt-1 overflow-hidden"
             >
-              <span className="text-xs capitalize">{fmtDia(d, { weekday: 'short' }).replace('.', '')}</span>
-              <span className="text-lg font-semibold">{d.getDate()}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
+              {pedidoFijo ? (
+                <div className="flex flex-col gap-3 rounded-2xl border border-line bg-mist p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-[11px] font-bold tracking-[0.12em] text-clay uppercase">{t('agenda.cafe.tuPedido')}</span>
+                    <button type="button" onClick={() => setPedidoFijo(false)} className="min-h-8 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink underline">
+                      {t('agenda.cafe.cambiar')}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="font-serif text-[19px] leading-[1.2] font-semibold">{lote.nombre}</span>
+                      <span className="text-[13px] text-muted">
+                        {t('agenda.cafe.resumen', { sacos, entrega: t(`cafe.entregas.${entrega}.t`) })}
+                      </span>
+                    </div>
+                    <span className="font-serif text-[22px] font-semibold">{usd(sacos * lote.precioSaco, lang)}</span>
+                  </div>
+                  <p className="m-0 border-t border-line pt-3 text-[13px] leading-[1.5] text-muted">{t('agenda.cafe.notaReserva')}</p>
+                </div>
+              ) : (
+              <div className="flex flex-col gap-3 rounded-2xl bg-mist p-4">
+                <div className="flex flex-wrap gap-3">
+                  <Campo id={`${id}-lote`} label={t('agenda.cafe.lote')} className="flex-[2_1_220px]">
+                    <select
+                      id={`${id}-lote`}
+                      value={lote.id}
+                      onChange={(e) => {
+                        setLoteId(e.target.value);
+                        setSacos(1);
+                      }}
+                      className={entrada(false) + ' cursor-pointer'}
+                    >
+                      {LOTES.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.nombre} · {usd(l.precioLb, lang)}/lb
+                        </option>
+                      ))}
+                    </select>
+                  </Campo>
+                  <Campo id={`${id}-sacos`} label={t('agenda.cafe.sacos')} className="flex-[1_1_140px]">
+                    <div className="flex items-stretch gap-1.5">
+                      <button type="button" aria-label={t('agenda.cafe.menos')} onClick={() => cambiarSacos(sacos - 1)} disabled={sacos <= 1} className="grid size-12 flex-none cursor-pointer place-items-center rounded-xl border border-[#B8CFC0] bg-white text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40">
+                        <Minus size={16} />
+                      </button>
+                      <input
+                        id={`${id}-sacos`}
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={lote.sacos}
+                        value={sacos}
+                        onChange={(e) => cambiarSacos(Math.round(Number(e.target.value)) || 1)}
+                        aria-describedby={`${id}-sacos-h`}
+                        className={entrada(false) + ' text-center'}
+                      />
+                      <button type="button" aria-label={t('agenda.cafe.mas')} onClick={() => cambiarSacos(sacos + 1)} disabled={sacos >= lote.sacos} className="grid size-12 flex-none cursor-pointer place-items-center rounded-xl border border-[#B8CFC0] bg-white text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40">
+                        <Plus size={16} />
+                      </button>
+                    </div>
+                    <span id={`${id}-sacos-h`} className="text-[12.5px] text-muted">
+                      {t('agenda.cafe.disponibles', { n: lote.sacos })}
+                    </span>
+                  </Campo>
+                </div>
+                <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                  <legend className="pb-2 text-sm font-semibold">{t('agenda.cafe.entrega')}</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {ENTREGAS.map((x) => (
+                      <button key={x} type="button" aria-pressed={entrega === x} onClick={() => setEntrega(x)} className={chip(entrega === x) + ' min-h-11 text-[13px] leading-[1.25]'}>
+                        {t(`cafe.entregas.${x}.t`)}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                  <span className="text-sm text-muted">{t('agenda.cafe.estimado')}</span>
+                  <motion.span key={`${lote.id}-${sacos}`} initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="font-serif text-[22px] font-semibold">
+                    {usd(sacos * lote.precioSaco, lang)}
+                  </motion.span>
+                </div>
+                <p className="m-0 text-[13px] leading-[1.5] text-muted">
+                  {t('agenda.cafe.nota')}{' '}
+                  <Link to={RUTA_CAFE_VERDE} className="font-semibold text-ink">
+                    {t('agenda.cafe.verLotes')}
+                  </Link>
+                </p>
+              </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </MotionConfig>
 
+      {/* Calendario completo + horas del día elegido (al lado en pantallas anchas, debajo en celular) */}
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="pb-2 text-sm font-semibold">{t('agenda.hora')}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {HORAS_SESION.map((h, i) => (
-            <button key={h} type="button" aria-pressed={hora === i} onClick={() => setHora(i)} className={chip(hora === i)}>
-              {horaTexto(h, lang)}
-            </button>
-          ))}
+        <legend className="pb-2 text-sm font-semibold">{t('agenda.cuando')}</legend>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+          <CalendarioAgenda valor={dia} onCambio={setDia} lang={lang} textos={t('agenda.calendario')} />
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-semibold text-ink first-letter:uppercase" aria-live="polite">
+              {fmtDia(dia, { weekday: 'long', day: 'numeric', month: 'short' })}
+            </span>
+            <div role="group" aria-label={t('agenda.hora')} className="grid grid-cols-3 gap-2 sm:grid-cols-1">
+              {HORAS_SESION.map((h, i) => (
+                <button key={h} type="button" aria-pressed={hora === i} onClick={() => setHora(i)} className={chip(hora === i) + ' sm:min-h-11'}>
+                  {horaTexto(h, lang)}
+                </button>
+              ))}
+            </div>
+            <span className="text-[12px] text-muted">{t('agenda.zona')}</span>
+          </div>
         </div>
       </fieldset>
 

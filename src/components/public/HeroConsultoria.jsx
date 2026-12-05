@@ -8,7 +8,7 @@ import { AparecerImagen, Elemento, Grupo } from '../ui/Aparecer';
 import foto from '../../assets/juan-sebastian-quiceno-hero-cafe.jpg';
 
 // Hero principal migrado de juansebastianquiceno.com: la consultoría de Juan Sebastián.
-// Las herramientas (simulador y cubicaje) se presentan justo debajo, en HerramientasSimulacion.
+// Las herramientas (simulador y cubicaje) ya no están en la portada: viven en el aula del alumno.
 function Foto() {
   const { t } = useI18n();
   return (

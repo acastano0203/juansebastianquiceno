@@ -1,6 +1,6 @@
 // Sesiones diagnósticas agendadas desde el pie de las páginas.
 // Con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY se guardan en Supabase (migración 20261125000000_agendas_diagnostico.sql);
-// además, siempre entran al tablero de prospectos del panel (LeadsContext.registrarAgenda).
+// con tema «cafe» llevan también el lote y los sacos de café verde; además, siempre entran al tablero de prospectos del panel (LeadsContext.registrarAgenda).
 
 import { origenActual } from './academia';
 
@@ -14,7 +14,7 @@ function cliente() {
 }
 
 /** Guarda la solicitud. Lanza error si Supabase está configurado y falla (la pantalla ofrece reintentar). */
-export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang }) {
+export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang, cafe = null }) {
   const fila = {
     nombre: nombre.trim(),
     whatsapp: whatsapp.replace(/[^\d+]/g, ''),
@@ -26,6 +26,10 @@ export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema,
     pagina: typeof window !== 'undefined' ? window.location.pathname : null,
     origen: origenActual(),
     idioma: lang,
+    // Tema «cafe»: lote y sacos de la compra de café verde (migración 20261204000000)
+    ...(cafe
+      ? { lote_id: cafe.lote.id, lote_nombre: cafe.lote.nombre, sacos: cafe.sacos, entrega: cafe.entrega || 'nose', valor_referencia: Math.round(cafe.sacos * cafe.lote.precioSaco * 100) / 100 }
+      : {}),
   };
   if (URL && ANON) {
     const sb = await cliente();

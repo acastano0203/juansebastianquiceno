@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useProximoLead } from './data/LeadsContext';
 import ScrollAlNavegar from './components/ui/ScrollAlNavegar';
 import Landing from './pages/public/Landing';
-import Simulador from './pages/public/Simulador';
 import SobreMi from './pages/public/SobreMi';
 import CasosExito from './pages/public/CasosExito';
 import Servicios from './pages/public/Servicios';
@@ -10,6 +9,7 @@ import Criterios from './pages/public/Criterios';
 import Programas from './pages/public/Programas';
 import VideosPodcast from './pages/public/VideosPodcast';
 import Sedes from './pages/public/Sedes';
+import CafeVerde from './pages/public/CafeVerde';
 import CursoCafe from './pages/public/CursoCafe';
 import CursoCafeGracias from './pages/public/CursoCafeGracias';
 import Inscripciones from './pages/admin/Inscripciones';
@@ -19,10 +19,12 @@ import AulaInicio from './pages/aula/Inicio';
 import AulaLeccion from './pages/aula/Leccion';
 import AulaTest from './pages/aula/Test';
 import AulaApuntes from './pages/aula/Apuntes';
+import AulaSimulador from './pages/aula/Simulador';
+import AulaCubicaje from './pages/aula/Cubicaje';
 import AulaIngresar from './pages/aula/Ingresar';
 import AulaNuevaClave from './pages/aula/NuevaClave';
 import { RUTA_CURSO_CAFE } from './config/cursoCafe';
-import CubicajePublico from './pages/public/Cubicaje';
+import { RUTA_CAFE_VERDE } from './config/cafeVerde';
 import Academia from './pages/public/academia/Academia';
 import AcademiaMasterclass from './pages/public/academia/Masterclass';
 import AcademiaGracias from './pages/public/academia/Gracias';
@@ -58,13 +60,15 @@ export default function App() {
       <Route path="/programas" element={<Programas />} />
       <Route path="/videos-podcast" element={<VideosPodcast />} />
       <Route path="/sedes" element={<Sedes />} />
+      <Route path={RUTA_CAFE_VERDE} element={<CafeVerde />} />
       <Route path={RUTA_CURSO_CAFE} element={<CursoCafe />} />
       <Route path={`${RUTA_CURSO_CAFE}/gracias`} element={<CursoCafeGracias />} />
       {/* Misma dirección que tenía en el sitio anterior, para no romper enlaces ni anuncios existentes */}
       <Route path="/presentacion-del-curso" element={<Navigate to={RUTA_CURSO_CAFE} replace />} />
-      <Route path="/simulador" element={<Simulador />} />
-      <Route path="/diagnostico" element={<Navigate to="/simulador" replace />} />
-      <Route path="/cubicaje" element={<CubicajePublico />} />
+      {/* El simulador y el cubicaje ya no son públicos: están en el aula, para quienes compraron el curso */}
+      <Route path="/simulador" element={<Navigate to={`${RUTA_CURSO_CAFE}?herramientas=1`} replace />} />
+      <Route path="/diagnostico" element={<Navigate to={`${RUTA_CURSO_CAFE}?herramientas=1`} replace />} />
+      <Route path="/cubicaje" element={<Navigate to={`${RUTA_CURSO_CAFE}?herramientas=1`} replace />} />
       <Route path="/academia" element={<Academia />} />
       <Route path="/academia/masterclass" element={<AcademiaMasterclass />} />
       <Route path="/academia/gracias" element={<AcademiaGracias />} />
@@ -77,6 +81,8 @@ export default function App() {
         <Route path="leccion/:id" element={<AulaLeccion />} />
         <Route path="test/:id" element={<AulaTest />} />
         <Route path="apuntes" element={<AulaApuntes />} />
+        <Route path="simulador" element={<AulaSimulador />} />
+        <Route path="cubicaje" element={<AulaCubicaje />} />
       </Route>
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>

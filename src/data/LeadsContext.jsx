@@ -56,6 +56,27 @@ export function nuevoLeadId(nombre) {
   return slug(nombre) + '-' + Date.now().toString(36);
 }
 
+// Datos del café verde pedido en la agenda (tema «cafe»): filas para el brief y la ficha, en ES y EN.
+// El valor (USD) va aquí y no en «valor», que está en pesos.
+const ENTREGA_TXT = {
+  es: { fob: 'En Colombia (FOB)', cif: 'Puerto de EE. UU. (CIF)', miami: 'Bodega en Miami', nose: 'Aún no sabe' },
+  en: { fob: 'In Colombia (FOB)', cif: 'US port (CIF)', miami: 'Miami warehouse', nose: 'Not sure yet' },
+};
+
+function datosCafe({ lote, sacos, entrega = 'nose' }) {
+  const usd = (n) => 'US$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const solicitudCafe = { loteId: lote.id, lote: lote.nombre, sacos, entrega, precioLb: lote.precioLb, valorUsd: sacos * lote.precioSaco };
+  const filas = (es) => [
+    [es ? 'Lote' : 'Lot', lote.nombre],
+    [es ? 'Sacos' : 'Bags', `${sacos} × ${lote.lbsSaco} lb`],
+    [es ? 'Precio de referencia' : 'Reference price', `${usd(lote.precioLb)} / lb`],
+    [es ? 'Valor de referencia' : 'Reference value', usd(solicitudCafe.valorUsd)],
+    [es ? 'Entrega' : 'Delivery', ENTREGA_TXT[es ? 'es' : 'en'][entrega] || entrega],
+    [es ? 'Origen' : 'Source', es ? 'Agenda · café verde' : 'Booking · green coffee'],
+  ];
+  return { solicitudCafe, detalles: filas(true), en: { detalles: filas(false) } };
+}
+
 export function LeadsProvider({ children }) {
   const [leads, setLeads] = useState(load);
 
@@ -177,11 +198,14 @@ export function LeadsProvider({ children }) {
   // Sesión diagnóstica agendada desde el pie de las páginas. Si el WhatsApp ya es un prospecto, se le asigna la cita;
   // si no, se crea en «Nuevo». contactarAntes: hasta cuándo se prometió el primer contacto (lo muestra la tarjeta).
   const registrarAgenda = useCallback(
-    ({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes }) => {
+    ({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null }) => {
       const now = new Date().toISOString();
+      const extraCafe = cafe ? datosCafe(cafe) : null;
+      const area = tema === 'cafe' ? 'comex' : tema;
       const d = digitos(whatsapp);
       const previo = d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d);
       const actividad = [
+        ...(cafe ? [{ k: 'cafe', at: now }] : []),
         { k: previo?.cita ? 'reagendo' : 'agendo', at: now },
         { k: 'recordatorio', at: new Date(cita.getTime() - 24 * 3600 * 1000).toISOString(), pending: true },
       ];
@@ -193,7 +217,8 @@ export function LeadsProvider({ children }) {
                   ...l,
                   cita: cita.toISOString(),
                   correo: correo || l.correo,
-                  answers: { ...l.answers, area: l.answers?.area || tema },
+                  answers: { ...l.answers, area: l.answers?.area || area },
+                  ...(extraCafe ? { ...extraCafe, en: { ...(l.en || {}), ...extraCafe.en } } : {}),
                   contactarAntes: contactarAntes.toISOString(),
                   canalContacto: canal,
                   contactado: false,
@@ -205,7 +230,7 @@ export function LeadsProvider({ children }) {
         );
         return previo.id;
       }
-      const answers = { area: tema };
+      const answers = { area };
       const lead = {
         id: nuevoLeadId(nombre),
         stage: 0,
@@ -230,6 +255,7 @@ export function LeadsProvider({ children }) {
         canalContacto: canal,
         contactado: false,
         activity: actividad,
+        ...(extraCafe || {}),
       };
       setLeads((ls) => [lead, ...ls]);
       return lead.id;

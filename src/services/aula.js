@@ -72,11 +72,14 @@ export async function quienSoy() {
   const { data } = await sb.auth.getSession();
   const u = data.session?.user;
   if (!u) return null;
-  const [{ data: al }, { data: equipo }] = await Promise.all([
-    sb.from('alumnos').select('nombre, activo').eq('id', u.id).maybeSingle(),
-    sb.rpc('tiene_permiso', { modulo: 'curso' }),
-  ]);
-  if (al?.activo) return { id: u.id, correo: u.email, nombre: al.nombre, equipo: !!equipo, activo: true };
+  // herramientas_hasta (Simulador y Cubicaje) llega con la migración 20261205000000; si aún no existe la columna,
+  // se lee sin ella para no dejar al alumno por fuera del aula
+  const alumno = async () => {
+    const r = await sb.from('alumnos').select('nombre, activo, herramientas_hasta').eq('id', u.id).maybeSingle();
+    return r.error ? sb.from('alumnos').select('nombre, activo').eq('id', u.id).maybeSingle() : r;
+  };
+  const [{ data: al }, { data: equipo }] = await Promise.all([alumno(), sb.rpc('tiene_permiso', { modulo: 'curso' })]);
+  if (al?.activo) return { id: u.id, correo: u.email, nombre: al.nombre, equipo: !!equipo, activo: true, herramientasHasta: al.herramientas_hasta || null };
   if (equipo) {
     const { data: pf } = await sb.from('perfiles').select('nombre').eq('id', u.id).maybeSingle();
     return { id: u.id, correo: u.email, nombre: pf?.nombre || u.email, equipo: true, activo: true };

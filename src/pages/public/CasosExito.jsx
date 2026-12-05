@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../../i18n/LanguageContext';
 import PaginaSeccion from '../../components/public/PaginaSeccion';
-import { ButtonLink, classes } from '../../components/ui/Button';
+import { classes } from '../../components/ui/Button';
 import { ANCLA_AGENDA } from '../../lib/contacto';
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from '../../components/ui/Icons';
 import expansion from '../../assets/casos/expansion-internacional.jpg';
@@ -85,15 +85,12 @@ function Caso({ caso, foto }) {
             ))}
           </ul>
         </div>
-        {/* Reemplaza el "Consultar este Caso" (WhatsApp) del sitio original: cita concreta + herramienta propia */}
+        {/* Reemplaza el "Consultar este Caso" (WhatsApp) del sitio original por la agenda (el simulador pasó al aula) */}
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a href={ANCLA_AGENDA} className={classes({ variant: 'gold', size: 'lg', lift: true })}>
             {t('casos.agendar')}
             <ArrowRight />
           </a>
-          <ButtonLink to="/simulador" variant="outline-ink" size="lg">
-            {t('casos.simular')}
-          </ButtonLink>
         </div>
       </div>
     </article>

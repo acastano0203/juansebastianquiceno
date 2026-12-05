@@ -934,12 +934,23 @@ function BarraMovil() {
   );
 }
 
+function AvisoHerramientas() {
+  const { t } = useI18n();
+  return (
+    <p role="status" className="m-0 bg-gold px-[22px] py-3 text-center text-sm font-semibold text-ink md:text-[15px]">
+      {t('curso.herramientasAviso')}
+    </p>
+  );
+}
+
 export default function CursoCafe() {
   useArriba();
   const [modal, setModal] = useState(false);
   // Stripe devuelve aquí con ?pago=cancelado si la persona cerró el pago sin terminar
   const [params] = useSearchParams();
   const cancelado = params.get('pago') === 'cancelado';
+  // Llega aquí desde las antiguas /simulador y /cubicaje, que ya solo están en el aula
+  const desdeHerramientas = params.get('herramientas') === '1';
   useEffect(() => {
     registrarOrigen();
   }, []);
@@ -953,6 +964,7 @@ export default function CursoCafe() {
     <Compra.Provider value={() => setModal(true)}>
     <Animaciones>
     <div className="min-w-0 bg-white text-ink">
+      {desdeHerramientas && <AvisoHerramientas />}
       <Hero />
       <Cifras />
       <Problema />

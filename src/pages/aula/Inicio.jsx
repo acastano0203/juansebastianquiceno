@@ -4,6 +4,7 @@ import { ArrowRight01Icon, Award01Icon, Clock01Icon, Notebook01Icon, PlayCircleI
 import { useI18n } from '../../i18n/LanguageContext';
 import { ButtonLink } from '../../components/ui/Button';
 import Temario, { BarraAvance, rutaPaso } from '../../components/aula/Temario';
+import TarjetaHerramientas from '../../components/aula/TarjetaHerramientas';
 import { duracionTotal, pasoSiguiente } from '../../lib/curso';
 
 // Portada del aula: saludo, avance, botón para seguir donde iba y el temario completo.
@@ -83,6 +84,8 @@ export default function Inicio() {
           })}
         </ul>
       )}
+
+      <TarjetaHerramientas alumno={alumno} />
 
       {pasos.length > 0 && (
         <section className="flex flex-col gap-3">

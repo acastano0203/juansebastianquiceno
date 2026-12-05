@@ -3,6 +3,7 @@ import { answerLabel, getQuestions, getStages, tipoDeLead } from '../../data/cat
 import { getContenedor } from '../../cubicaje/config';
 import { totalCajas } from '../../data/cubicajesRepo';
 import { useI18n } from '../../i18n/LanguageContext';
+import { campo } from '../../data/LeadsContext';
 import { fechaConAnio, fechaCorta, hora, num } from '../../lib/format';
 import { ButtonLink } from '../ui/Button';
 import { ArrowRight, Close } from '../ui/Icons';
@@ -44,6 +45,7 @@ export default function LeadDialog({ lead, cubicajes, onClose }) {
   const etapa = getStages(lang)[lead.stage];
   const soloCubicaje = lead.fuente === 'Cubicaje';
   const respuestas = soloCubicaje ? [] : getQuestions(lang).filter((q) => lead.answers?.[q.key]);
+  const detallesCafe = lead.solicitudCafe ? campo(lead, 'detalles', lang) || [] : [];
   const actividad = [...(lead.activity || [])].filter((a) => !a.pending).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5);
   const wa = (lead.whatsapp || '').replace(/\D/g, '');
 
@@ -100,6 +102,18 @@ export default function LeadDialog({ lead, cubicajes, onClose }) {
             <Dato label={t('ficha.cita')}>{lead.cita ? `${fechaCorta(lead.cita, lang)} · ${hora(lead.cita, lang)}` : t('ficha.sinCita')}</Dato>
           </dl>
         </Seccion>
+
+        {detallesCafe.length > 0 && (
+          <Seccion titulo={t('ficha.cafe')}>
+            <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-x-5 gap-y-3">
+              {detallesCafe.map(([k, v]) => (
+                <Dato key={k} label={k}>
+                  {v}
+                </Dato>
+              ))}
+            </dl>
+          </Seccion>
+        )}
 
         <Seccion titulo={t('ficha.cubicajes')}>
           {cubicajes.length ? (

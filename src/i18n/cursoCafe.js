@@ -363,6 +363,7 @@ export const CURSO_CAFE_MESSAGES = {
       privacidad: 'Usamos tus datos solo para tu inscripción y el acceso al curso.',
       cerrar: 'Cerrar',
     },
+    herramientasAviso: 'El Simulador y el Cubicaje ahora vienen incluidos con el curso: 3 meses de acceso desde tu compra, dentro del aula.',
     cancelado: 'No se completó el pago. Tus datos quedaron guardados: puedes intentarlo de nuevo cuando quieras.',
     gracias: {
       eyebrow: 'Inscripción recibida',
@@ -730,6 +731,7 @@ export const CURSO_CAFE_MESSAGES = {
       privacidad: 'We only use your details for your enrollment and course access.',
       cerrar: 'Close',
     },
+    herramientasAviso: 'The Simulator and Load planner now come with the course: 3 months of access from your purchase, inside the classroom.',
     cancelado: 'The payment wasn’t completed. Your details are saved: you can try again whenever you like.',
     gracias: {
       eyebrow: 'Enrollment received',

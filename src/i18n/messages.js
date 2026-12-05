@@ -14,11 +14,12 @@ import { SEDES_MESSAGES } from './sedes';
 import { PIE_MESSAGES } from './pie';
 import { CURSO_CAFE_MESSAGES } from './cursoCafe';
 import { AULA_MESSAGES } from './aula';
+import { CAFE_VERDE_MESSAGES } from './cafeVerde';
 export const MESSAGES = {
   es: {
     lang: { label: 'Idioma', es: 'Español', en: 'English' },
     brand: { sub: 'Costos y Cubicaje Inteligente', panel: 'Panel de prospectos' },
-    nav: { simulador: 'Simulador', cta: 'Iniciar simulación', open: 'Abrir menú', close: 'Cerrar menú', main: 'Principal' },
+    nav: { simulador: 'Simulador', cta: 'Agendar sesión', open: 'Abrir menú', close: 'Cerrar menú', main: 'Principal' },
     hero: {
       eyebrow: 'Importación · Exportación · Cubicaje',
       title1: 'Antes de importar o exportar, ',
@@ -285,6 +286,7 @@ export const MESSAGES = {
       abrirCubicaje: 'Abrir cubicaje',
       actividad: 'Actividad reciente',
       verBrief: 'Ver brief completo',
+      cafe: 'Solicitud de café verde',
     },
     card: { score: 'Puntaje {s} de 10', fromLanding: 'Desde la landing', waiting: 'Esperando horario', noTime: 'Sin horario', noValue: 'Sin valor', brief: 'Ver brief', noCity: 'Sin ciudad', contactarAntes: { whatsapp: 'WhatsApp antes de {h}', llamada: 'Llamar antes de {h}' }, contactoVencido: { whatsapp: 'WhatsApp vencido · {h}', llamada: 'Llamada vencida · {h}' }, cita: 'Cita: {f}' },
     brief: {
@@ -328,6 +330,7 @@ export const MESSAGES = {
       nuevo: 'Devuelto a nuevo',
       reagendo: 'Cambió el horario de la llamada',
       cubicaje: 'Generó un cubicaje',
+      cafe: 'Pidió cotización de café verde',
     },
     wa: { dialog: 'Mensajes de WhatsApp', close: 'Cerrar vista previa', note: 'Los mensajes se envían en español.' },
     prop: {
@@ -391,6 +394,7 @@ export const MESSAGES = {
     programas: PROGRAMAS_MESSAGES.es,
     videos: VIDEOS_MESSAGES.es,
     sedes: SEDES_MESSAGES.es,
+    cafe: CAFE_VERDE_MESSAGES.es,
     curso: CURSO_CAFE_MESSAGES.es,
     ...AULA_MESSAGES.es,
     ...PIE_MESSAGES.es,
@@ -399,7 +403,7 @@ export const MESSAGES = {
   en: {
     lang: { label: 'Language', es: 'Español', en: 'English' },
     brand: { sub: 'Smart Costs and Load Planning', panel: 'Lead panel' },
-    nav: { simulador: 'Simulator', cta: 'Start simulation', open: 'Open menu', close: 'Close menu', main: 'Main' },
+    nav: { simulador: 'Simulator', cta: 'Book a session', open: 'Open menu', close: 'Close menu', main: 'Main' },
     hero: {
       eyebrow: 'Import · Export · Load planning',
       title1: 'Before you import or export, ',
@@ -666,6 +670,7 @@ export const MESSAGES = {
       abrirCubicaje: 'Open load plan',
       actividad: 'Recent activity',
       verBrief: 'View full brief',
+      cafe: 'Green coffee request',
     },
     card: { score: 'Score {s} out of 10', fromLanding: 'From landing page', waiting: 'Awaiting time slot', noTime: 'No time set', noValue: 'No value', brief: 'View brief', noCity: 'No city', contactarAntes: { whatsapp: 'WhatsApp before {h}', llamada: 'Call before {h}' }, contactoVencido: { whatsapp: 'WhatsApp overdue · {h}', llamada: 'Call overdue · {h}' }, cita: 'Call: {f}' },
     brief: {
@@ -709,6 +714,7 @@ export const MESSAGES = {
       nuevo: 'Moved back to new',
       reagendo: 'Changed the call time',
       cubicaje: 'Generated a load plan',
+      cafe: 'Requested a green coffee quote',
     },
     wa: { dialog: 'WhatsApp messages', close: 'Close preview', note: 'Messages are sent in Spanish.' },
     prop: {
@@ -772,6 +778,7 @@ export const MESSAGES = {
     programas: PROGRAMAS_MESSAGES.en,
     videos: VIDEOS_MESSAGES.en,
     sedes: SEDES_MESSAGES.en,
+    cafe: CAFE_VERDE_MESSAGES.en,
     curso: CURSO_CAFE_MESSAGES.en,
     ...AULA_MESSAGES.en,
     ...PIE_MESSAGES.en,

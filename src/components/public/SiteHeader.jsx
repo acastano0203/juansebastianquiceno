@@ -1,13 +1,34 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../i18n/LanguageContext';
 import Brand from '../ui/Brand';
-import { ButtonLink } from '../ui/Button';
+import { classes } from '../ui/Button';
+import { ANCLA_AGENDA } from '../../lib/contacto';
 import { Close, Menu } from '../ui/Icons';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { ENLACES_SITIO } from '../../config/menu';
 import AccesoCurso from './AccesoCurso';
 
+
+// Llamado principal: baja a la agenda del pie. Si la página no la tiene (p. ej. la landing del curso), va a la de la portada.
+function BotonAgendar({ className, onClick, children }) {
+  const navigate = useNavigate();
+  return (
+    <a
+      href={ANCLA_AGENDA}
+      className={className}
+      onClick={(e) => {
+        onClick?.();
+        if (!document.getElementById(ANCLA_AGENDA.slice(1))) {
+          e.preventDefault();
+          navigate('/' + ANCLA_AGENDA);
+        }
+      }}
+    >
+      {children}
+    </a>
+  );
+}
 
 const claseEscritorio = ({ isActive }) =>
   'relative py-1 whitespace-nowrap no-underline transition-colors ' +
@@ -28,9 +49,7 @@ export default function SiteHeader() {
         <div className="hidden items-center gap-5 lg:flex">
           <LanguageSwitcher />
           <AccesoCurso />
-          <ButtonLink to="/simulador" variant="outline-gold" size="md" lift className="px-[22px] whitespace-nowrap">
-            {t('nav.cta')}
-          </ButtonLink>
+          <BotonAgendar className={classes({ variant: 'outline-gold', size: 'md', lift: true, className: 'px-[22px] whitespace-nowrap' })}>{t('nav.cta')}</BotonAgendar>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
           <LanguageSwitcher compact />
@@ -64,9 +83,9 @@ export default function SiteHeader() {
             </NavLink>
           ))}
           <AccesoCurso variante="menu" onClick={() => setOpen(false)} />
-          <ButtonLink to="/simulador" variant="gold" size="md" className="mt-1">
+          <BotonAgendar onClick={() => setOpen(false)} className={classes({ variant: 'gold', size: 'md', className: 'mt-1' })}>
             {t('nav.cta')}
-          </ButtonLink>
+          </BotonAgendar>
         </nav>
       )}
     </header>

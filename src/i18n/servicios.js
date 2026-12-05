@@ -7,9 +7,9 @@ export const SERVICIOS_MESSAGES = {
     titulo: 'Servicios Especializados de Consultoría en Comercio Exterior y Operaciones Globales',
     intro: 'Acompañamiento directivo y metodológico para estructurar la expansión comercial, la eficiencia de la cadena logística y la salud financiera de tu empresa en mercados internacionales.',
     agendar: 'Agendar sesión diagnóstica',
-    simularTitulo: '¿Quieres llegar a la sesión con números?',
-    simularTexto: 'Estima costos, requisitos y la ocupación de tu contenedor en minutos con el simulador.',
-    simular: 'Simular mi operación',
+    simularTitulo: '¿Quieres revisar tu operación con un asesor?',
+    simularTexto: 'Agenda una sesión 1 a 1 y analizamos costos, logística y requisitos de tu caso.',
+    simular: 'Agendar sesión',
     lista: [
       {
         titulo: 'Potencialización Comercial y Ventas Internacionales B2B',
@@ -39,9 +39,9 @@ export const SERVICIOS_MESSAGES = {
     titulo: 'Specialized Advisory Services in International Trade & Global Operations',
     intro: 'Executive and methodological guidance to structure commercial expansion, supply chain efficiency, and financial health for your enterprise in global markets.',
     agendar: 'Book a diagnostic session',
-    simularTitulo: 'Want to bring numbers to the session?',
-    simularTexto: 'Estimate costs, requirements and container occupancy in minutes with the simulator.',
-    simular: 'Simulate my operation',
+    simularTitulo: 'Want to review your operation with an advisor?',
+    simularTexto: 'Book a 1-on-1 session and we go over the costs, logistics and requirements of your case.',
+    simular: 'Book a session',
     lista: [
       {
         titulo: 'International Commercial Expansion & B2B Sales',

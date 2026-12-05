@@ -1,17 +1,17 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../../i18n/LanguageContext';
-import { Button } from '../../components/ui/Button';
-import { ArrowRight, ChevronLeft } from '../../components/ui/Icons';
-import ProgresoEtapas from '../../components/simulador/ProgresoEtapas';
-import { PasoDestino, PasoEntrega, PasoNecesidad, PasoProducto, PasoVolumen } from '../../components/simulador/asistente/PasosIniciales';
-import PasoEmpaque from '../../components/simulador/asistente/PasoEmpaque';
-import PasoPrecio from '../../components/simulador/asistente/PasoPrecio';
-import EtapaResultado from '../../components/simulador/EtapaResultado';
-import EtapaReporte from '../../components/simulador/EtapaReporte';
-import EtapaSoporte from '../../components/simulador/EtapaSoporte';
-import { useSimulacion } from '../../components/simulador/useSimulacion';
-import { esDeEntrada, primeraPendiente } from '../../components/simulador/asistente/etapas';
+import { Button } from '../ui/Button';
+import { ArrowRight, ChevronLeft } from '../ui/Icons';
+import ProgresoEtapas from './ProgresoEtapas';
+import { PasoDestino, PasoEntrega, PasoNecesidad, PasoProducto, PasoVolumen } from './asistente/PasosIniciales';
+import PasoEmpaque from './asistente/PasoEmpaque';
+import PasoPrecio from './asistente/PasoPrecio';
+import EtapaResultado from './EtapaResultado';
+import EtapaReporte from './EtapaReporte';
+import EtapaSoporte from './EtapaSoporte';
+import { useSimulacion } from './useSimulacion';
+import { esDeEntrada, primeraPendiente } from './asistente/etapas';
 
 const VISTAS = {
   destino: PasoDestino,
@@ -26,7 +26,9 @@ const VISTAS = {
   soporte: EtapaSoporte,
 };
 
-export default function Simulador() {
+// Simulador de costos y logística. Desde 2026-12 solo vive en el aula del alumno (/aula/simulador):
+// ya no es una página pública. «Guardar y salir» vuelve al inicio del aula.
+export default function SimuladorApp() {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams();
   const s = useSimulacion(params.get('etapa'));
@@ -50,7 +52,7 @@ export default function Simulador() {
   };
 
   return (
-    <div className="flex min-h-screen min-w-0 flex-col bg-mist text-ink lg:flex-row">
+    <div className="flex min-h-[70vh] min-w-0 flex-col overflow-hidden rounded-[28px_28px_28px_6px] bg-white text-ink lg:flex-row">
       <ProgresoEtapas etapas={etapas} etapa={actual} completas={completas} onIr={irA} />
 
       <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-5 md:px-8 md:py-7">
@@ -71,7 +73,7 @@ export default function Simulador() {
                 {t('sim.reiniciar')}
               </button>
               {/* Salir borra la simulación del navegador: la próxima vez empieza desde cero */}
-              <Link to="/" onClick={s.terminar} className="inline-flex min-h-9 items-center text-muted">
+              <Link to="/aula" onClick={s.terminar} className="inline-flex min-h-9 items-center text-muted">
                 {t('sim.guardarSalir')}
               </Link>
             </span>

@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/LanguageContext';
 import PaginaSeccion from '../../components/public/PaginaSeccion';
-import { ButtonLink } from '../../components/ui/Button';
+import { classes } from '../../components/ui/Button';
 import { Boxes, Globe, SquareArrowOutUpRight, TrendingUp } from 'lucide-react';
 import { ArrowRight } from '../../components/ui/Icons';
 import { ANCLA_AGENDA } from '../../lib/contacto';
@@ -79,10 +79,10 @@ export default function Servicios() {
               <p className="m-0 font-serif text-[22px] font-semibold">{t('servicios.simularTitulo')}</p>
               <p className="m-0 text-[15px] text-pale">{t('servicios.simularTexto')}</p>
             </div>
-            <ButtonLink to="/simulador" variant="gold" size="lg" lift className="shrink-0">
+            <a href={ANCLA_AGENDA} className={classes({ variant: 'gold', size: 'lg', lift: true, className: 'shrink-0' })}>
               {t('servicios.simular')}
               <ArrowRight />
-            </ButtonLink>
+            </a>
           </div>
         </div>
       </section>

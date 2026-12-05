@@ -35,7 +35,7 @@ export default function EtapaSoporte({ s }) {
   const finalizar = () => {
     if (!window.confirm(t('sim.sop.confirmar'))) return;
     terminar();
-    navigate('/', { replace: true });
+    navigate('/aula', { replace: true });
   };
 
   return (
