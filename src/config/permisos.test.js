@@ -15,7 +15,7 @@ describe('permisos del panel', () => {
   });
 
   it('la página inicial es el primer módulo permitido, en el orden del menú', () => {
-    expect(rutaInicial(soporte)).toBe('/admin/briefs');
+    expect(rutaInicial(soporte)).toBe('/admin/inscripciones');
     expect(rutaInicial({ esAdmin: true })).toBe('/admin');
     expect(rutaInicial({ permisos: [] })).toBeNull();
   });

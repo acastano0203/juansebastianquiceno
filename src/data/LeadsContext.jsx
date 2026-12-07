@@ -101,6 +101,11 @@ export function LeadsProvider({ children }) {
     setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, ...(typeof patch === 'function' ? patch(l) : patch) } : l)));
   }, []);
 
+  // Eliminar un prospecto que no va a seguir el flujo (prueba, duplicado, no interesado)
+  const deleteLead = useCallback((id) => {
+    setLeads((ls) => ls.filter((l) => l.id !== id));
+  }, []);
+
   const moveLead = useCallback((id, stage) => {
     const STAGE_ACT = ['nuevo', 'calificado', 'agendada', 'propuesta', 'cerrado'];
     setLeads((ls) =>
@@ -264,8 +269,8 @@ export function LeadsProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ leads, updateLead, moveLead, addLead, resolverLead, registrarCubicaje, registrarAgenda }),
-    [leads, updateLead, moveLead, addLead, resolverLead, registrarCubicaje, registrarAgenda],
+    () => ({ leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda }),
+    [leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda],
   );
   return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;
 }

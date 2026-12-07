@@ -36,6 +36,7 @@ import Pipeline from './pages/admin/Pipeline';
 import Brief from './pages/admin/Brief';
 import Propuesta from './pages/admin/Propuesta';
 import Resultados from './pages/admin/Resultados';
+import Reservas from './pages/admin/Reservas';
 import DashboardCubicaje from './pages/admin/cubicaje/Dashboard';
 import ListaCubicajes from './pages/admin/cubicaje/Lista';
 import EditarCubicaje from './pages/admin/cubicaje/Editar';
@@ -94,6 +95,8 @@ export default function App() {
         <Route path="propuestas/:id" element={<Permiso modulo="propuestas"><Propuesta /></Permiso>} />
         <Route path="resultados" element={<Permiso modulo="resultados"><Resultados /></Permiso>} />
         <Route path="inscripciones" element={<Permiso modulo="inscripciones"><Inscripciones /></Permiso>} />
+        <Route path="reservas" element={<Permiso modulo="reservas"><Reservas /></Permiso>} />
+        <Route path="cafe-verde" element={<Permiso modulo="cafe"><Reservas key="cafe" soloCafe /></Permiso>} />
         <Route path="cubicaje" element={<Permiso modulo="cubicaje"><DashboardCubicaje /></Permiso>} />
         <Route path="cubicaje/lista" element={<Permiso modulo="cubicaje"><ListaCubicajes /></Permiso>} />
         <Route path="cubicaje/nuevo" element={<Permiso modulo="cubicaje"><EditarCubicaje key="nuevo" /></Permiso>} />

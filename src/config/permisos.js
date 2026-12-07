@@ -1,14 +1,17 @@
 // Módulos del panel a los que un rol puede dar acceso. La clave es la que se guarda en roles.permisos
-// y debe coincidir con modulos_panel() de la migración 20261127000000_usuarios_roles.sql.
+// y debe coincidir con modulos_panel() de la última migración que la redefine (hoy 20261207000000_panel_reservas_cafe.sql).
 // El texto de cada módulo está en i18n: usr.modulos.<clave>.
 export const MODULOS = [
   { clave: 'pipeline', ruta: '/admin' },
-  { clave: 'briefs', ruta: '/admin/briefs' },
+  // Sin menú propio: abre la ficha de cada prospecto desde el tablero (/admin/prospectos/:id)
+  { clave: 'briefs', ruta: null },
   { clave: 'propuestas', ruta: '/admin/propuestas' },
   { clave: 'resultados', ruta: '/admin/resultados' },
   { clave: 'inscripciones', ruta: '/admin/inscripciones' },
   // Sin página en el panel por ahora: el permiso solo da la vista previa del aula (/aula) al equipo
   { clave: 'curso', ruta: null },
+  { clave: 'reservas', ruta: '/admin/reservas' },
+  { clave: 'cafe', ruta: '/admin/cafe-verde' },
   { clave: 'cubicaje', ruta: '/admin/cubicaje' },
   { clave: 'usuarios', ruta: '/admin/usuarios' },
 ];

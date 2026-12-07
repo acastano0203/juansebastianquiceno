@@ -1,8 +1,41 @@
 import { Link } from 'react-router-dom';
+import { Bean, Compass, GraduationCap, Ship, Sprout } from 'lucide-react';
 import { TIPOS, getArea, tipoDeLead } from '../../data/catalog';
 import { useI18n } from '../../i18n/LanguageContext';
 import { fechaCorta, haceCuanto, hora, money } from '../../lib/format';
 import { Cubo } from '../cubicaje/PaqueteIcono';
+import { Trash } from '../ui/Icons';
+
+// Servicio del que viene cada prospecto: ícono y color propios para reconocerlo de un vistazo en el tablero
+const SERVICIOS = {
+  comex: { Icono: Ship, tono: 'bg-[#E3EEF0] text-ink' },
+  estrategia: { Icono: Compass, tono: 'bg-[#E9E6F4] text-[#3B2F6B]' },
+  inversion: { Icono: Sprout, tono: 'bg-[#E4F0DF] text-[#2F5A22]' },
+  formacion: { Icono: GraduationCap, tono: 'bg-[#FBEFD5] text-clay-ink' },
+  cafe: { Icono: Bean, tono: 'bg-ink text-gold' },
+};
+
+function Servicio({ lead }) {
+  const { t, lang } = useI18n();
+  const cafe = lead.solicitudCafe;
+  const { Icono, tono } = cafe ? SERVICIOS.cafe : SERVICIOS[lead.answers?.area] || SERVICIOS.comex;
+  const nombre = cafe ? t('card.servicioCafe') : getArea(lead.answers?.area, lang).nombre;
+  return (
+    <div className={'-mx-4 -mt-4 flex items-start gap-2 rounded-t-[16px] px-4 py-2.5 ' + tono}>
+      <Icono size={16} className="mt-px flex-none" aria-hidden="true" />
+      <span className="flex min-w-0 flex-col">
+        <span className="sr-only">{t('card.servicio')}: </span>
+        <span className="text-[13px] leading-[1.3] font-semibold">{nombre}</span>
+        {cafe && (
+          <span className="text-xs opacity-85">
+            {cafe.sacos} × {cafe.lote}
+          </span>
+        )}
+        {lead.fuente && <span className="text-[11px] opacity-70">{t('card.via', { f: lead.fuente })}</span>}
+      </span>
+    </div>
+  );
+}
 
 export function ScoreBadge({ score }) {
   const { t } = useI18n();
@@ -37,7 +70,7 @@ function PlazoContacto({ lead }) {
   );
 }
 
-export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDragStart, onDragEnd }) {
+export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDelete, onDragStart, onDragEnd }) {
   const { t, lang } = useI18n();
   const tipo = TIPOS[lead.answers.perfil] || TIPOS.empresario;
 
@@ -65,6 +98,7 @@ export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDr
         (destacado ? 'border-gold' : 'border-transparent')
       }
     >
+      <Servicio lead={lead} />
       <div className="flex items-start justify-between gap-2.5">
         <span className="flex min-w-0 flex-col gap-[3px]">
           <Link to={`/admin/prospectos/${lead.id}`} className="text-[15px] leading-[1.3] font-semibold text-ink no-underline hover:underline">
@@ -93,14 +127,26 @@ export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDr
           </Link>
         )}
       </div>
-      <span className="text-[13px] leading-[1.4]">{getArea(lead.answers.area, lang).nombre}</span>
       <div className="flex items-center justify-between gap-2 border-t border-line-2 pt-2.5 text-xs text-muted">
         <span>{meta(lead, t, lang)}</span>
-        {lead.stage === 2 && (
-          <Link to={`/admin/prospectos/${lead.id}`} className="inline-flex min-h-8 items-center rounded-full bg-gold px-3 font-semibold text-ink no-underline">
-            {t('card.brief')}
-          </Link>
-        )}
+        <span className="flex items-center gap-1.5">
+          {lead.stage === 2 && (
+            <Link to={`/admin/prospectos/${lead.id}`} className="inline-flex min-h-8 items-center rounded-full bg-gold px-3 font-semibold text-ink no-underline">
+              {t('card.brief')}
+            </Link>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={t('card.eliminar', { n: lead.nombre })}
+              title={t('card.eliminarT')}
+              className="flex size-8 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-muted transition-colors hover:bg-[#FBE4E2] hover:text-[#8C1D18]"
+            >
+              <Trash size={15} />
+            </button>
+          )}
+        </span>
       </div>
     </article>
   );

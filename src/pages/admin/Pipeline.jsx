@@ -6,6 +6,8 @@ import { useI18n } from '../../i18n/LanguageContext';
 import PageHeader, { Stat } from '../../components/admin/PageHeader';
 import LeadCard from '../../components/admin/LeadCard';
 import LeadDialog from '../../components/admin/LeadDialog';
+import Dialogo from '../../components/admin/Dialogo';
+import { Button } from '../../components/ui/Button';
 import { cubicajesDeLead, useCubicajes } from '../../data/useCubicajes';
 import { Search } from '../../components/ui/Icons';
 
@@ -16,7 +18,8 @@ function normalizar(s) {
 }
 
 export default function Pipeline() {
-  const { leads, moveLead } = useLeads();
+  const { leads, moveLead, deleteLead } = useLeads();
+  const [borrar, setBorrar] = useState(null); // prospecto que se va a eliminar (pide confirmación)
   const { lista: cubicajes } = useCubicajes();
   const [ficha, setFicha] = useState(null);
   const cerrarFicha = useCallback(() => setFicha(null), []);
@@ -119,6 +122,7 @@ export default function Pipeline() {
                     lead={l}
                     cubicajes={cubicajesDeLead(cubicajes, l)}
                     onOpen={() => setFicha(l.id)}
+                    onDelete={() => setBorrar(l)}
                     destacado={l.stage === 2 && proximo?.id === l.id}
                     onDragStart={setDragging}
                     onDragEnd={() => {
@@ -140,6 +144,28 @@ export default function Pipeline() {
 
       {ficha && leads.some((l) => l.id === ficha) && (
         <LeadDialog lead={leads.find((l) => l.id === ficha)} cubicajes={cubicajesDeLead(cubicajes, leads.find((l) => l.id === ficha))} onClose={cerrarFicha} />
+      )}
+
+      {borrar && (
+        <Dialogo titulo={t('pipe.borrar.titulo')} subtitulo={borrar.nombre} cerrarLabel={t('pipe.borrar.cancelar')} onCerrar={() => setBorrar(null)} ancho={440}>
+          <p className="m-0 text-[15px] leading-[1.55] text-muted">{t('pipe.borrar.texto')}</p>
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" size="md" onClick={() => setBorrar(null)}>
+              {t('pipe.borrar.cancelar')}
+            </Button>
+            <button
+              type="button"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#8C1D18] px-5 text-sm font-semibold text-white"
+              onClick={() => {
+                if (ficha === borrar.id) setFicha(null);
+                deleteLead(borrar.id);
+                setBorrar(null);
+              }}
+            >
+              {t('pipe.borrar.confirmar')}
+            </button>
+          </div>
+        </Dialogo>
       )}
     </>
   );
