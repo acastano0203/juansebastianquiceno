@@ -11,6 +11,7 @@ import WhatsAppDialog from '../../components/admin/WhatsAppPreview';
 import { cubicajesDeLead, useCubicajes } from '../../data/useCubicajes';
 import { getContenedor } from '../../cubicaje/config';
 import { EstadoBadge } from '../../components/cubicaje/CubicajeUI';
+import { PROPUESTAS_ACTIVAS } from '../../config/permisos';
 import { num } from '../../lib/format';
 
 function Card({ title, aside, children, className = '' }) {
@@ -104,9 +105,11 @@ export default function Brief() {
               ))}
             </select>
           </label>
-          <ButtonLink to={`/admin/propuestas/${lead.id}`} variant="outline-ink" size="md">
-            {t('brief.openProposal')}
-          </ButtonLink>
+          {PROPUESTAS_ACTIVAS && (
+            <ButtonLink to={`/admin/propuestas/${lead.id}`} variant="outline-ink" size="md">
+              {t('brief.openProposal')}
+            </ButtonLink>
+          )}
           {lead.cita && (
             <a
               href="https://meet.google.com/new"
@@ -248,9 +251,11 @@ export default function Brief() {
                 <span className="text-[17px] font-semibold">{money(lead.valor || area.precio)}</span>
               </div>
             </div>
-            <ButtonLink to={`/admin/propuestas/${lead.id}`} variant="ink" size="lg">
-              {t('brief.prepare')}
-            </ButtonLink>
+            {PROPUESTAS_ACTIVAS && (
+              <ButtonLink to={`/admin/propuestas/${lead.id}`} variant="ink" size="lg">
+                {t('brief.prepare')}
+              </ButtonLink>
+            )}
           </section>
 
           {alertas && (

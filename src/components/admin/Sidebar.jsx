@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
+import { PROPUESTAS_ACTIVAS } from '../../config/permisos';
 import { useI18n } from '../../i18n/LanguageContext';
 import { Bean, CalendarCheck } from 'lucide-react';
 import { Board, Chart, Graduacion, Logout, Pen, Usuarios } from '../ui/Icons';
@@ -11,7 +12,7 @@ import LanguageSwitcher from '../ui/LanguageSwitcher';
 // Orden del menú: alfabético según el nombre en pantalla (cambia con el idioma) y «Resultados» siempre al final.
 const NAV = [
   { to: '/admin', end: true, key: 'pipeline', modulo: 'pipeline', Icon: Board },
-  { to: '/admin/propuestas', key: 'proposals', modulo: 'propuestas', Icon: Pen },
+  ...(PROPUESTAS_ACTIVAS ? [{ to: '/admin/propuestas', key: 'proposals', modulo: 'propuestas', Icon: Pen }] : []),
   { to: '/admin/inscripciones', key: 'inscripciones', modulo: 'inscripciones', Icon: Graduacion },
   { to: '/admin/reservas', key: 'reservas', modulo: 'reservas', Icon: CalendarCheck },
   { to: '/admin/cafe-verde', key: 'cafe', modulo: 'cafe', Icon: Bean },

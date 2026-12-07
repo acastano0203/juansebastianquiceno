@@ -1,11 +1,15 @@
 // Módulos del panel a los que un rol puede dar acceso. La clave es la que se guarda en roles.permisos
 // y debe coincidir con modulos_panel() de la última migración que la redefine (hoy 20261207000000_panel_reservas_cafe.sql).
 // El texto de cada módulo está en i18n: usr.modulos.<clave>.
+// Generar propuestas está apagado por ahora (se agregará más adelante): sin menú ni botones en el brief.
+// Para activarlo: true aquí y su ruta '/admin/propuestas' en MODULOS.
+export const PROPUESTAS_ACTIVAS = false;
+
 export const MODULOS = [
   { clave: 'pipeline', ruta: '/admin' },
   // Sin menú propio: abre la ficha de cada prospecto desde el tablero (/admin/prospectos/:id)
   { clave: 'briefs', ruta: null },
-  { clave: 'propuestas', ruta: '/admin/propuestas' },
+  { clave: 'propuestas', ruta: PROPUESTAS_ACTIVAS ? '/admin/propuestas' : null },
   { clave: 'resultados', ruta: '/admin/resultados' },
   { clave: 'inscripciones', ruta: '/admin/inscripciones' },
   // Sin página en el panel por ahora: el permiso solo da la vista previa del aula (/aula) al equipo

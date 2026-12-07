@@ -81,7 +81,7 @@ function datosCafe({ lote, sacos, entrega = 'nose' }) {
 }
 
 // Reserva de la web (fila de agendas_diagnostico) → datos para aplicarAgenda
-function datosDeFila(a) {
+export function datosDeFila(a) {
   const lote = a.tema === 'cafe' && a.lote_id ? lotePorId(a.lote_id) || loteDeFila(a) : null;
   return {
     nombre: a.nombre,
@@ -105,7 +105,7 @@ function loteDeFila(a) {
 
 // Aplica una reserva al tablero: si el WhatsApp ya es un prospecto se le asigna la cita; si no, se crea en «Nuevo».
 // contactarAntes: hasta cuándo se prometió el primer contacto (lo muestra la tarjeta). agendaId: fila de Supabase.
-function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null, at }, agendaId = null) {
+export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null, at }, agendaId = null) {
   const now = at || new Date().toISOString();
   const extraCafe = cafe ? datosCafe(cafe) : null;
   const area = tema === 'cafe' ? 'comex' : tema;
@@ -312,11 +312,29 @@ export function LeadsProvider({ children }) {
   const remoto = supabaseConfigurado && !!user && (puede('pipeline') || puede('briefs') || puede('propuestas'));
   const sincronizado = useRef(null); // id → JSON guardado en Supabase (null: aún no se ha cargado)
   const [listoRemoto, setListoRemoto] = useState(false);
+  // Estado de la conexión con Supabase, visible en el tablero: si algo falla se dice qué, en vez de quedar vacío
+  const [sync, setSync] = useState({ estado: 'local', error: null }); // local | cargando | ok | error
 
   const traer = useCallback(async () => {
+    try {
+      await traerSinCapturar();
+    } catch (e) {
+      console.error('[prospectos] sincronización', e);
+      setSync({ estado: 'error', error: e?.message || String(e) });
+    }
+    // traerSinCapturar solo usa setters y refs (estables): basta la versión del primer render
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function traerSinCapturar() {
+    setSync((x) => (x.estado === 'ok' ? x : { estado: 'cargando', error: null }));
     const sb = await obtenerSupabase();
-    const { data: filas, error } = await sb.from('prospectos').select('id, datos, agendas, eliminado');
-    if (error) return;
+    let { data: filas, error } = await sb.from('prospectos').select('id, datos, agendas, eliminado');
+    // Sin la tabla (migración sin aplicar) o sin permiso: las reservas se muestran igual, aunque no se guarden
+    const sinTabla = !!error;
+    if (error) {
+      console.error('[prospectos] tabla prospectos', error);
+      filas = [];
+    }
     const borrados = new Set(filas.filter((f) => f.eliminado).map((f) => f.id));
     let lista = filas.filter((f) => !f.eliminado).map((f) => ({ ...f.datos, id: f.id, agendas: f.agendas || [] }));
     const guardado = new Map(lista.map((l) => [l.id, JSON.stringify(l)]));
@@ -329,23 +347,30 @@ export function LeadsProvider({ children }) {
 
     // Reservas de la web que aún no son tarjeta (si el permiso deja leerlas)
     const usadas = new Set(filas.flatMap((f) => f.agendas || []));
-    const { data: agendas } = puede('pipeline')
-      ? await sb.from('agendas_diagnostico').select('*').order('creado_en', { ascending: true }).limit(1000)
-      : { data: [] };
+    const { data: agendas, error: errorAgendas } = await sb.from('agendas_diagnostico').select('*').order('creado_en', { ascending: true }).limit(1000);
+    if (errorAgendas) console.error('[prospectos] reservas', errorAgendas);
     for (const a of agendas || []) {
       if (usadas.has(a.id)) continue;
       lista = aplicarAgenda(lista, datosDeFila(a), a.id).leads;
     }
 
-    sincronizado.current = guardado;
     setLeads(lista.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    if (sinTabla) {
+      sincronizado.current = null;
+      setListoRemoto(false);
+      setSync({ estado: 'error', error: `prospectos: ${error.message}` });
+      return;
+    }
+    sincronizado.current = guardado;
     setListoRemoto(true);
-  }, [puede]);
+    setSync(errorAgendas ? { estado: 'error', error: `reservas: ${errorAgendas.message}` } : { estado: 'ok', error: null });
+  }
 
   useEffect(() => {
     if (!remoto) {
       sincronizado.current = null;
       setListoRemoto(false);
+      setSync({ estado: 'local', error: null });
       return undefined;
     }
     traer();
@@ -375,6 +400,7 @@ export function LeadsProvider({ children }) {
           .from('prospectos')
           .upsert(cambios.map((l) => ({ id: l.id, datos: l, agendas: l.agendas || [], eliminado: false, actualizado_en: stamp })));
         if (!error) cambios.forEach((l) => previo.set(l.id, ahora.get(l.id)));
+        else setSync({ estado: 'error', error: `guardar: ${error.message}` });
       }
       if (borrados.length) {
         const { error } = await sb.from('prospectos').update({ eliminado: true, actualizado_en: stamp }).in('id', borrados);
@@ -385,8 +411,8 @@ export function LeadsProvider({ children }) {
   }, [leads, remoto, listoRemoto]);
 
   const value = useMemo(
-    () => ({ leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda }),
-    [leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda],
+    () => ({ leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda, sync, sincronizar: traer }),
+    [leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda, sync, traer],
   );
   return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;
 }

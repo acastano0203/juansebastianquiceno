@@ -31,6 +31,7 @@ import AcademiaGracias from './pages/public/academia/Gracias';
 import AcademiaInscripcion from './pages/public/academia/Inscripcion';
 import Login from './pages/admin/Login';
 import AdminLayout, { Permiso } from './components/admin/AdminLayout';
+import { PROPUESTAS_ACTIVAS } from './config/permisos';
 import Usuarios from './pages/admin/Usuarios';
 import Pipeline from './pages/admin/Pipeline';
 import Brief from './pages/admin/Brief';
@@ -91,8 +92,9 @@ export default function App() {
         <Route index element={<Permiso modulo="pipeline"><Pipeline /></Permiso>} />
         <Route path="prospectos/:id" element={<Permiso modulo="briefs"><Brief /></Permiso>} />
         <Route path="briefs" element={<Permiso modulo="briefs"><ProximoLead to="/admin/prospectos" /></Permiso>} />
-        <Route path="propuestas" element={<Permiso modulo="propuestas"><ProximoLead to="/admin/propuestas" /></Permiso>} />
-        <Route path="propuestas/:id" element={<Permiso modulo="propuestas"><Propuesta /></Permiso>} />
+        {/* Propuestas apagadas por ahora (config/permisos.js → PROPUESTAS_ACTIVAS): sus enlaces vuelven al tablero */}
+        <Route path="propuestas" element={PROPUESTAS_ACTIVAS ? <Permiso modulo="propuestas"><ProximoLead to="/admin/propuestas" /></Permiso> : <Navigate to="/admin" replace />} />
+        <Route path="propuestas/:id" element={PROPUESTAS_ACTIVAS ? <Permiso modulo="propuestas"><Propuesta /></Permiso> : <Navigate to="/admin" replace />} />
         <Route path="resultados" element={<Permiso modulo="resultados"><Resultados /></Permiso>} />
         <Route path="inscripciones" element={<Permiso modulo="inscripciones"><Inscripciones /></Permiso>} />
         <Route path="reservas" element={<Permiso modulo="reservas"><Reservas /></Permiso>} />

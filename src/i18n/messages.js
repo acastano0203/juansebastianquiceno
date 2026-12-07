@@ -289,6 +289,7 @@ export const MESSAGES = {
     },
     side: { panel: 'Panel', usuarios: 'Usuarios', inscripciones: 'Inscripciones curso', curso: 'Curso de café', reservas: 'Reservas', cafe: 'Café verde', pipeline: 'Prospectos', briefs: 'Briefs', proposals: 'Propuestas', results: 'Resultados', logout: 'Cerrar sesión', role: 'Consultor' },
     pipe: {
+      sync: { ok: 'Sincronizado con la base de datos · actualizar', cargando: 'Cargando reservas…', error: 'No se pudo sincronizar con la base de datos:', reintentar: 'Reintentar' },
       borrar: { titulo: '¿Eliminar este prospecto?', texto: 'Sale del tablero junto con sus notas y su brief. No se puede deshacer. Las reservas de la web siguen en «Reservas».', cancelar: 'Cancelar', confirmar: 'Eliminar' },
       title: 'Prospectos',
       active: 'Activos',
@@ -711,6 +712,7 @@ export const MESSAGES = {
     },
     side: { panel: 'Panel', usuarios: 'Users', inscripciones: 'Course sign-ups', curso: 'Coffee course', reservas: 'Bookings', cafe: 'Green coffee', pipeline: 'Leads', briefs: 'Briefs', proposals: 'Proposals', results: 'Results', logout: 'Sign out', role: 'Consultant' },
     pipe: {
+      sync: { ok: 'Synced with the database · refresh', cargando: 'Loading bookings…', error: 'Could not sync with the database:', reintentar: 'Retry' },
       borrar: { titulo: 'Delete this lead?', texto: 'It leaves the board along with its notes and brief. This cannot be undone. Website bookings stay in «Bookings».', cancelar: 'Cancel', confirmar: 'Delete' },
       title: 'Leads',
       active: 'Active',

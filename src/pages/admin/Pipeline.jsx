@@ -17,7 +17,7 @@ function normalizar(s) {
 }
 
 export default function Pipeline() {
-  const { leads, moveLead, deleteLead } = useLeads();
+  const { leads, moveLead, deleteLead, sync, sincronizar } = useLeads();
   const [borrar, setBorrar] = useState(null); // prospecto que se va a eliminar (pide confirmación)
   const { lista: cubicajes } = useCubicajes();
   const [ficha, setFicha] = useState(null);
@@ -49,6 +49,17 @@ export default function Pipeline() {
         <Stat label={t('pipe.callsWeek')} value={stats.semana} />
         <Stat label={t('pipe.inProposals')} value={money(stats.propuestas)} />
       </PageHeader>
+
+      {sync.estado === 'error' && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FFF7F6] px-5 py-4 text-[14px] text-[#8C1D18]">
+          <span>
+            <strong>{t('pipe.sync.error')}</strong> <code className="text-[12px] break-all">{sync.error}</code>
+          </span>
+          <button type="button" onClick={sincronizar} className="min-h-9 cursor-pointer rounded-full border border-[#8C1D18]/30 bg-white px-4 text-[13px] font-semibold text-[#8C1D18]">
+            {t('pipe.sync.reintentar')}
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label={t('pipe.filter')} className="flex flex-wrap gap-2">
@@ -139,6 +150,12 @@ export default function Pipeline() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
         <span>{t('pipe.hint')}</span>
+        {sync.estado !== 'local' && (
+          <button type="button" onClick={sincronizar} className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-3.5 text-[13px] font-medium text-ink hover:border-ink">
+            <span aria-hidden="true" className={'size-2 rounded-full ' + (sync.estado === 'ok' ? 'bg-good' : sync.estado === 'error' ? 'bg-[#8C1D18]' : 'animate-pulse bg-gold')} />
+            {t(`pipe.sync.${sync.estado}`)}
+          </button>
+        )}
       </div>
 
       {ficha && leads.some((l) => l.id === ficha) && (
