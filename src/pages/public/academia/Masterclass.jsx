@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { RUTAS_ACADEMIA } from '../../../config/academia';
 import { guardarRegistro, registrarOrigen, registroGuardado } from '../../../services/academia';
+import Consentimiento, { CONSENTIMIENTO_INICIAL } from '../../../components/public/Consentimiento';
 import AcademiaHeader from '../../../components/academia/AcademiaHeader';
 import { Campo, entrada } from '../../../components/academia/ModalAgendar';
 import { Curvas, PasosEmbudo, useArriba } from '../../../components/academia/comun';
@@ -74,6 +75,7 @@ export default function Masterclass() {
   const [tocados, setTocados] = useState({});
   const [enviado, setEnviado] = useState(false);
   const [estado, setEstado] = useState('listo'); // listo | enviando | error
+  const [consentimiento, setConsentimiento] = useState(CONSENTIMIENTO_INICIAL);
   useEffect(() => registrarOrigen(), []);
 
   const errores = validar(d, t);
@@ -85,14 +87,15 @@ export default function Masterclass() {
   const enviar = async (e) => {
     e.preventDefault();
     setEnviado(true);
-    if (Object.keys(errores).length) {
+    if (Object.keys(errores).length || !consentimiento.terminos) {
       const primero = ['nombre', 'whatsapp', 'correo'].find((k) => errores[k]);
       if (primero) document.getElementById(`${id}-${primero}`)?.focus();
+      else if (!consentimiento.terminos) document.getElementById(`${id}-terminos`)?.focus();
       return;
     }
     setEstado('enviando');
     try {
-      await guardarRegistro(d, lang);
+      await guardarRegistro({ ...d, consentimiento }, lang);
       navigate(RUTAS_ACADEMIA.gracias, { state: { nombre: d.nombre.trim().split(/\s+/)[0] } });
     } catch {
       setEstado('error');
@@ -180,6 +183,8 @@ export default function Masterclass() {
               columnas="grid grid-cols-2 gap-2"
               opcional
             />
+
+            <Consentimiento id={id} valor={consentimiento} onChange={setConsentimiento} error={enviado} />
 
             <button type="submit" disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className={classes({ variant: 'gold', size: 'xl', lift: estado !== 'enviando', className: 'mt-1.5 w-full disabled:!opacity-100 disabled:bg-[#E9D395]' })}>
               {estado === 'enviando' ? (

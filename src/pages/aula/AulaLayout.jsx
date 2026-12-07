@@ -7,6 +7,7 @@ import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
 import { Button } from '../../components/ui/Button';
 import { obtenerSupabase } from '../../lib/supabase';
 import { armarSecuencia, avance, estadoSecuencia, mejoresIntentos } from '../../lib/curso';
+import { Imagotipo } from '../../components/ui/Logo';
 import { aulaDisponible, borrarApunte, cargarAula, cerrarSesion, crearApunte, editarApunte, marcarLeccion, quienSoy } from '../../services/aula';
 
 // Aula del curso. Solo entra un alumno activo (compró y creó su contraseña) o alguien del equipo con permiso
@@ -110,9 +111,10 @@ export default function AulaLayout() {
     <div className="flex min-h-screen flex-col bg-mist text-ink">
       <header className="bg-ink text-white print:hidden">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-[22px] py-4 md:px-10">
-          <Link to="/aula" className="flex flex-col gap-0.5 no-underline">
-            <span className="text-xs font-semibold tracking-[0.2em]">JUAN SEBASTIÁN QUICENO</span>
-            <span className="text-[13px] text-sage">{t('aula.marca')}</span>
+          <Link to="/aula" aria-label={`Juan Sebastián Quiceno · ${t('aula.marca')}`} className="flex items-center gap-3 text-white no-underline md:gap-4">
+            <Imagotipo className="h-9 w-auto flex-none md:h-10" />
+            <span aria-hidden="true" className="hidden h-9 w-px flex-none bg-white/20 sm:block" />
+            <span className="hidden max-w-[150px] text-[13px] leading-[1.35] text-sage sm:block">{t('aula.marca')}</span>
           </Link>
           {alumno.activo && (
             <nav aria-label={t('aula.nav.titulo')} className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:order-none lg:mx-0 lg:w-auto lg:px-0">

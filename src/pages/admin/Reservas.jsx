@@ -286,6 +286,8 @@ export default function Reservas({ soloCafe = false }) {
             [x.det.pagina, ficha.pagina],
             [x.det.origen, ficha.origen],
             [x.det.idioma, ficha.idioma?.toUpperCase()],
+            [t('grilla.terminos'), ficha.acepto_terminos_en ? t('grilla.aceptoEl', { f: fechaHora(ficha.acepto_terminos_en, lang), v: ficha.version_terminos || '—' }) : t('grilla.sinRegistro')],
+            [t('grilla.sms'), ficha.acepto_terminos_en ? (ficha.acepto_sms ? t('grilla.si') : t('grilla.no')) : null],
           ]}
         />
       )}

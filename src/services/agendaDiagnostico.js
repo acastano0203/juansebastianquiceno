@@ -3,6 +3,7 @@
 // con tema «cafe» llevan también el lote y los sacos de café verde; además, siempre entran al tablero de prospectos del panel (LeadsContext.registrarAgenda).
 
 import { origenActual } from './academia';
+import { conConsentimiento, insertarConConsentimiento } from './consentimiento';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -14,7 +15,7 @@ function cliente() {
 }
 
 /** Guarda la solicitud. Lanza error si Supabase está configurado y falla (la pantalla ofrece reintentar). */
-export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang, cafe = null }) {
+export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang, cafe = null, consentimiento = null }) {
   const fila = {
     nombre: nombre.trim(),
     whatsapp: whatsapp.replace(/[^\d+]/g, ''),
@@ -33,8 +34,7 @@ export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema,
   };
   if (URL && ANON) {
     const sb = await cliente();
-    const { error } = await sb.from('agendas_diagnostico').insert(fila);
-    if (error) throw error;
+    await insertarConConsentimiento(sb, 'agendas_diagnostico', fila, conConsentimiento(consentimiento));
   }
   return fila;
 }

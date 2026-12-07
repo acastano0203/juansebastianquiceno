@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLeads } from '../../data/LeadsContext';
-import { mesEnCurso, pct, septiembre } from '../../data/metrics';
+import { pct, ultimosMeses } from '../../data/metrics';
 import { useI18n } from '../../i18n/LanguageContext';
 import { money } from '../../lib/format';
 import PageHeader from '../../components/admin/PageHeader';
@@ -26,12 +26,16 @@ function Legend({ color, bar, children }) {
 }
 
 export default function Resultados() {
-  const { leads } = useLeads();
+  const { leads, sync } = useLeads();
   const { t, lang } = useI18n();
-  const [periodo, setPeriodo] = useState('cerrado');
-  const cerrado = septiembre(lang);
-  const curso = mesEnCurso(leads, lang);
-  const d = periodo === 'cerrado' ? cerrado : curso;
+  // Datos reales: los últimos 12 meses calculados con los prospectos del tablero (el actual al final)
+  const meses = useMemo(() => ultimosMeses(leads, 12, lang), [leads, lang]);
+  const [periodo, setPeriodo] = useState(null); // null = mes actual
+  const i = Math.max(0, periodo ? meses.findIndex((x) => x.id === periodo) : meses.length - 1);
+  const d = meses[i];
+  const anterior = meses[i - 1];
+  const delta = anterior ? d.leads - anterior.leads : null;
+  const notaLeads = delta === null || (!d.leads && !anterior.leads) ? t('res.leadsNote') : t(delta >= 0 ? 'res.deltaMas' : 'res.deltaMenos', { n: Math.abs(delta), mes: anterior.mesCorto });
   const embudo = [
     [t('res.leads'), d.leads, '#B8D8B8'],
     [t('res.qualified'), d.calificados, '#7FB07F'],
@@ -56,17 +60,22 @@ export default function Resultados() {
         </label>
         <select
           id="periodo"
-          value={periodo}
+          value={d.id}
           onChange={(e) => setPeriodo(e.target.value)}
           className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-line bg-white px-[18px] text-sm font-medium text-ink"
         >
-          <option value="cerrado">{cerrado.etiqueta}</option>
-          <option value="curso">{curso.etiqueta}</option>
+          {[...meses].reverse().map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.etiqueta}
+            </option>
+          ))}
         </select>
       </PageHeader>
 
+      {sync?.estado === 'local' && <p className="m-0 rounded-2xl bg-white px-5 py-4 text-[14px] text-muted">{t('res.soloLocal')}</p>}
+
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-3.5">
-        <Kpi label={t('res.leads')} value={d.leads} note={d.delta ? t('res.delta') : t('res.leadsNote')} good={d.delta} />
+        <Kpi label={t('res.leads')} value={d.leads} note={notaLeads} good={delta > 0} />
         <Kpi label={t('res.qualified')} value={pct(d.calificados, d.leads)} note={t('res.qualifiedNote', { a: d.calificados, b: d.leads })} />
         <Kpi label={t('res.calls')} value={d.llamadas} note={t('res.callsNote', { p: pct(d.llamadas, d.calificados) })} />
         <Kpi label={t('res.proposals')} value={d.propuestas} note={t('res.proposalsNote', { p: pct(d.propuestas, d.llamadas) })} />
@@ -87,7 +96,7 @@ export default function Resultados() {
               </Legend>
             </div>
           </div>
-          <TrendChart />
+          <TrendChart serie={meses.slice(-6)} />
         </section>
 
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-[22px]">
@@ -112,7 +121,7 @@ export default function Resultados() {
             <h2 className="m-0 mb-2 text-base font-semibold">{t('res.closesList')}</h2>
             {d.listaCierres.length === 0 && <p className="m-0 border-t border-line-2 py-2.5 text-sm text-muted">{t('res.noCloses')}</p>}
             {d.listaCierres.map((c) => (
-              <div key={c.n} className="flex items-center justify-between gap-3 border-t border-line-2 py-2.5">
+              <div key={c.id} className="flex items-center justify-between gap-3 border-t border-line-2 py-2.5">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{c.n}</span>
                   <span className="text-xs text-muted">{c.d}</span>

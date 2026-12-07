@@ -87,7 +87,15 @@ Deno.serve(async (req) => {
   const { count } = await sb.from('inscripciones_curso').select('id', { count: 'exact', head: true }).eq('correo', v.correo).gte('creado_en', haceUnaHora);
   if ((count ?? 0) >= POR_HORA) return json({ error: 'muchos_intentos' }, 429, headers);
 
-  const { data: fila, error } = await sb.from('inscripciones_curso').insert(v).select('id').single();
+  // Consentimiento del formulario (Política de Privacidad + Términos, y SMS opcional): la hora la pone el servidor.
+  // Si la migración 20261207030000_consentimientos aún no está aplicada, se guarda la inscripción sin esas columnas.
+  const consentimiento = body.acepto_terminos_en
+    ? { acepto_terminos_en: new Date().toISOString(), version_terminos: texto(body.version_terminos, 20) || null, acepto_sms: body.acepto_sms === true }
+    : {};
+  let { data: fila, error } = await sb.from('inscripciones_curso').insert({ ...v, ...consentimiento }).select('id').single();
+  if (error && Object.keys(consentimiento).length && (error.code === 'PGRST204' || /acepto_|version_terminos/.test(error.message || ''))) {
+    ({ data: fila, error } = await sb.from('inscripciones_curso').insert(v).select('id').single());
+  }
   if (error || !fila) return json({ error: 'guardar' }, 500, headers);
 
   // Sesión de Stripe Checkout (API REST, sin SDK)

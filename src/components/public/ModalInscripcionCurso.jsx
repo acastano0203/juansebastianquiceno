@@ -3,6 +3,8 @@ import { CreditCard, LoaderCircle, Lock, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE } from '../../config/cursoCafe';
 import { iniciarPagoCurso } from '../../services/pagoCurso';
+import Consentimiento, { CONSENTIMIENTO_INICIAL } from './Consentimiento';
+import { conConsentimiento } from '../../services/consentimiento';
 import { Campo, entrada } from '../academia/ModalAgendar';
 import { classes } from '../ui/Button';
 import { ArrowRight, Close } from '../ui/Icons';
@@ -20,6 +22,7 @@ export default function ModalInscripcionCurso({ onCerrar }) {
   const caja = useRef(null);
   const [datos, setDatos] = useState({ nombre: '', correo: '', telefono: '', direccion: '', ciudad: '', pais: lang === 'en' ? '' : 'Colombia' });
   const [errores, setErrores] = useState({});
+  const [consentimiento, setConsentimiento] = useState(CONSENTIMIENTO_INICIAL);
   const [estado, setEstado] = useState('editando'); // editando | enviando | error
   const [errorEnvio, setErrorEnvio] = useState('');
 
@@ -64,15 +67,16 @@ export default function ModalInscripcionCurso({ onCerrar }) {
     if (datos.direccion.trim().length < 4) err.direccion = f.err.direccion;
     if (datos.ciudad.trim().length < 2) err.ciudad = f.err.ciudad;
     if (datos.pais.trim().length < 2) err.pais = f.err.pais;
+    if (!consentimiento.terminos) err.terminos = true;
     setErrores(err);
-    const primero = CAMPOS.find((k) => err[k]);
+    const primero = [...CAMPOS, 'terminos'].find((k) => err[k]);
     if (primero) {
       document.getElementById(`${id}-${primero}`)?.focus();
       return;
     }
     setEstado('enviando');
     try {
-      const url = await iniciarPagoCurso(datos, lang);
+      const url = await iniciarPagoCurso({ ...datos, ...conConsentimiento(consentimiento) }, lang);
       window.location.assign(url); // a Stripe Checkout
     } catch (ex) {
       setErrorEnvio(f.errEnvio[ex.codigo] || f.errEnvio.stripe);
@@ -141,6 +145,8 @@ export default function ModalInscripcionCurso({ onCerrar }) {
               {input('pais', { type: 'text', autoComplete: 'country-name' })}
             </Campo>
           </div>
+
+          <Consentimiento id={id} valor={consentimiento} onChange={setConsentimiento} error={!!errores.terminos} />
 
           {estado === 'error' && (
             <p role="alert" className="m-0 rounded-xl border border-[#B3261E]/30 bg-[#FFF7F6] p-3.5 text-sm text-[#8C1D18]">

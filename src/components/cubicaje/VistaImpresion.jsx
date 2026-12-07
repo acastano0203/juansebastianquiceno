@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/LanguageContext';
 import { fechaConAnio } from '../../lib/format';
+import { Imagotipo } from '../ui/Logo';
 import { ResumenPanel, TablaProductos } from './ResumenCubicaje';
 
 // Lo que sale en el PDF del cubicaje (solo visible al imprimir). contacto.nombre = para quién es el reporte.
@@ -8,8 +9,9 @@ export default function VistaImpresion({ cubicaje, contacto, imagen }) {
   const c = cubicaje.resultado.contenedor;
   return (
     <div className="hidden flex-col gap-5 p-2 text-ink print:flex">
-      <div className="flex items-baseline justify-between border-b border-line pb-3">
-        <span className="text-xs font-semibold tracking-[0.2em]">ACCESO INTERNACIONAL</span>
+      <div className="flex items-center justify-between border-b border-line pb-3">
+        {/* En el PDF (fondo blanco) va el imagotipo en el verde de la marca */}
+        <Imagotipo titulo="Juan Sebastián Quiceno" simbolo="text-ink" nombre="text-ink" className="h-10 w-auto" />
         <span className="text-xs text-muted">{t('brand.sub')}</span>
       </div>
       <div className="flex flex-col gap-1">

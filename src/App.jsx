@@ -9,6 +9,8 @@ import Criterios from './pages/public/Criterios';
 import Programas from './pages/public/Programas';
 import VideosPodcast from './pages/public/VideosPodcast';
 import Sedes from './pages/public/Sedes';
+import Legal from './pages/public/Legal';
+import { RUTA_PRIVACIDAD, RUTA_TERMINOS } from './config/legal';
 import CafeVerde from './pages/public/CafeVerde';
 import CursoCafe from './pages/public/CursoCafe';
 import CursoCafeGracias from './pages/public/CursoCafeGracias';
@@ -62,6 +64,8 @@ export default function App() {
       <Route path="/programas" element={<Programas />} />
       <Route path="/videos-podcast" element={<VideosPodcast />} />
       <Route path="/sedes" element={<Sedes />} />
+      <Route path={RUTA_PRIVACIDAD} element={<Legal key="privacidad" doc="privacidad" />} />
+      <Route path={RUTA_TERMINOS} element={<Legal key="terminos" doc="terminos" />} />
       <Route path={RUTA_CAFE_VERDE} element={<CafeVerde />} />
       <Route path={RUTA_CURSO_CAFE} element={<CursoCafe />} />
       <Route path={`${RUTA_CURSO_CAFE}/gracias`} element={<CursoCafeGracias />} />

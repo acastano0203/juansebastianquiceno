@@ -5,7 +5,12 @@ import { ArrowRight01Icon, Mortarboard01Icon } from '@hugeicons/core-free-icons'
 import { useI18n } from '../../i18n/LanguageContext';
 import AsideShell from '../../components/ui/AsideShell';
 import { Button } from '../../components/ui/Button';
+import { ClipboardCheck, MessageCircle, NotebookPen, PlayCircle, Ship } from 'lucide-react';
+import { CURSO_CAFE } from '../../config/cursoCafe';
 import { aulaDisponible, cerrarSesion, enviarEnlaceClave, iniciarSesion, quienSoy } from '../../services/aula';
+
+// Íconos de «qué encuentras en el aula», en el orden de aula.ingresar.incluye
+const ICONOS_AULA = [PlayCircle, ClipboardCheck, NotebookPen, Ship];
 
 /** Marco de las páginas de acceso del aula: banda oscura con el nombre del curso y el formulario al lado. */
 export function MarcoAcceso({ children }) {
@@ -17,7 +22,34 @@ export function MarcoAcceso({ children }) {
         <div className="relative flex flex-col gap-3.5">
           <span className="text-[13px] font-semibold tracking-[0.14em] text-gold uppercase">{x.eyebrow}</span>
           <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-semibold md:text-[44px]">{x.titulo}</h1>
+          <p className="m-0 max-w-[380px] text-base leading-[1.6] text-pale">{x.lead}</p>
         </div>
+        {/* Qué encuentra al entrar: lo que de verdad tiene el aula */}
+        <ul className="relative m-0 flex max-w-[400px] list-none flex-col gap-4 p-0">
+          {x.incluye.map((item, i) => {
+            const Icono = ICONOS_AULA[i] || PlayCircle;
+            return (
+              <li key={item.t} className="flex items-start gap-3.5">
+                <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-[12px_12px_12px_3px] border border-gold/30 bg-white/[0.06] text-gold">
+                  <Icono size={19} />
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <strong className="text-[15px] font-semibold">{item.t}</strong>
+                  <span className="text-[13.5px] leading-[1.45] text-sage">{item.d}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <a
+          href={`https://wa.me/${CURSO_CAFE.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative mt-auto inline-flex items-center gap-2.5 self-start rounded-full border border-white/15 px-4 py-2.5 text-[13.5px] text-pale no-underline transition-colors hover:border-gold hover:text-white"
+        >
+          <MessageCircle size={16} className="text-gold" aria-hidden="true" />
+          {x.ayuda}
+        </a>
       </AsideShell>
       <main className="box-border flex min-w-0 flex-[999_1_560px] items-center justify-center px-[22px] py-14 md:px-[72px]">
         <div className="flex w-full max-w-[420px] flex-col gap-6">

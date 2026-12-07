@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { guardarAgenda, registroGuardado } from '../../services/academia';
+import Consentimiento, { CONSENTIMIENTO_INICIAL } from '../public/Consentimiento';
 import { enlaceWhatsApp } from '../../lib/contacto';
 import { classes } from '../ui/Button';
 import { CircleAlert } from 'lucide-react';
@@ -41,6 +42,7 @@ export function useAgendar() {
 export default function ModalAgendar({ planInicial = 'pro', onCerrar }) {
   const { t, lang } = useI18n();
   const id = useId();
+  const [consentimiento, setConsentimiento] = useState(CONSENTIMIENTO_INICIAL);
   const caja = useRef(null);
   const dias = useMemo(() => diasHabiles(5), []);
   const previo = registroGuardado();
@@ -89,11 +91,12 @@ export default function ModalAgendar({ planInicial = 'pro', onCerrar }) {
     const err = {};
     if (!nombre.trim()) err.nombre = t('aca.ag.err.nombre');
     if (whatsapp.replace(/\D/g, '').length < 9) err.whatsapp = t('aca.ag.err.whatsapp');
+    if (!consentimiento.terminos) err.terminos = true;
     setErrores(err);
     if (Object.keys(err).length) return;
     setEstado('enviando');
     try {
-      await guardarAgenda({ nombre, whatsapp, plan, fecha: iso(dias[dia]), hora: HORAS[hora] });
+      await guardarAgenda({ nombre, whatsapp, plan, fecha: iso(dias[dia]), hora: HORAS[hora], consentimiento });
     } catch {
       // La cita igual se confirma por WhatsApp desde la pantalla siguiente
     }
@@ -168,6 +171,8 @@ export default function ModalAgendar({ planInicial = 'pro', onCerrar }) {
                 <input id={id + '-w'} type="tel" autoComplete="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder={t('aca.ag.whatsappPh')} aria-invalid={!!errores.whatsapp} aria-describedby={errores.whatsapp ? id + '-w-e' : undefined} className={entrada(errores.whatsapp)} />
               </Campo>
             </div>
+
+            <Consentimiento id={id} valor={consentimiento} onChange={setConsentimiento} error={!!errores.terminos} />
 
             <button type="button" onClick={confirmar} disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className={classes({ variant: 'gold', size: 'xl', lift: true, className: 'w-full' })}>
               {t('aca.ag.confirmar')}

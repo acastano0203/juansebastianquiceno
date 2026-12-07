@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
 import { PROPUESTAS_ACTIVAS } from '../../config/permisos';
+import { Imagotipo } from '../ui/Logo';
 import { useI18n } from '../../i18n/LanguageContext';
 import { Bean, CalendarCheck } from 'lucide-react';
 import { Board, Chart, Graduacion, Logout, Pen, Usuarios } from '../ui/Icons';
@@ -45,8 +46,8 @@ export default function Sidebar() {
   return (
     <aside className="no-print box-border flex flex-col gap-6 rounded-br-[40px] bg-ink px-[18px] py-6 text-white lg:sticky lg:top-0 lg:h-screen lg:w-[240px] lg:flex-none lg:gap-9 lg:rounded-br-none lg:rounded-tr-[40px] lg:py-7">
       <div className="flex flex-wrap items-center justify-between gap-3 px-2.5">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold tracking-[0.2em]">JUAN SEBASTIÁN QUICENO</span>
+        <div className="flex flex-col gap-2">
+          <Imagotipo titulo="Juan Sebastián Quiceno" className="h-9 w-auto self-start" />
           <span className="text-xs text-sage">{t('brand.panel')}</span>
         </div>
         <LanguageSwitcher compact className="lg:hidden" />

@@ -2,6 +2,8 @@
 // Con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY se guardan en Supabase (tablas de la migración
 // 20261123000000_academia.sql). Sin ellas quedan solo en este navegador, para probar el embudo.
 
+import { conConsentimiento, insertarConConsentimiento } from './consentimiento';
+
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const KEY_REGISTRO = 'ai.academia.registro.v1';
@@ -75,8 +77,7 @@ export async function guardarRegistro(datos, lang = 'es') {
   };
   if (conSupabase()) {
     const sb = await cliente();
-    const { error } = await sb.from('academia_registros').insert(fila);
-    if (error) throw error;
+    await insertarConConsentimiento(sb, 'academia_registros', fila, conConsentimiento(datos.consentimiento));
   }
   recordar({ ...fila, en: new Date().toISOString() });
   return fila;
@@ -94,8 +95,7 @@ export async function guardarAgenda(datos) {
   };
   if (conSupabase()) {
     const sb = await cliente();
-    const { error } = await sb.from('academia_agendas').insert(fila);
-    if (error) throw error;
+    await insertarConConsentimiento(sb, 'academia_agendas', fila, conConsentimiento(datos.consentimiento));
   }
   return fila;
 }

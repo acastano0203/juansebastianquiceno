@@ -237,6 +237,8 @@ export default function Inscripciones() {
             [x.det.idioma, ficha.idioma?.toUpperCase()],
             [x.det.stripe, ficha.stripe_session_id],
             [x.det.notas, ficha.notas],
+            [t('grilla.terminos'), ficha.acepto_terminos_en ? t('grilla.aceptoEl', { f: fecha(ficha.acepto_terminos_en, lang), v: ficha.version_terminos || '—' }) : t('grilla.sinRegistro')],
+            [t('grilla.sms'), ficha.acepto_terminos_en ? (ficha.acepto_sms ? t('grilla.si') : t('grilla.no')) : null],
           ]}
         />
       )}

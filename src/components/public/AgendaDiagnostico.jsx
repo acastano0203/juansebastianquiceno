@@ -11,6 +11,7 @@ import CalendarioAgenda from './CalendarioAgenda';
 import { usd } from '../cafe/TarjetaLote';
 import { guardarAgendaDiagnostico } from '../../services/agendaDiagnostico';
 import { supabaseConfigurado } from '../../lib/supabase';
+import Consentimiento, { CONSENTIMIENTO_INICIAL } from './Consentimiento';
 import { Campo, entrada } from '../academia/ModalAgendar';
 import RootLines from '../ui/RootLines';
 import { classes } from '../ui/Button';
@@ -67,6 +68,7 @@ function Formulario() {
   const [whatsapp, setWhatsapp] = useState('');
   const [correo, setCorreo] = useState('');
   const [errores, setErrores] = useState({});
+  const [consentimiento, setConsentimiento] = useState(CONSENTIMIENTO_INICIAL);
   const [estado, setEstado] = useState('editando'); // editando | enviando | error | listo
   const [confirmacion, setConfirmacion] = useState(null);
 
@@ -79,6 +81,7 @@ function Formulario() {
     if (!nombre.trim()) err.nombre = t('agenda.err.nombre');
     if (whatsapp.replace(/\D/g, '').length < 9) err.whatsapp = t('agenda.err.whatsapp');
     if (!correoValido(correo)) err.correo = t('agenda.err.correo');
+    if (!consentimiento.terminos) err.terminos = true;
     setErrores(err);
     if (Object.keys(err).length) {
       document.getElementById(`${id}-${Object.keys(err)[0]}`)?.focus();
@@ -92,7 +95,7 @@ function Formulario() {
     const base = enHorario ? ahora : instanteBogota(proximoDiaHabil(ahora), `${ATENCION.desde}:00`);
     const contactarAntes = new Date(base.getTime() + MINUTOS_RESPUESTA * 60 * 1000);
     const cafe = tema === 'cafe' ? { lote, sacos, entrega } : null;
-    const datos = { nombre, whatsapp, correo, tema, canal, cita, contactarAntes, lang, cafe };
+    const datos = { nombre, whatsapp, correo, tema, canal, cita, contactarAntes, lang, cafe, consentimiento };
     try {
       await guardarAgendaDiagnostico(datos);
     } catch {
@@ -327,6 +330,8 @@ function Formulario() {
         </Campo>
       </div>
 
+      <Consentimiento id={id} valor={consentimiento} onChange={setConsentimiento} error={!!errores.terminos} />
+
       {estado === 'error' && (
         <p role="alert" className="m-0 rounded-xl border border-[#B3261E]/30 bg-[#FFF7F6] p-3.5 text-sm text-[#8C1D18]">
           {t('agenda.err.envio')}
@@ -340,7 +345,6 @@ function Formulario() {
           {estado !== 'enviando' && <ArrowRight />}
         </button>
         <p className="m-0 text-center text-[13px] text-muted first-letter:uppercase">{resumen}</p>
-        <p className="m-0 text-center text-xs text-muted">{t('agenda.privacidad')}</p>
       </div>
     </form>
   );

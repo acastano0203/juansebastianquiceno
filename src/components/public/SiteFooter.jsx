@@ -6,6 +6,7 @@ import { PARAMS } from '../../config/params';
 import { ATENCION } from '../../config/agenda';
 import { Check } from '../ui/Icons';
 import AgendaDiagnostico from './AgendaDiagnostico';
+import { RUTA_PRIVACIDAD, RUTA_TERMINOS } from '../../config/legal';
 import { Elemento, Grupo } from '../ui/Aparecer';
 import logo from '../../assets/logo-juan-sebastian-quiceno.svg';
 
@@ -202,6 +203,12 @@ export default function SiteFooter({ conAgenda = true }) {
               <span className="text-[12px] text-faint">{PARAMS.textosLegales.resultado[lang]}</span>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Link to={RUTA_PRIVACIDAD} className="inline-flex min-h-11 items-center text-sage no-underline hover:text-white">
+                {p.privacidad}
+              </Link>
+              <Link to={RUTA_TERMINOS} className="inline-flex min-h-11 items-center text-sage no-underline hover:text-white">
+                {p.terminos}
+              </Link>
               <Link to="/admin" className="inline-flex min-h-11 items-center text-sage no-underline hover:text-white">
                 {p.admin}
               </Link>
