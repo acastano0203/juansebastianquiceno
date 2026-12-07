@@ -140,6 +140,7 @@ export const MESSAGES = {
       demo: 'Cuenta de demostración: usuario {u} · contraseña {p}',
       back: 'Volver al sitio',
     },
+    grilla: { eliminar: 'Eliminar', eliminarA: 'Eliminar: {n}', cancelar: 'Cancelar', cerrar: 'Cerrar', confirmarT: '¿Eliminar este registro?', confirmarTexto: 'Se borra para todo el equipo. No se puede deshacer.', error: 'No se pudo eliminar. Revisa la conexión o que tu rol tenga permiso.' },
     reservas: {
       todas: {
         titulo: 'Reservas',
@@ -160,6 +161,10 @@ export const MESSAGES = {
       recibida: 'Recibida',
       contactarAntes: 'Contactar antes de',
       temaCafe: 'Compra de café verde',
+      dobleClic: 'Doble clic para ver todos los detalles',
+      zona: 'hora de Colombia',
+      borrarTexto: 'La reserva se borra de la base de datos para todo el equipo. No se puede deshacer. Si solo no va a seguir, puedes marcarla como «Cancelada».',
+      det: { cita: 'Cita', estado: 'Estado', tema: 'Tema', lote: 'Lote', sacos: 'Sacos', entrega: 'Entrega', valor: 'Valor de referencia', correo: 'Correo', canal: 'Prefiere', contactarAntes: 'Contactar antes de', recibida: 'Recibida', pagina: 'Página', origen: 'Origen', idioma: 'Idioma' },
       canales: { whatsapp: 'WhatsApp', llamada: 'Llamada' },
       estados: { todos: 'Todas', pendiente: 'Pendiente', contactado: 'Contactado', realizada: 'Realizada', cancelada: 'Cancelada' },
       kpi: { total: 'Reservas', pendientes: 'Pendientes', proximas: 'Próximas sesiones', cafe: 'De café verde', solicitudes: 'Solicitudes', sacos: 'Sacos pedidos', valor: 'Valor de referencia' },
@@ -179,6 +184,9 @@ export const MESSAGES = {
       estados: { todos: 'Todas', pagado: 'Pagado', pendiente: 'Pendiente de pago', acceso_enviado: 'Acceso enviado', abandonado: 'Abandonó el pago', reembolsado: 'Reembolsado' },
       cols: ['Fecha', 'Nombre', 'Contacto', 'Dirección', 'Estado', 'Monto', ''],
       marcarAcceso: 'Marcar acceso enviado',
+      dobleClic: 'Doble clic para ver todos los detalles',
+      borrarTexto: 'La inscripción se borra para todo el equipo. No se puede deshacer. Si ya pagó, se pierde también el registro del pago en el panel (en Stripe sigue).',
+      det: { estado: 'Estado', fecha: 'Inscrito', pagado: 'Pagado el', monto: 'Monto', correo: 'Correo', telefono: 'Teléfono', direccion: 'Dirección', ciudad: 'Ciudad', pais: 'País', origen: 'Origen', idioma: 'Idioma', stripe: 'Sesión de Stripe', notas: 'Notas' },
     },
     usr: {
       titulo: 'Usuarios',
@@ -191,6 +199,7 @@ export const MESSAGES = {
       cargando: 'Cargando…',
       cerrar: 'Cerrar',
       pestanas: { usuarios: 'Usuarios', roles: 'Roles' },
+      dobleClic: 'Doble clic para ver y editar',
       cols: ['Usuario', 'Rol', 'Estado', ''],
       tu: '(tú)',
       activo: 'Activo',
@@ -553,6 +562,7 @@ export const MESSAGES = {
       demo: 'Demo account: username {u} · password {p}',
       back: 'Back to site',
     },
+    grilla: { eliminar: 'Delete', eliminarA: 'Delete: {n}', cancelar: 'Cancel', cerrar: 'Close', confirmarT: 'Delete this record?', confirmarTexto: 'It is deleted for the whole team. This cannot be undone.', error: 'Could not delete. Check the connection or that your role has permission.' },
     reservas: {
       todas: {
         titulo: 'Bookings',
@@ -573,6 +583,10 @@ export const MESSAGES = {
       recibida: 'Received',
       contactarAntes: 'Contact before',
       temaCafe: 'Green coffee purchase',
+      dobleClic: 'Double-click to see all details',
+      zona: 'Colombia time',
+      borrarTexto: 'The booking is deleted from the database for the whole team. This cannot be undone. If it just won’t move forward, you can mark it as «Cancelled».',
+      det: { cita: 'Session', estado: 'Status', tema: 'Topic', lote: 'Lot', sacos: 'Bags', entrega: 'Delivery', valor: 'Reference value', correo: 'Email', canal: 'Prefers', contactarAntes: 'Contact before', recibida: 'Received', pagina: 'Page', origen: 'Source', idioma: 'Language' },
       canales: { whatsapp: 'WhatsApp', llamada: 'Call' },
       estados: { todos: 'All', pendiente: 'Pending', contactado: 'Contacted', realizada: 'Done', cancelada: 'Cancelled' },
       kpi: { total: 'Bookings', pendientes: 'Pending', proximas: 'Upcoming sessions', cafe: 'Green coffee', solicitudes: 'Requests', sacos: 'Bags requested', valor: 'Reference value' },
@@ -592,6 +606,9 @@ export const MESSAGES = {
       estados: { todos: 'All', pagado: 'Paid', pendiente: 'Payment pending', acceso_enviado: 'Access sent', abandonado: 'Abandoned payment', reembolsado: 'Refunded' },
       cols: ['Date', 'Name', 'Contact', 'Address', 'Status', 'Amount', ''],
       marcarAcceso: 'Mark access sent',
+      dobleClic: 'Double-click to see all details',
+      borrarTexto: 'The sign-up is deleted for the whole team. This cannot be undone. If they already paid, the payment record is also lost from the panel (it stays in Stripe).',
+      det: { estado: 'Status', fecha: 'Signed up', pagado: 'Paid on', monto: 'Amount', correo: 'Email', telefono: 'Phone', direccion: 'Address', ciudad: 'City', pais: 'Country', origen: 'Source', idioma: 'Language', stripe: 'Stripe session', notas: 'Notes' },
     },
     usr: {
       titulo: 'Users',
@@ -604,6 +621,7 @@ export const MESSAGES = {
       cargando: 'Loading…',
       cerrar: 'Close',
       pestanas: { usuarios: 'Users', roles: 'Roles' },
+      dobleClic: 'Double-click to view and edit',
       cols: ['User', 'Role', 'Status', ''],
       tu: '(you)',
       activo: 'Active',

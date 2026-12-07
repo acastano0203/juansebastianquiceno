@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/LanguageContext';
 import { MODO_DEMO } from '../../lib/AuthContext';
 import { obtenerSupabase } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
+import { BotonEliminar, ConfirmarEliminar, FichaDetalle, propsFila } from '../../components/admin/GrillaAcciones';
 
 // Inscripciones al Curso de Exportación de Café (tabla inscripciones_curso).
 // Los estados "pagado", "abandonado" y "reembolsado" los pone el webhook de Stripe;
@@ -27,6 +28,17 @@ export default function Inscripciones() {
   const [filas, setFilas] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error | demo
   const [filtro, setFiltro] = useState('todos');
+  const [ficha, setFicha] = useState(null); // fila abierta con doble clic
+  const [borrar, setBorrar] = useState(null); // fila por eliminar (pide confirmación)
+
+  const eliminar = async (fila) => {
+    const sb = await obtenerSupabase();
+    const { error, count } = await sb.from('inscripciones_curso').delete({ count: 'exact' }).eq('id', fila.id);
+    // Sin permiso, Supabase no da error: simplemente no borra nada
+    if (error || !count) throw error || new Error('sin permiso');
+    setFilas((fs) => fs.filter((f) => f.id !== fila.id));
+  };
+  const monto = (f) => (f.monto ? `$${Number(f.monto).toLocaleString('es-CO', { maximumFractionDigits: 2 })} ${f.moneda}` : null);
 
   const cargar = useCallback(async () => {
     if (MODO_DEMO) {
@@ -147,7 +159,7 @@ export default function Inscripciones() {
                 {visibles.map((f) => {
                   const tel = f.telefono.replace(/\D/g, '');
                   return (
-                    <tr key={f.id} className="border-b border-line-2 align-top last:border-0">
+                    <tr key={f.id} {...propsFila(() => setFicha(f))} className={'border-b border-line-2 align-top last:border-0 ' + propsFila().className} title={x.dobleClic}>
                       <td className="px-4 py-3 whitespace-nowrap text-muted">{fecha(f.creado_en, lang)}</td>
                       <td className="px-4 py-3">
                         <strong className="block">{f.nombre}</strong>
@@ -174,11 +186,14 @@ export default function Inscripciones() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">{f.monto ? `$${Number(f.monto).toLocaleString('es-CO', { maximumFractionDigits: 2 })} ${f.moneda}` : '—'}</td>
                       <td className="px-4 py-3">
-                        {f.estado === 'pagado' && (
-                          <Button variant="ink" size="sm" onClick={() => marcarAcceso(f)}>
-                            {x.marcarAcceso}
-                          </Button>
-                        )}
+                        <div className="flex items-center justify-end gap-1.5">
+                          {f.estado === 'pagado' && (
+                            <Button variant="ink" size="sm" onClick={() => marcarAcceso(f)}>
+                              {x.marcarAcceso}
+                            </Button>
+                          )}
+                          <BotonEliminar nombre={f.nombre} onClick={() => setBorrar(f)} />
+                        </div>
                       </td>
                     </tr>
                   );
@@ -188,6 +203,44 @@ export default function Inscripciones() {
           </div>
         </>
       )}
+
+      {ficha && (
+        <FichaDetalle
+          titulo={ficha.nombre}
+          subtitulo={x.estados[ficha.estado]}
+          onCerrar={() => setFicha(null)}
+          onEliminar={() => {
+            setBorrar(ficha);
+            setFicha(null);
+          }}
+          filas={[
+            [x.det.estado, x.estados[ficha.estado]],
+            [x.det.fecha, fecha(ficha.creado_en, lang)],
+            [x.det.pagado, ficha.pagado_en && fecha(ficha.pagado_en, lang)],
+            [x.det.monto, monto(ficha)],
+            [
+              x.det.correo,
+              <a key="c" href={`mailto:${ficha.correo}`} className="text-ink">
+                {ficha.correo}
+              </a>,
+            ],
+            [
+              x.det.telefono,
+              <a key="w" href={`https://wa.me/${ficha.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-ink">
+                {ficha.telefono}
+              </a>,
+            ],
+            [x.det.direccion, ficha.direccion],
+            [x.det.ciudad, ficha.ciudad],
+            [x.det.pais, ficha.pais],
+            [x.det.origen, ficha.origen],
+            [x.det.idioma, ficha.idioma?.toUpperCase()],
+            [x.det.stripe, ficha.stripe_session_id],
+            [x.det.notas, ficha.notas],
+          ]}
+        />
+      )}
+      {borrar && <ConfirmarEliminar nombre={`${borrar.nombre} · ${x.estados[borrar.estado]}`} texto={x.borrarTexto} onConfirmar={() => eliminar(borrar)} onCerrar={() => setBorrar(null)} />}
     </div>
   );
 }

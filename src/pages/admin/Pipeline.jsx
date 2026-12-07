@@ -6,8 +6,7 @@ import { useI18n } from '../../i18n/LanguageContext';
 import PageHeader, { Stat } from '../../components/admin/PageHeader';
 import LeadCard from '../../components/admin/LeadCard';
 import LeadDialog from '../../components/admin/LeadDialog';
-import Dialogo from '../../components/admin/Dialogo';
-import { Button } from '../../components/ui/Button';
+import { ConfirmarEliminar } from '../../components/admin/GrillaAcciones';
 import { cubicajesDeLead, useCubicajes } from '../../data/useCubicajes';
 import { Search } from '../../components/ui/Icons';
 
@@ -147,25 +146,16 @@ export default function Pipeline() {
       )}
 
       {borrar && (
-        <Dialogo titulo={t('pipe.borrar.titulo')} subtitulo={borrar.nombre} cerrarLabel={t('pipe.borrar.cancelar')} onCerrar={() => setBorrar(null)} ancho={440}>
-          <p className="m-0 text-[15px] leading-[1.55] text-muted">{t('pipe.borrar.texto')}</p>
-          <div className="mt-5 flex flex-wrap justify-end gap-2">
-            <Button variant="outline" size="md" onClick={() => setBorrar(null)}>
-              {t('pipe.borrar.cancelar')}
-            </Button>
-            <button
-              type="button"
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#8C1D18] px-5 text-sm font-semibold text-white"
-              onClick={() => {
-                if (ficha === borrar.id) setFicha(null);
-                deleteLead(borrar.id);
-                setBorrar(null);
-              }}
-            >
-              {t('pipe.borrar.confirmar')}
-            </button>
-          </div>
-        </Dialogo>
+        <ConfirmarEliminar
+          titulo={t('pipe.borrar.titulo')}
+          nombre={borrar.nombre}
+          texto={t('pipe.borrar.texto')}
+          onConfirmar={() => {
+            if (ficha === borrar.id) setFicha(null);
+            deleteLead(borrar.id);
+          }}
+          onCerrar={() => setBorrar(null)}
+        />
       )}
     </>
   );

@@ -5,6 +5,7 @@ import { MODO_DEMO } from '../../lib/AuthContext';
 import { obtenerSupabase } from '../../lib/supabase';
 import { getArea } from '../../data/catalog';
 import { Button } from '../../components/ui/Button';
+import { BotonEliminar, ConfirmarEliminar, FichaDetalle, propsFila } from '../../components/admin/GrillaAcciones';
 
 // Sesiones agendadas desde la agenda del pie de la web (tabla agendas_diagnostico).
 // soloCafe: la misma vista filtrada a las solicitudes de compra de lotes de café verde (menú «Café verde»).
@@ -33,6 +34,8 @@ export default function Reservas({ soloCafe = false }) {
   const [filas, setFilas] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error | demo
   const [filtro, setFiltro] = useState('todos');
+  const [ficha, setFicha] = useState(null); // fila abierta con doble clic
+  const [borrar, setBorrar] = useState(null); // fila por eliminar (pide confirmación)
 
   const cargar = useCallback(async () => {
     if (MODO_DEMO) {
@@ -64,6 +67,14 @@ export default function Reservas({ soloCafe = false }) {
     if (error) setFilas((fs) => fs.map((f) => (f.id === fila.id ? { ...f, estado: previo } : f)));
   };
 
+  const eliminar = async (fila) => {
+    const sb = await obtenerSupabase();
+    const { error, count } = await sb.from('agendas_diagnostico').delete({ count: 'exact' }).eq('id', fila.id);
+    // Sin permiso, Supabase no da error: simplemente no borra nada
+    if (error || !count) throw error || new Error('sin permiso');
+    setFilas((fs) => fs.filter((f) => f.id !== fila.id));
+  };
+
   const visibles = useMemo(() => (filtro === 'todos' ? filas : filas.filter((f) => f.estado === filtro)), [filas, filtro]);
   const cuenta = (e) => (e === 'todos' ? filas.length : filas.filter((f) => f.estado === e).length);
   const ahora = Date.now();
@@ -85,7 +96,7 @@ export default function Reservas({ soloCafe = false }) {
         [x.kpi.proximas, proximas],
         [x.kpi.cafe, filas.filter((f) => f.tema === 'cafe').length],
       ];
-  const cols = soloCafe ? x.colsCafe : x.cols;
+  const cols = [...(soloCafe ? x.colsCafe : x.cols), ''];
   const tema = (f) => (f.tema === 'cafe' ? x.temaCafe : getArea(f.tema, lang)?.nombre || f.tema);
 
   return (
@@ -164,7 +175,7 @@ export default function Reservas({ soloCafe = false }) {
                 {visibles.map((f) => {
                   const tel = f.whatsapp.replace(/\D/g, '');
                   return (
-                    <tr key={f.id} className="border-b border-line-2 align-top last:border-0">
+                    <tr key={f.id} {...propsFila(() => setFicha(f))} className={'border-b border-line-2 align-top last:border-0 ' + propsFila().className} title={x.dobleClic}>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <strong className="block">{fechaHora(f.cita, lang)}</strong>
                         <span className="text-[12px] text-muted">
@@ -228,6 +239,9 @@ export default function Reservas({ soloCafe = false }) {
                           ))}
                         </select>
                       </td>
+                      <td className="px-2 py-3">
+                        <BotonEliminar nombre={f.nombre} onClick={() => setBorrar(f)} />
+                      </td>
                     </tr>
                   );
                 })}
@@ -236,6 +250,46 @@ export default function Reservas({ soloCafe = false }) {
           </div>
         </>
       )}
+
+      {ficha && (
+        <FichaDetalle
+          titulo={ficha.nombre}
+          subtitulo={tema(ficha)}
+          onCerrar={() => setFicha(null)}
+          onEliminar={() => {
+            setBorrar(ficha);
+            setFicha(null);
+          }}
+          filas={[
+            [x.det.cita, fechaHora(ficha.cita, lang) + ' · ' + x.zona],
+            [x.det.estado, x.estados[ficha.estado]],
+            [x.det.tema, tema(ficha)],
+            [x.det.lote, ficha.lote_nombre && `${ficha.lote_nombre} (${ficha.lote_id})`],
+            [x.det.sacos, ficha.sacos],
+            [x.det.entrega, ficha.tema === 'cafe' ? t(`cafe.entregas.${ficha.entrega || 'nose'}.t`) : null],
+            [x.det.valor, ficha.valor_referencia != null ? usd(ficha.valor_referencia) : null],
+            [
+              'WhatsApp',
+              <a key="w" href={`https://wa.me/${ficha.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-ink">
+                {ficha.whatsapp}
+              </a>,
+            ],
+            [
+              x.det.correo,
+              <a key="c" href={`mailto:${ficha.correo}`} className="text-ink">
+                {ficha.correo}
+              </a>,
+            ],
+            [x.det.canal, x.canales[ficha.canal_contacto] || ficha.canal_contacto],
+            [x.det.contactarAntes, fechaHora(ficha.contactar_antes, lang)],
+            [x.det.recibida, fechaHora(ficha.creado_en, lang)],
+            [x.det.pagina, ficha.pagina],
+            [x.det.origen, ficha.origen],
+            [x.det.idioma, ficha.idioma?.toUpperCase()],
+          ]}
+        />
+      )}
+      {borrar && <ConfirmarEliminar nombre={`${borrar.nombre} · ${fechaHora(borrar.cita, lang)}`} texto={x.borrarTexto} onConfirmar={() => eliminar(borrar)} onCerrar={() => setBorrar(null)} />}
     </div>
   );
 }

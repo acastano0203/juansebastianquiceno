@@ -7,6 +7,7 @@ import { Copy, Plus, Trash } from '../../components/ui/Icons';
 import ModalUsuario, { AccesosRol } from '../../components/admin/usuarios/ModalUsuario';
 import ModalRol from '../../components/admin/usuarios/ModalRol';
 import { eliminarRol, eliminarUsuario, listarRoles, listarUsuarios } from '../../services/usuarios';
+import { propsFila } from '../../components/admin/GrillaAcciones';
 
 // Usuarios del panel y sus roles.
 // · Usuarios: quien tenga el permiso "usuarios". Solo un administrador puede crear o tocar administradores.
@@ -183,7 +184,12 @@ export default function Usuarios() {
                     const esYo = u.id === user?.id;
                     const editable = soyAdmin || !rol?.sistema;
                     return (
-                      <tr key={u.id} className="border-b border-line-2 align-top last:border-0">
+                      <tr
+                        key={u.id}
+                        {...(editable ? propsFila(() => setModal({ tipo: 'usuario', item: u })) : {})}
+                        className={'border-b border-line-2 align-top last:border-0 ' + (editable ? propsFila().className : '')}
+                        title={editable ? t('usr.dobleClic') : undefined}
+                      >
                         <td className="px-4 py-3">
                           <strong className="block">
                             {u.nombre} {esYo && <span className="font-normal text-muted">{x.tu}</span>}
