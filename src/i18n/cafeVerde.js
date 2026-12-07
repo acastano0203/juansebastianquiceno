@@ -6,6 +6,7 @@ export const CAFE_VERDE_MESSAGES = {
   es: {
     menu: 'Café verde',
     eyebrow: 'Café verde de Colombia',
+    fotoAlt: 'Juan Sebastián Quiceno revisando café verde en la trilladora, junto a sacos de café de Colombia listos para exportar',
     titulo1: 'Compra café verde colombiano ',
     tituloEm: 'por lote',
     titulo2: ', directo desde el origen',
@@ -115,6 +116,7 @@ export const CAFE_VERDE_MESSAGES = {
   en: {
     menu: 'Green coffee',
     eyebrow: 'Colombian green coffee',
+    fotoAlt: 'Juan Sebastián Quiceno checking green coffee at the dry mill, next to bags of Colombian coffee ready for export',
     titulo1: 'Buy Colombian green coffee ',
     tituloEm: 'by the lot',
     titulo2: ', straight from origin',

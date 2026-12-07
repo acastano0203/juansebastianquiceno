@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CoffeeBeansIcon, Download04Icon, GiftIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE, RUTA_CURSO_CAFE } from '../../config/cursoCafe';
-import ReproductorYouTube, { propsPrecalentar } from './ReproductorYouTube';
+import ReproductorYouTube, { propsPrecalentar, usePrecalentarCerca } from './ReproductorYouTube';
 import RootLines from '../ui/RootLines';
 import { classes } from '../ui/Button';
 import { ArrowRight } from '../ui/Icons';
@@ -21,15 +21,15 @@ function Vitrina() {
   const { t } = useI18n();
   const b = t('curso.banner');
   const [activo, setActivo] = useState(false);
+  const cerca = usePrecalentarCerca();
   return (
     <AparecerImagen retraso={0.15} className="relative mx-auto flex w-full max-w-[460px] flex-col lg:mr-0 lg:ml-auto">
       {/* El video es un Short de YouTube: marco vertical 9:16 para que no salga con franjas negras */}
-      <div className="relative ml-auto aspect-[9/16] w-[72%] max-w-[320px] overflow-hidden rounded-[24px_64px_24px_6px] border-2 border-gold/45 bg-ink shadow-[0_30px_60px_rgba(0,0,0,.35)] sm:w-[68%]">
+      <div ref={cerca} className="relative ml-auto aspect-[9/16] w-[72%] max-w-[320px] overflow-hidden rounded-[24px_64px_24px_6px] border-2 border-gold/45 bg-ink shadow-[0_30px_60px_rgba(0,0,0,.35)] sm:w-[68%]">
         {activo ? (
           <ReproductorYouTube
             videoId={CURSO_CAFE.videoVenta}
             titulo={b.reproducir}
-            miniatura={foto}
             textos={t('videos.controles')}
             portadaPausa={(reanudar) => (
               <button type="button" onClick={reanudar} aria-label={t('videos.controles.reproducir')} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-ink/40 p-0">

@@ -78,7 +78,6 @@ function Reproductor({ video, info, reproduciendo, onReproducir }) {
         <ReproductorYouTube
           videoId={video.id}
           titulo={info.titulo}
-          miniatura={video.miniatura}
           textos={t('videos.controles')}
           portadaPausa={(reanudar) => <Portada video={video} info={info} onClick={reanudar} conTitulo={false} />}
         />

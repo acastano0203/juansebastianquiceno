@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarCheck, ChevronDown, ClipboardCheck, FlaskConical, Layers, Leaf, MapPin, ScanSearch, Ship, Truck } from 'lucide-react';
+import { CalendarCheck, ChevronDown, ClipboardCheck, Leaf, MapPin, Ship, Truck } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import PaginaSeccion from '../../components/public/PaginaSeccion';
-import TarjetaLote, { puntajeTexto } from '../../components/cafe/TarjetaLote';
+import TarjetaLote from '../../components/cafe/TarjetaLote';
 import PanelPedido from '../../components/cafe/PanelPedido';
 import { useAgendaCafe } from '../../components/cafe/useAgendaCafe';
-import RootLines from '../../components/ui/RootLines';
 import { classes } from '../../components/ui/Button';
 import { ArrowRight } from '../../components/ui/Icons';
 import { Animaciones, Aparecer, AparecerImagen, Elemento, Grupo } from '../../components/ui/Aparecer';
 import { INVENTARIO_ACTUALIZADO, LOTES, PROCESOS } from '../../config/cafeVerde';
+import fotoCabecera from '../../assets/juan-sebastian-quiceno-cafe-verde-trilladora.jpg';
 
 // Café verde: presentación simple del programa de exportación de café verde de Acceso Internacional.
 // Inventario → cómo funciona → preguntas. No hay formulario propio: «Pedir cotización» lleva a la agenda del pie
@@ -24,16 +24,8 @@ const h2 = 'm-0 font-serif text-[30px] leading-[1.1] font-semibold tracking-[-0.
 const irA = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 function Cabecera() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const agendar = useAgendaCafe();
-  const maximo = Math.max(...LOTES.map((l) => l.puntaje));
-  const mejor = LOTES.find((l) => l.puntaje === maximo);
-  const cifras = [
-    { Icono: Layers, v: t('cafe.cifras.lotes.v', { n: LOTES.length }), d: t('cafe.cifras.lotes.t') },
-    { Icono: FlaskConical, v: t('cafe.cifras.puntaje.v', { n: puntajeTexto(mejor, lang) }), d: t('cafe.cifras.puntaje.t') },
-    { Icono: ScanSearch, v: t('cafe.cifras.origen.v'), d: t('cafe.cifras.origen.t') },
-    { Icono: Ship, v: t('cafe.cifras.ruta.v'), d: t('cafe.cifras.ruta.t') },
-  ];
   return (
     <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-[22px] py-12 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <Grupo className="flex min-w-0 flex-col gap-5 md:gap-6">
@@ -69,17 +61,9 @@ function Cabecera() {
 
       <AparecerImagen retraso={0.15} className="relative">
         <div aria-hidden="true" className="absolute -top-6 -right-3 size-[260px] rounded-[0_140px_0_140px] bg-sage/45" />
-        <div className="relative overflow-hidden rounded-[32px_32px_32px_6px] bg-ink p-6 text-white shadow-[0_30px_60px_rgba(4,20,21,.18)] md:p-8">
-          <RootLines variant="small" opacity={0.22} className="-right-[80px] -bottom-12" />
-          <Grupo as="dl" pausa={0.1} retraso={0.25} className="relative m-0 grid grid-cols-2 gap-3">
-            {cifras.map(({ Icono, v, d }) => (
-              <Elemento key={d} className="flex flex-col gap-2 rounded-[20px] border border-white/10 bg-white/[0.06] p-4 md:p-5">
-                <Icono size={20} className="text-gold" aria-hidden="true" />
-                <dt className="font-serif text-[22px] leading-[1.1] font-semibold md:text-[26px]">{v}</dt>
-                <dd className="m-0 text-[13px] leading-[1.4] text-pale">{d}</dd>
-              </Elemento>
-            ))}
-          </Grupo>
+        {/* Mismo marco que tenían las cifras, ahora con la foto de Juan Sebastián revisando café verde en la trilladora */}
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[32px_32px_32px_6px] bg-ink shadow-[0_30px_60px_rgba(4,20,21,.18)] md:aspect-[5/6]">
+          <img src={fotoCabecera} alt={t('cafe.fotoAlt')} width="728" height="1280" className="absolute inset-0 size-full object-cover object-[65%_45%]" />
         </div>
       </AparecerImagen>
     </section>

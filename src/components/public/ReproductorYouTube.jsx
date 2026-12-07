@@ -47,6 +47,30 @@ export function precalentarYouTube() {
 /** Props para la portada (botón) de un video: precalienta YouTube en cuanto la persona muestra intención. */
 export const propsPrecalentar = { onPointerEnter: precalentarYouTube, onTouchStart: precalentarYouTube, onFocus: precalentarYouTube };
 
+/**
+ * Ref para el contenedor de un video: precalienta YouTube cuando el video se acerca a la pantalla (antes del clic).
+ * En celular no hay "pasar el mouse", así que sin esto la API se descargaba recién al tocar y el video tardaba.
+ */
+export function usePrecalentarCerca() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          precalentarYouTube();
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return ref;
+}
+
 const mmss = (seg) => {
   const s = Math.max(0, Math.floor(seg || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -70,7 +94,7 @@ function BotonControl({ etiqueta, onClick, children }) {
  * videoId: id de YouTube. portadaPausa(reanudar): lo que se muestra en pausa o al terminar.
  * textos: { pausar, reproducir, silenciar, activarSonido, pantallaCompleta, salirPantallaCompleta, progreso }
  */
-export default function ReproductorYouTube({ videoId, titulo, miniatura, textos, portadaPausa }) {
+export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa }) {
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
@@ -80,6 +104,8 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
   const [silencio, setSilencio] = useState(false);
   const [completa, setCompleta] = useState(false);
   const [arrastrando, setArrastrando] = useState(null);
+  // true si el navegador no dejó arrancar con sonido y el video va sin sonido: se ofrece activarlo con un toque
+  const [avisoSonido, setAvisoSonido] = useState(false);
 
   // Crear el reproductor (o cambiar de video) cuando cambia el id
   useEffect(() => {
@@ -104,12 +130,23 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
           onReady: (e) => {
             e.target.getIframe().setAttribute('title', titulo);
             e.target.playVideo();
-            // Si el navegador bloqueó el autoplay (frecuente en celulares) el video ni arranca ni carga: vuelve la portada.
-            // Si está cargando (conexión lenta) se deja seguir, para no mostrar la portada y quitarla enseguida.
+            // En celulares (iPhone, navegador de WhatsApp) el toque ya "se perdió" mientras cargaba YouTube y el
+            // navegador no deja arrancar con sonido: antes volvía la portada y había que tocar otra vez. Ahora, si no
+            // arrancó, se reproduce sin sonido (eso siempre está permitido) y se ofrece «Activar sonido».
             setTimeout(() => {
               const st = e.target.getPlayerState?.();
-              if (st === -1 || st === window.YT.PlayerState.CUED) setEstado((x) => (x === 'cargando' ? 'pausado' : x));
-            }, 2500);
+              const S = window.YT.PlayerState;
+              if (st === S.PLAYING || st === S.BUFFERING || st === S.ENDED) return;
+              e.target.mute();
+              e.target.playVideo();
+              setSilencio(true);
+              setAvisoSonido(true);
+              // Si ni así arranca, se deja la portada para que la persona lo inicie
+              setTimeout(() => {
+                const st2 = e.target.getPlayerState?.();
+                if (st2 === -1 || st2 === S.CUED) setEstado((x) => (x === 'cargando' ? 'pausado' : x));
+              }, 1500);
+            }, 800);
           },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
@@ -170,6 +207,16 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
     if (silencio) p.unMute();
     else p.mute();
     setSilencio(!silencio);
+    setAvisoSonido(false);
+  };
+  const activarSonido = () => {
+    const p = player.current;
+    if (!p) return;
+    p.unMute();
+    p.setVolume?.(100);
+    p.playVideo();
+    setSilencio(false);
+    setAvisoSonido(false);
   };
   const pantalla = () => {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -199,8 +246,7 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
       {/* Franja superior: el reproductor de YouTube muestra el título unos segundos al arrancar */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[72px] bg-gradient-to-b from-ink to-transparent" />
 
-      {/* Mientras carga se ve la misma portada que la persona tocó (sin cambio brusco) con un indicador;
-          al arrancar el video se desvanece en lugar de desaparecer de golpe */}
+      {/* Mientras carga: fondo de la marca con un indicador (sin imágenes); al arrancar se desvanece */}
       <div
         aria-hidden="true"
         className={
@@ -208,12 +254,23 @@ export default function ReproductorYouTube({ videoId, titulo, miniatura, textos,
           (estado === 'cargando' ? 'opacity-100' : 'opacity-0')
         }
       >
-        {miniatura && <img src={miniatura} alt="" className="absolute inset-0 size-full object-cover" />}
         <span className="relative size-12 animate-spin rounded-full border-[3px] border-gold/30 border-t-gold" />
       </div>
 
       {/* En pausa o al terminar: nuestra portada, no la pantalla de YouTube con videos sugeridos */}
       {detenido && <div className="absolute inset-0">{portadaPausa(alternar)}</div>}
+
+      {/* Arrancó sin sonido porque el navegador no lo permitió: un toque lo activa */}
+      {avisoSonido && sonando && (
+        <button
+          type="button"
+          onClick={activarSonido}
+          className="absolute top-4 left-1/2 inline-flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border-0 bg-gold px-4 py-2.5 text-[13px] font-bold whitespace-nowrap text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)]"
+        >
+          <VolumeX size={16} aria-hidden="true" />
+          {textos.activarSonido}
+        </button>
+      )}
 
       {/* Barra de controles */}
       <div

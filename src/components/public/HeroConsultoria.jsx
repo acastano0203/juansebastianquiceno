@@ -54,8 +54,11 @@ export default function HeroConsultoria() {
             </Elemento>
             <Elemento className="mt-1 flex flex-col items-stretch gap-3 md:flex-row md:flex-wrap md:items-center">
               <a href={ANCLA_AGENDA} className={classes({ variant: 'gold', size: 'lg', lift: true })}>
-                {t('inicio.ctaDiag')}
-                <ArrowRight />
+                {/* En celular el texto ocupa dos líneas: centrado y balanceado para que no se vea cargado a un lado */}
+                <span className="text-center text-balance">{t('inicio.ctaDiag')}</span>
+                <span className="flex-none">
+                  <ArrowRight />
+                </span>
               </a>
               <ButtonLink to="/casos-de-exito" variant="outline-white" size="lg">
                 {t('inicio.ctaCasos')}

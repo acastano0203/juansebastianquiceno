@@ -28,7 +28,7 @@ import { pagoDisponible } from '../../services/pagoCurso';
 import ModalInscripcionCurso from '../../components/public/ModalInscripcionCurso';
 import { Curvas, useArriba } from '../../components/academia/comun';
 import { Animaciones, Aparecer, AparecerImagen, Elemento, Grupo } from '../../components/ui/Aparecer';
-import ReproductorYouTube, { propsPrecalentar } from '../../components/public/ReproductorYouTube';
+import ReproductorYouTube, { propsPrecalentar, usePrecalentarCerca } from '../../components/public/ReproductorYouTube';
 import SiteHeader from '../../components/public/SiteHeader';
 import { classes } from '../../components/ui/Button';
 import { ArrowRight, Check } from '../../components/ui/Icons';
@@ -114,13 +114,13 @@ function H2({ t1, em, claro = false, className = '' }) {
 function Video({ id, img, titulo, etiqueta, children, className = '' }) {
   const { t } = useI18n();
   const [activo, setActivo] = useState(false);
+  const cerca = usePrecalentarCerca();
   return (
-    <div className={'relative overflow-hidden bg-ink ' + className}>
+    <div ref={cerca} className={'relative overflow-hidden bg-ink ' + className}>
       {activo ? (
         <ReproductorYouTube
           videoId={id}
           titulo={titulo}
-          miniatura={img}
           textos={t('videos.controles')}
           portadaPausa={(reanudar) => (
             <button type="button" onClick={reanudar} aria-label={t('videos.controles.reproducir')} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-ink/40 p-0">
