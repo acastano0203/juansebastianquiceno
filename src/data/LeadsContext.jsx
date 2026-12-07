@@ -1,6 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { seedLeads } from './seed';
 import { TIPOS, puntaje } from './catalog';
+import { lotePorId } from '../config/cafeVerde';
+import { useAuth } from '../lib/AuthContext';
+import { obtenerSupabase, supabaseConfigurado } from '../lib/supabase';
 
 const KEY = 'jsq.leads.v1';
 const LeadsContext = createContext(null);
@@ -75,6 +78,96 @@ function datosCafe({ lote, sacos, entrega = 'nose' }) {
     [es ? 'Origen' : 'Source', es ? 'Agenda · café verde' : 'Booking · green coffee'],
   ];
   return { solicitudCafe, detalles: filas(true), en: { detalles: filas(false) } };
+}
+
+// Reserva de la web (fila de agendas_diagnostico) → datos para aplicarAgenda
+function datosDeFila(a) {
+  const lote = a.tema === 'cafe' && a.lote_id ? lotePorId(a.lote_id) || loteDeFila(a) : null;
+  return {
+    nombre: a.nombre,
+    whatsapp: a.whatsapp,
+    correo: a.correo,
+    tema: a.tema,
+    canal: a.canal_contacto,
+    cita: new Date(a.cita),
+    contactarAntes: new Date(a.contactar_antes),
+    cafe: lote ? { lote, sacos: a.sacos || 1, entrega: a.entrega || 'nose' } : null,
+    at: a.creado_en,
+  };
+}
+
+// Lote que ya no está en el inventario: se reconstruye con lo que guardó la reserva
+function loteDeFila(a) {
+  const sacos = a.sacos || 1;
+  const precioSaco = a.valor_referencia ? Number(a.valor_referencia) / sacos : 0;
+  return { id: a.lote_id, nombre: a.lote_nombre || a.lote_id, lbsSaco: 77.16, precioSaco, precioLb: precioSaco / 77.16 };
+}
+
+// Aplica una reserva al tablero: si el WhatsApp ya es un prospecto se le asigna la cita; si no, se crea en «Nuevo».
+// contactarAntes: hasta cuándo se prometió el primer contacto (lo muestra la tarjeta). agendaId: fila de Supabase.
+function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null, at }, agendaId = null) {
+  const now = at || new Date().toISOString();
+  const extraCafe = cafe ? datosCafe(cafe) : null;
+  const area = tema === 'cafe' ? 'comex' : tema;
+  const d = digitos(whatsapp);
+  const previo = d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d);
+  const agendas = (l) => (agendaId ? [...(l?.agendas || []), agendaId] : l?.agendas || []);
+  const actividad = [
+    ...(cafe ? [{ k: 'cafe', at: now }] : []),
+    { k: previo?.cita ? 'reagendo' : 'agendo', at: now },
+    { k: 'recordatorio', at: new Date(cita.getTime() - 24 * 3600 * 1000).toISOString(), pending: true },
+  ];
+  if (previo) {
+    return {
+      id: previo.id,
+      leads: leads.map((l) =>
+        l.id === previo.id
+          ? {
+              ...l,
+              cita: cita.toISOString(),
+              correo: correo || l.correo,
+              answers: { ...l.answers, area: l.answers?.area || area },
+              ...(extraCafe ? { ...extraCafe, en: { ...(l.en || {}), ...extraCafe.en } } : {}),
+              contactarAntes: contactarAntes.toISOString(),
+              canalContacto: canal,
+              contactado: false,
+              nuevo: true,
+              activity: [...(l.activity || []), ...actividad],
+              agendas: agendas(l),
+            }
+          : l,
+      ),
+    };
+  }
+  const answers = { area };
+  const lead = {
+    id: nuevoLeadId(nombre),
+    stage: 0,
+    nombre: nombre.trim(),
+    tipoLabel: '',
+    lugar: '',
+    answers,
+    score: puntaje(answers),
+    createdAt: now,
+    cita: cita.toISOString(),
+    fuente: 'Agenda web',
+    whatsapp: whatsapp.trim(),
+    correo: correo || '',
+    valor: 0,
+    detalles: null,
+    alertas: null,
+    cita_texto: null,
+    preguntasHechas: {},
+    propuesta: null,
+    nuevo: true,
+    contactarAntes: contactarAntes.toISOString(),
+    canalContacto: canal,
+    contactado: false,
+    activity: actividad,
+    agendas: agendas(null),
+    ...(extraCafe || {}),
+  };
+  return { id: lead.id, leads: [lead, ...leads] };
 }
 
 export function LeadsProvider({ children }) {
@@ -200,73 +293,96 @@ export function LeadsProvider({ children }) {
     [leads],
   );
 
-  // Sesión diagnóstica agendada desde el pie de las páginas. Si el WhatsApp ya es un prospecto, se le asigna la cita;
-  // si no, se crea en «Nuevo». contactarAntes: hasta cuándo se prometió el primer contacto (lo muestra la tarjeta).
-  const registrarAgenda = useCallback(
-    ({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null }) => {
-      const now = new Date().toISOString();
-      const extraCafe = cafe ? datosCafe(cafe) : null;
-      const area = tema === 'cafe' ? 'comex' : tema;
-      const d = digitos(whatsapp);
-      const previo = d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d);
-      const actividad = [
-        ...(cafe ? [{ k: 'cafe', at: now }] : []),
-        { k: previo?.cita ? 'reagendo' : 'agendo', at: now },
-        { k: 'recordatorio', at: new Date(cita.getTime() - 24 * 3600 * 1000).toISOString(), pending: true },
-      ];
-      if (previo) {
-        setLeads((ls) =>
-          ls.map((l) =>
-            l.id === previo.id
-              ? {
-                  ...l,
-                  cita: cita.toISOString(),
-                  correo: correo || l.correo,
-                  answers: { ...l.answers, area: l.answers?.area || area },
-                  ...(extraCafe ? { ...extraCafe, en: { ...(l.en || {}), ...extraCafe.en } } : {}),
-                  contactarAntes: contactarAntes.toISOString(),
-                  canalContacto: canal,
-                  contactado: false,
-                  nuevo: true,
-                  activity: [...(l.activity || []), ...actividad],
-                }
-              : l,
-          ),
-        );
-        return previo.id;
+  // Sesión diagnóstica agendada desde el pie de las páginas (solo en modo demostración, sin Supabase: con Supabase
+  // la reserva llega al tablero desde la base de datos, ver la sincronización más abajo).
+  const registrarAgenda = useCallback((datos) => {
+    let id = null;
+    setLeads((ls) => {
+      const r = aplicarAgenda(ls, datos);
+      id = r.id;
+      return r.leads;
+    });
+    return id;
+  }, []);
+
+  // ── Sincronización con Supabase (tabla prospectos) ──────────────────────────────────────────────────────────
+  // Con sesión del equipo y permiso del tablero, los prospectos se leen y guardan en Supabase: todo el equipo ve
+  // las mismas tarjetas, y cada reserva nueva de la web (agendas_diagnostico) se convierte en tarjeta.
+  const { user, puede } = useAuth();
+  const remoto = supabaseConfigurado && !!user && (puede('pipeline') || puede('briefs') || puede('propuestas'));
+  const sincronizado = useRef(null); // id → JSON guardado en Supabase (null: aún no se ha cargado)
+  const [listoRemoto, setListoRemoto] = useState(false);
+
+  const traer = useCallback(async () => {
+    const sb = await obtenerSupabase();
+    const { data: filas, error } = await sb.from('prospectos').select('id, datos, agendas, eliminado');
+    if (error) return;
+    const borrados = new Set(filas.filter((f) => f.eliminado).map((f) => f.id));
+    let lista = filas.filter((f) => !f.eliminado).map((f) => ({ ...f.datos, id: f.id, agendas: f.agendas || [] }));
+    const guardado = new Map(lista.map((l) => [l.id, JSON.stringify(l)]));
+
+    // Primera vez: los prospectos que solo estaban en este navegador se suben (salvo los que el equipo borró)
+    if (sincronizado.current === null) {
+      const remotos = new Set(filas.map((f) => f.id));
+      lista = [...lista, ...load().filter((l) => !remotos.has(l.id) && !borrados.has(l.id))];
+    }
+
+    // Reservas de la web que aún no son tarjeta (si el permiso deja leerlas)
+    const usadas = new Set(filas.flatMap((f) => f.agendas || []));
+    const { data: agendas } = puede('pipeline')
+      ? await sb.from('agendas_diagnostico').select('*').order('creado_en', { ascending: true }).limit(1000)
+      : { data: [] };
+    for (const a of agendas || []) {
+      if (usadas.has(a.id)) continue;
+      lista = aplicarAgenda(lista, datosDeFila(a), a.id).leads;
+    }
+
+    sincronizado.current = guardado;
+    setLeads(lista.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    setListoRemoto(true);
+  }, [puede]);
+
+  useEffect(() => {
+    if (!remoto) {
+      sincronizado.current = null;
+      setListoRemoto(false);
+      return undefined;
+    }
+    traer();
+    // Reservas nuevas y cambios de otros: al volver a la pestaña y cada minuto
+    const alVolver = () => document.visibilityState === 'visible' && traer();
+    document.addEventListener('visibilitychange', alVolver);
+    const intervalo = setInterval(alVolver, 60 * 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', alVolver);
+      clearInterval(intervalo);
+    };
+  }, [remoto, traer]);
+
+  // Guarda en Supabase lo que cambió (crear, editar, mover) y marca como eliminadas las tarjetas que se borraron
+  useEffect(() => {
+    if (!remoto || !listoRemoto || !sincronizado.current) return undefined;
+    const t = setTimeout(async () => {
+      const previo = sincronizado.current;
+      const ahora = new Map(leads.map((l) => [l.id, JSON.stringify(l)]));
+      const cambios = leads.filter((l) => previo.get(l.id) !== ahora.get(l.id));
+      const borrados = [...previo.keys()].filter((id) => !ahora.has(id));
+      if (!cambios.length && !borrados.length) return;
+      const sb = await obtenerSupabase();
+      const stamp = new Date().toISOString();
+      if (cambios.length) {
+        const { error } = await sb
+          .from('prospectos')
+          .upsert(cambios.map((l) => ({ id: l.id, datos: l, agendas: l.agendas || [], eliminado: false, actualizado_en: stamp })));
+        if (!error) cambios.forEach((l) => previo.set(l.id, ahora.get(l.id)));
       }
-      const answers = { area };
-      const lead = {
-        id: nuevoLeadId(nombre),
-        stage: 0,
-        nombre: nombre.trim(),
-        tipoLabel: '',
-        lugar: '',
-        answers,
-        score: puntaje(answers),
-        createdAt: now,
-        cita: cita.toISOString(),
-        fuente: 'Agenda web',
-        whatsapp: whatsapp.trim(),
-        correo: correo || '',
-        valor: 0,
-        detalles: null,
-        alertas: null,
-        cita_texto: null,
-        preguntasHechas: {},
-        propuesta: null,
-        nuevo: true,
-        contactarAntes: contactarAntes.toISOString(),
-        canalContacto: canal,
-        contactado: false,
-        activity: actividad,
-        ...(extraCafe || {}),
-      };
-      setLeads((ls) => [lead, ...ls]);
-      return lead.id;
-    },
-    [leads],
-  );
+      if (borrados.length) {
+        const { error } = await sb.from('prospectos').update({ eliminado: true, actualizado_en: stamp }).in('id', borrados);
+        if (!error) borrados.forEach((id) => previo.delete(id));
+      }
+    }, 600);
+    return () => clearTimeout(t);
+  }, [leads, remoto, listoRemoto]);
 
   const value = useMemo(
     () => ({ leads, updateLead, moveLead, deleteLead, addLead, resolverLead, registrarCubicaje, registrarAgenda }),

@@ -10,6 +10,7 @@ import { ENTREGAS, LOTES, RUTA_CAFE_VERDE, lotePorId } from '../../config/cafeVe
 import CalendarioAgenda from './CalendarioAgenda';
 import { usd } from '../cafe/TarjetaLote';
 import { guardarAgendaDiagnostico } from '../../services/agendaDiagnostico';
+import { supabaseConfigurado } from '../../lib/supabase';
 import { Campo, entrada } from '../academia/ModalAgendar';
 import RootLines from '../ui/RootLines';
 import { classes } from '../ui/Button';
@@ -98,7 +99,8 @@ function Formulario() {
       setEstado('error');
       return;
     }
-    registrarAgenda(datos);
+    // Con Supabase la reserva llega al tablero del panel desde la base de datos; sin Supabase (demo) se registra aquí
+    if (!supabaseConfigurado) registrarAgenda(datos);
     setConfirmacion({ nombre: nombre.trim().split(' ')[0], correo: correo.trim(), canal, resumen, enHorario, cafe: cafe && t('agenda.cafe.listo', { sacos: cafe.sacos, lote: cafe.lote.nombre, entrega: t(`cafe.entregas.${entrega}.t`) }), diaContacto: fmtDia(proximoDiaHabil(ahora), { weekday: 'long', day: 'numeric', month: 'long' }) });
     setEstado('listo');
   };
