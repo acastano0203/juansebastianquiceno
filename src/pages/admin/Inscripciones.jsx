@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Mail, MessageCircle, RefreshCw } from 'lucide-react';
+import { Mail, MessageCircle, RefreshCw, UserPlus } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { MODO_DEMO } from '../../lib/AuthContext';
 import { obtenerSupabase } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
 import { BotonEliminar, ConfirmarEliminar, FichaDetalle, propsFila } from '../../components/admin/GrillaAcciones';
+import CuentaAula from '../../components/admin/inscripciones/CuentaAula';
+import ModalNuevoEstudiante from '../../components/admin/inscripciones/ModalNuevoEstudiante';
 
 // Inscripciones al Curso de Exportación de Café (tabla inscripciones_curso).
 // Los estados "pagado", "abandonado" y "reembolsado" los pone el webhook de Stripe;
-// "acceso enviado" lo marca el equipo aquí cuando ya le dio acceso al curso.
+// "acceso enviado": el estudiante ya tiene su cuenta del aula (la creó tras pagar o el equipo le envió el acceso).
+// "Nuevo estudiante" crea inscripciones pagadas por fuera de Stripe (origen "manual") y les envía el acceso.
 
 const ESTADOS = ['todos', 'pagado', 'pendiente', 'acceso_enviado', 'abandonado', 'reembolsado'];
 const TONO = {
@@ -30,6 +33,8 @@ export default function Inscripciones() {
   const [filtro, setFiltro] = useState('todos');
   const [ficha, setFicha] = useState(null); // fila abierta con doble clic
   const [borrar, setBorrar] = useState(null); // fila por eliminar (pide confirmación)
+  const [nuevo, setNuevo] = useState(false); // ventana «Nuevo estudiante»
+  const origen = (o) => (o === 'manual' ? x.origenManual : o);
 
   const eliminar = async (fila) => {
     const sb = await obtenerSupabase();
@@ -86,10 +91,16 @@ export default function Inscripciones() {
           <p className="m-0 text-[15px] text-muted">{x.sub}</p>
         </div>
         {estado !== 'demo' && (
-          <Button variant="outline" size="md" onClick={cargar}>
-            <RefreshCw size={16} aria-hidden="true" />
-            {x.actualizar}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="md" onClick={cargar}>
+              <RefreshCw size={16} aria-hidden="true" />
+              {x.actualizar}
+            </Button>
+            <Button variant="ink" size="md" onClick={() => setNuevo(true)}>
+              <UserPlus size={16} aria-hidden="true" />
+              {x.nuevo}
+            </Button>
+          </div>
         )}
       </header>
 
@@ -163,7 +174,7 @@ export default function Inscripciones() {
                       <td className="px-4 py-3 whitespace-nowrap text-muted">{fecha(f.creado_en, lang)}</td>
                       <td className="px-4 py-3">
                         <strong className="block">{f.nombre}</strong>
-                        <span className="text-[13px] text-muted">{f.origen || '—'}</span>
+                        <span className="text-[13px] text-muted">{origen(f.origen) || '—'}</span>
                       </td>
                       <td className="px-4 py-3">
                         <a href={`mailto:${f.correo}`} className="flex items-center gap-1.5 text-ink">
@@ -233,15 +244,22 @@ export default function Inscripciones() {
             [x.det.direccion, ficha.direccion],
             [x.det.ciudad, ficha.ciudad],
             [x.det.pais, ficha.pais],
-            [x.det.origen, ficha.origen],
+            [x.det.origen, origen(ficha.origen)],
             [x.det.idioma, ficha.idioma?.toUpperCase()],
             [x.det.stripe, ficha.stripe_session_id],
             [x.det.notas, ficha.notas],
             [t('grilla.terminos'), ficha.acepto_terminos_en ? t('grilla.aceptoEl', { f: fecha(ficha.acepto_terminos_en, lang), v: ficha.version_terminos || '—' }) : t('grilla.sinRegistro')],
             [t('grilla.sms'), ficha.acepto_terminos_en ? (ficha.acepto_sms ? t('grilla.si') : t('grilla.no')) : null],
           ]}
-        />
+        >
+          <CuentaAula
+            key={ficha.id}
+            inscripcion={ficha}
+            onAcceso={() => setFilas((fs) => fs.map((f) => (f.id === ficha.id ? { ...f, estado: 'acceso_enviado' } : f)))}
+          />
+        </FichaDetalle>
       )}
+      {nuevo && <ModalNuevoEstudiante onCerrar={() => setNuevo(false)} onCreado={cargar} />}
       {borrar && <ConfirmarEliminar nombre={`${borrar.nombre} · ${x.estados[borrar.estado]}`} texto={x.borrarTexto} onConfirmar={() => eliminar(borrar)} onCerrar={() => setBorrar(null)} />}
     </div>
   );
