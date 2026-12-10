@@ -7,6 +7,12 @@ import { LanguageProvider } from './i18n/LanguageContext';
 import App from './App';
 import './index.css';
 
+// Enlaces de invitación o de recuperación de Supabase Auth: si llegan a otra página (p. ej. la portada,
+// cuando la URL de destino no está en la lista de Redirect URLs de Supabase), se llevan a crear la contraseña.
+if (/[#&]type=(invite|recovery)\b/.test(window.location.hash) && window.location.pathname !== '/aula/nueva-clave') {
+  window.history.replaceState(null, '', '/aula/nueva-clave' + window.location.hash);
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
