@@ -135,7 +135,7 @@ function Contenido({ datos, setDatos, onError }) {
                     <Etiqueta tono={l.publicada ? 'bg-[#DDF1E2] text-good' : 'bg-line-2 text-muted'}>{l.publicada ? x.publicada : x.borrador}</Etiqueta>
                     <span className="flex items-center gap-1">
                       <Icono i={Video01Icon} size={14} />
-                      {datosVideo(l.vimeo_url) ? (datosVideo(l.vimeo_url).tipo === 'vimeo' ? `Vimeo ${datosVideo(l.vimeo_url).id}` : 'OneDrive') : x.sinVideo}
+                      {datosVideo(l.vimeo_url) ? ({ vimeo: `Vimeo ${datosVideo(l.vimeo_url).id}`, youtube: `YouTube ${datosVideo(l.vimeo_url).id}`, onedrive: 'OneDrive' }[datosVideo(l.vimeo_url).tipo]) : x.sinVideo}
                     </span>
                     {l.duracion_min ? <span>· {t('aula.min', { n: l.duracion_min })}</span> : null}
                     <span className="flex items-center gap-1">

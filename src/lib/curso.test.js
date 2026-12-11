@@ -10,6 +10,12 @@ describe('datosVideo (OneDrive)', () => {
     expect(datosVideo('https://vimeo.com/123456789')).toEqual({ tipo: 'vimeo', id: '123456789' });
     expect(datosVideo('https://drive.google.com/x')).toBeNull();
   });
+  it('reconoce enlaces de YouTube', () => {
+    expect(datosVideo('https://www.youtube.com/watch?v=1jLw6zGm76Q')).toEqual({ tipo: 'youtube', id: '1jLw6zGm76Q' });
+    expect(datosVideo('https://youtu.be/1jLw6zGm76Q?t=3')).toEqual({ tipo: 'youtube', id: '1jLw6zGm76Q' });
+    expect(datosVideo('youtube.com/shorts/1jLw6zGm76Q')).toEqual({ tipo: 'youtube', id: '1jLw6zGm76Q' });
+    expect(datosVideo('https://youtube.com/watch?v=corto')).toBeNull();
+  });
 });
 
 describe('datosVimeo', () => {

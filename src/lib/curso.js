@@ -51,10 +51,35 @@ export function datosOneDrive(enlace) {
   return { url: u.toString() };
 }
 
-/** Video de una lección: Vimeo u OneDrive. { tipo: 'vimeo' | 'onedrive', id? } o null. */
+/**
+ * Id de un video de YouTube: youtube.com/watch?v=… · youtu.be/… · youtube.com/shorts/… · /embed/… · /live/…
+ * Devuelve null si no es de YouTube.
+ */
+export function datosYouTube(enlace) {
+  if (!enlace) return null;
+  let u;
+  try {
+    const s = String(enlace).trim();
+    u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^(www|m|music)\./i, '').toLowerCase();
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.split('/').filter(Boolean)[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const partes = u.pathname.split('/').filter(Boolean);
+    id = partes[0] === 'watch' ? u.searchParams.get('v') : ['shorts', 'embed', 'live', 'v'].includes(partes[0]) ? partes[1] : null;
+  }
+  return id && /^[\w-]{11}$/.test(id) ? { id } : null;
+}
+
+/** Video de una lección: Vimeo, YouTube u OneDrive. { tipo: 'vimeo' | 'youtube' | 'onedrive', id? } o null. */
 export function datosVideo(enlace) {
   const v = datosVimeo(enlace);
   if (v) return { tipo: 'vimeo', id: v.id };
+  const yt = datosYouTube(enlace);
+  if (yt) return { tipo: 'youtube', id: yt.id };
   if (datosOneDrive(enlace)) return { tipo: 'onedrive' };
   return null;
 }

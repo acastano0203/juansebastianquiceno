@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Captions, CaptionsOff, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 
 // Reproductor con controles propios sobre la API oficial de YouTube (controls=0).
 // Sin los controles de YouTube no aparecen su logo, "copiar enlace" ni "ver en YouTube"; una capa transparente
@@ -92,9 +92,12 @@ function BotonControl({ etiqueta, onClick, children }) {
 
 /**
  * videoId: id de YouTube. portadaPausa(reanudar): lo que se muestra en pausa o al terminar.
- * textos: { pausar, reproducir, silenciar, activarSonido, pantallaCompleta, salirPantallaCompleta, progreso }
+ * textos: { pausar, reproducir, silenciar, activarSonido, pantallaCompleta, salirPantallaCompleta, progreso,
+ *           subtitulos?, quitarSubtitulos? }
+ * conSubtitulos: muestra un botón propio para activar/quitar los subtítulos del video (en el idioma idioma, o el primero que haya).
+ * onTerminado: se llama cuando el video llega al final.
  */
-export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa }) {
+export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa, conSubtitulos = false, idioma = 'es', onTerminado }) {
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
@@ -106,6 +109,12 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
   const [arrastrando, setArrastrando] = useState(null);
   // true si el navegador no dejó arrancar con sonido y el video va sin sonido: se ofrece activarlo con un toque
   const [avisoSonido, setAvisoSonido] = useState(false);
+  // Subtítulos: apagados por defecto; el alumno los activa con su botón
+  const [subtitulos, setSubtitulos] = useState(false);
+  const subtitulosRef = useRef(false);
+  subtitulosRef.current = subtitulos;
+  const alTerminar = useRef(onTerminado);
+  alTerminar.current = onTerminado;
 
   // Crear el reproductor (o cambiar de video) cuando cambia el id
   useEffect(() => {
@@ -151,12 +160,17 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
             if (e.data === S.PLAYING) {
-              // Los subtítulos automáticos tapan el video: se descargan al arrancar
-              e.target.unloadModule?.('captions');
-              e.target.unloadModule?.('cc');
+              // Los subtítulos automáticos tapan el video: se descargan al arrancar, salvo que la persona los haya pedido
+              if (!subtitulosRef.current) {
+                e.target.unloadModule?.('captions');
+                e.target.unloadModule?.('cc');
+              }
               setEstado('reproduciendo');
             } else if (e.data === S.PAUSED) setEstado('pausado');
-            else if (e.data === S.ENDED) setEstado('terminado');
+            else if (e.data === S.ENDED) {
+              setEstado('terminado');
+              alTerminar.current?.();
+            }
           },
         },
       });
@@ -217,6 +231,28 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
     p.playVideo();
     setSilencio(false);
     setAvisoSonido(false);
+  };
+  // Activa los subtítulos con la API del reproductor: carga el módulo y elige la pista del idioma (o la primera)
+  const alternarSubtitulos = () => {
+    const p = player.current;
+    if (!p) return;
+    const activar = !subtitulos;
+    setSubtitulos(activar);
+    if (!activar) {
+      p.unloadModule?.('captions');
+      p.unloadModule?.('cc');
+      return;
+    }
+    p.loadModule?.('captions');
+    p.loadModule?.('cc');
+    const elegir = (intentos) => {
+      const pistas = p.getOption?.('captions', 'tracklist') || [];
+      if (!pistas.length && intentos > 0) return setTimeout(() => elegir(intentos - 1), 300);
+      const pista = pistas.find((x) => x.languageCode?.startsWith(idioma)) || pistas[0];
+      p.setOption?.('captions', 'track', pista ? { languageCode: pista.languageCode } : { languageCode: idioma });
+      return undefined;
+    };
+    elegir(10);
   };
   const pantalla = () => {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -307,6 +343,11 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
         <BotonControl etiqueta={silencio ? textos.activarSonido : textos.silenciar} onClick={sonido}>
           {silencio ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </BotonControl>
+        {conSubtitulos && (
+          <BotonControl etiqueta={subtitulos ? textos.quitarSubtitulos : textos.subtitulos} onClick={alternarSubtitulos}>
+            {subtitulos ? <Captions size={18} /> : <CaptionsOff size={18} />}
+          </BotonControl>
+        )}
         <BotonControl etiqueta={completa ? textos.salirPantallaCompleta : textos.pantallaCompleta} onClick={pantalla}>
           {completa ? <Minimize size={17} /> : <Maximize size={17} />}
         </BotonControl>

@@ -17,6 +17,8 @@ export const VIDEOS_MESSAGES = {
       pantallaCompleta: 'Pantalla completa',
       salirPantallaCompleta: 'Salir de pantalla completa',
       progreso: 'Avance del video',
+      subtitulos: 'Activar subtítulos',
+      quitarSubtitulos: 'Quitar subtítulos',
     },
     lista: [
       { titulo: 'Estrategias de Negociación Internacional', meta: 'Lección Magistral' },
@@ -49,6 +51,8 @@ export const VIDEOS_MESSAGES = {
       pantallaCompleta: 'Full screen',
       salirPantallaCompleta: 'Exit full screen',
       progreso: 'Video progress',
+      subtitulos: 'Turn on subtitles',
+      quitarSubtitulos: 'Turn off subtitles',
     },
     lista: [
       { titulo: 'International Negotiation Strategies', meta: 'Master Lecture' },
