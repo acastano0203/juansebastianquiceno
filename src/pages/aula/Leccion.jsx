@@ -117,7 +117,7 @@ function Pestanas({ items, activa, onCambiar }) {
     document.getElementById(`tab-${sig.id}`)?.focus();
   };
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line px-2 md:px-4">
+    <div role="tablist" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-2 md:px-4">
       {items.map((it, i) => {
         const sel = it.id === activa;
         return (
