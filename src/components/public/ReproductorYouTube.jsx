@@ -96,8 +96,12 @@ function BotonControl({ etiqueta, onClick, children }) {
  *           subtitulos?, quitarSubtitulos? }
  * conSubtitulos: muestra un botón propio para activar/quitar los subtítulos del video (en el idioma idioma, o el primero que haya).
  * onTerminado: se llama cuando el video llega al final.
+ * autoplay=false: el reproductor se prepara (iframe y API listos) pero espera el clic, que así arranca al instante.
+ *   portadaPausa recibe entonces (reanudar, iniciado): iniciado=false antes del primer play (la portada debe ser opaca).
+ * escala: YouTube elige la calidad según el tamaño del reproductor; con escala 2 el iframe mide el doble y se muestra
+ *   reducido a la mitad, así entrega 720p/1080p en un recuadro mediano en lugar de 360p/480p (sigue adaptándose a la conexión).
  */
-export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa, conSubtitulos = false, idioma = 'es', onTerminado }) {
+export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa, conSubtitulos = false, idioma = 'es', onTerminado, autoplay = true, escala = 1 }) {
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
@@ -113,6 +117,8 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
   const [subtitulos, setSubtitulos] = useState(false);
   const subtitulosRef = useRef(false);
   subtitulosRef.current = subtitulos;
+  // true desde el primer play: antes, la portada tapa por completo la miniatura y el botón de YouTube
+  const [iniciado, setIniciado] = useState(false);
   const alTerminar = useRef(onTerminado);
   alTerminar.current = onTerminado;
 
@@ -134,10 +140,14 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
         videoId,
         width: '100%',
         height: '100%',
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, cc_load_policy: 0 },
+        playerVars: { autoplay: autoplay ? 1 : 0, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, cc_load_policy: 0 },
         events: {
           onReady: (e) => {
             e.target.getIframe().setAttribute('title', titulo);
+            if (!autoplay) {
+              setEstado('pausado');
+              return;
+            }
             e.target.playVideo();
             // En celulares (iPhone, navegador de WhatsApp) el toque ya "se perdió" mientras cargaba YouTube y el
             // navegador no deja arrancar con sonido: antes volvía la portada y había que tocar otra vez. Ahora, si no
@@ -166,6 +176,7 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
                 e.target.unloadModule?.('cc');
               }
               setEstado('reproduciendo');
+              setIniciado(true);
             } else if (e.data === S.PAUSED) setEstado('pausado');
             else if (e.data === S.ENDED) {
               setEstado('terminado');
@@ -213,6 +224,17 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
     else {
       if (estado === 'terminado') p.seekTo(0, true);
       p.playVideo();
+      // Si el navegador (iPhone) no deja arrancar con sonido, se reproduce sin sonido y se ofrece activarlo
+      setTimeout(() => {
+        const S = window.YT?.PlayerState;
+        const st = p.getPlayerState?.();
+        // Solo si ni siquiera empezó (sin iniciar o en cola); si la persona ya pausó, no se toca
+        if (!S || (st !== -1 && st !== S.CUED)) return;
+        p.mute();
+        p.playVideo();
+        setSilencio(true);
+        setAvisoSonido(true);
+      }, 1200);
     }
   };
   const sonido = () => {
@@ -274,7 +296,13 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
       {/* El iframe es 80px más alto por arriba y por abajo que el marco visible. YouTube ajusta el video al ancho,
           así que el video se ve completo, y lo que YouTube pinta en los bordes del iframe (barra con título,
           foto y nombre del canal arriba; logo de YouTube abajo a la derecha) queda fuera del recorte. */}
-      <div ref={destino} className="absolute inset-x-0 -top-20 -bottom-20 [&>iframe]:size-full" />
+      <div className="absolute inset-x-0 -top-20 -bottom-20">
+        <div
+          ref={destino}
+          className="absolute top-0 left-0 [&>iframe]:size-full"
+          style={{ width: `${escala * 100}%`, height: `${escala * 100}%`, transform: escala === 1 ? undefined : `scale(${1 / escala})`, transformOrigin: '0 0' }}
+        />
+      </div>
 
       {/* Capa que recibe los clics: el iframe no recibe el mouse, así YouTube no muestra su barra */}
       <button type="button" onClick={alternar} aria-label={sonando ? textos.pausar : textos.reproducir} className="absolute inset-0 cursor-pointer border-0 bg-transparent p-0" />
@@ -294,7 +322,7 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
       </div>
 
       {/* En pausa o al terminar: nuestra portada, no la pantalla de YouTube con videos sugeridos */}
-      {detenido && <div className="absolute inset-0">{portadaPausa(alternar)}</div>}
+      {detenido && <div className="absolute inset-0">{portadaPausa(alternar, iniciado)}</div>}
 
       {/* Arrancó sin sonido porque el navegador no lo permitió: un toque lo activa */}
       {avisoSonido && sonando && (

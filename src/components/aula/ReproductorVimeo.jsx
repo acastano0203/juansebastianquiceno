@@ -1,21 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlayIcon, Video01Icon } from '@hugeicons/core-free-icons';
 import { datosYouTube, urlReproductor } from '../../lib/curso';
 import { useI18n } from '../../i18n/LanguageContext';
-import ReproductorYouTube, { propsPrecalentar } from '../public/ReproductorYouTube';
+import ReproductorYouTube from '../public/ReproductorYouTube';
 
-/** Portada con botón de reproducir (sin imágenes ni marcas de YouTube). */
-function BotonPlay({ etiqueta, onClick, sobreVideo = false, ...rest }) {
+/** Botón dorado de reproducir sobre la portada. */
+function BotonPlay({ etiqueta, onClick, children, fondo }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={etiqueta}
-      {...rest}
-      className={'group absolute inset-0 grid cursor-pointer place-items-center border-0 p-0 ' + (sobreVideo ? 'bg-ink/40' : 'bg-ink')}
-    >
-      <span className="grid size-16 place-items-center rounded-full bg-gold text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-transform group-hover:scale-110 md:size-[72px]">
+    <button type="button" onClick={onClick} aria-label={etiqueta} className={'group absolute inset-0 grid cursor-pointer place-items-center overflow-hidden border-0 p-0 ' + fondo}>
+      {children}
+      <span className="relative grid size-16 place-items-center rounded-full bg-gold text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-transform group-hover:scale-110 md:size-[72px]">
         <HugeiconsIcon icon={PlayIcon} size={28} aria-hidden="true" />
       </span>
     </button>
@@ -25,25 +20,33 @@ function BotonPlay({ etiqueta, onClick, sobreVideo = false, ...rest }) {
 /**
  * Video de YouTube en el aula con nuestro propio reproductor (ReproductorYouTube): sin logo, título, canal,
  * "ver en YouTube" ni videos sugeridos; solo nuestros controles y el botón de subtítulos.
+ * El reproductor se prepara al abrir la lección (el clic arranca al instante) y va a escala 2 para que YouTube
+ * entregue alta calidad. Antes del primer play se ve la miniatura del video (imagen sola, sin marcas de YouTube).
  */
 function VideoYouTube({ id, titulo, onTerminado }) {
   const { t } = useI18n();
   const textos = t('videos.controles');
-  const [activo, setActivo] = useState(false);
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-[24px_24px_24px_6px] bg-ink">
-      {activo ? (
-        <ReproductorYouTube
-          videoId={id}
-          titulo={titulo}
-          textos={textos}
-          conSubtitulos
-          onTerminado={onTerminado}
-          portadaPausa={(reanudar) => <BotonPlay etiqueta={textos.reproducir} onClick={reanudar} sobreVideo />}
-        />
-      ) : (
-        <BotonPlay etiqueta={textos.reproducir} onClick={() => setActivo(true)} {...propsPrecalentar} />
-      )}
+      <ReproductorYouTube
+        videoId={id}
+        titulo={titulo}
+        textos={textos}
+        conSubtitulos
+        autoplay={false}
+        escala={2}
+        onTerminado={onTerminado}
+        portadaPausa={(reanudar, iniciado) =>
+          iniciado ? (
+            <BotonPlay etiqueta={textos.reproducir} onClick={reanudar} fondo="bg-ink/40" />
+          ) : (
+            <BotonPlay etiqueta={textos.reproducir} onClick={reanudar} fondo="bg-ink">
+              <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" className="absolute inset-0 size-full object-cover" />
+              <span className="absolute inset-0 bg-ink/25" aria-hidden="true" />
+            </BotonPlay>
+          )
+        }
+      />
     </div>
   );
 }
