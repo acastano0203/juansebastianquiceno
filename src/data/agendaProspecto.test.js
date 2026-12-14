@@ -38,3 +38,23 @@ describe('reserva de la web → tarjeta de prospecto', () => {
     expect(leads[0].answers.area).toBe('comex');
   });
 });
+
+describe('pregunta de la web → tarjeta de prospecto', () => {
+  const preguntaFila = { ...fila, tema: 'formacion', lote_id: null, sacos: null, tipo: 'pregunta', pregunta: '¿El curso sirve si no tengo marca?' };
+
+  it('crea la tarjeta sin cita, con la pregunta en los detalles y sin recordatorio', () => {
+    const { leads } = aplicarAgenda([], datosDeFila(preguntaFila), preguntaFila.id);
+    expect(leads[0].cita).toBeNull();
+    expect(leads[0].preguntaWeb).toBe('¿El curso sirve si no tengo marca?');
+    expect(leads[0].detalles[0]).toEqual(['Pregunta', '¿El curso sirve si no tengo marca?']);
+    expect(leads[0].activity.map((a) => a.k)).toEqual(['pregunta']);
+  });
+
+  it('si ya era prospecto con una sesión, conserva su cita', () => {
+    const { leads: previos } = aplicarAgenda([], datosDeFila({ ...fila, tema: 'comex', lote_id: null, sacos: null }), 'a1');
+    const { leads } = aplicarAgenda(previos, datosDeFila(preguntaFila), 'a2');
+    expect(leads).toHaveLength(1);
+    expect(leads[0].cita).toBe(new Date(fila.cita).toISOString());
+    expect(leads[0].agendas).toEqual(['a1', 'a2']);
+  });
+});

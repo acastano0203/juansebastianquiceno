@@ -15,7 +15,7 @@ function cliente() {
 }
 
 /** Guarda la solicitud. Lanza error si Supabase está configurado y falla (la pantalla ofrece reintentar). */
-export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang, cafe = null, consentimiento = null }) {
+export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, lang, cafe = null, pregunta = null, consentimiento = null }) {
   const fila = {
     nombre: nombre.trim(),
     whatsapp: whatsapp.replace(/[^\d+]/g, ''),
@@ -31,6 +31,9 @@ export async function guardarAgendaDiagnostico({ nombre, whatsapp, correo, tema,
     ...(cafe
       ? { lote_id: cafe.lote.id, lote_nombre: cafe.lote.nombre, sacos: cafe.sacos, entrega: cafe.entrega || 'nose', valor_referencia: Math.round(cafe.sacos * cafe.lote.precioSaco * 100) / 100 }
       : {}),
+    // Modo «Tengo una pregunta» (migración 20261214000000): solo se envían estas columnas cuando hay pregunta,
+    // así las reservas normales siguen funcionando aunque la migración aún no esté aplicada
+    ...(pregunta ? { tipo: 'pregunta', pregunta: pregunta.trim().slice(0, 1000) } : {}),
   };
   if (URL && ANON) {
     const sb = await cliente();

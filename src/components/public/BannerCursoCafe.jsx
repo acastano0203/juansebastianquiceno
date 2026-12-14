@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/LanguageContext';
 import { CURSO_CAFE, RUTA_CURSO_CAFE } from '../../config/cursoCafe';
 import ReproductorYouTube, { propsPrecalentar, usePrecalentarCerca } from './ReproductorYouTube';
 import RootLines from '../ui/RootLines';
+import EnlaceDudas from './EnlaceDudas';
 import { classes } from '../ui/Button';
 import { ArrowRight } from '../ui/Icons';
 import { Aparecer, AparecerImagen, Elemento, Grupo } from '../ui/Aparecer';
@@ -140,6 +141,7 @@ export default function BannerCursoCafe() {
               <ShieldCheck size={15} className="mt-px flex-none text-gold" aria-hidden="true" />
               {b.micro}
             </p>
+            <EnlaceDudas className="self-start" />
           </Elemento>
         </Grupo>
         <Vitrina />

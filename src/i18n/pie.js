@@ -58,6 +58,7 @@ export const PIE_MESSAGES = {
         whatsapp: 'Escribe un WhatsApp válido, con indicativo.',
         correo: 'Escribe un correo válido.',
         envio: 'No pudimos registrar tu sesión. Revisa tu conexión e inténtalo de nuevo.',
+        pregunta: 'Cuéntanos tu pregunta en pocas palabras.',
       },
       listoT: '¡Listo, {nombre}! Tu sesión quedó solicitada',
       listoCuando: '{resumen} (hora de Colombia).',
@@ -70,6 +71,47 @@ export const PIE_MESSAGES = {
         llamada: 'Estamos fuera del horario de atención: un asesor te llamará el {dia} a primera hora para confirmarla y te enviará el enlace de la videollamada a {correo}.',
       },
       otra: 'Agendar otra sesión',
+      // Modo «Tengo una pregunta»: misma agenda, sin calendario; un asesor contacta en 20 a 30 minutos
+      dudas: { t: '¿Tienes dudas antes de inscribirte?', d: 'Una persona del equipo te contacta en 20 a 30 minutos' },
+      modos: { label: '¿Qué quieres hacer?', sesion: 'Agendar una sesión', pregunta: 'Tengo una pregunta' },
+      pregunta: {
+        titulo: 'Escríbenos tu pregunta',
+        sub: 'Una persona del equipo te contacta en 20 a 30 minutos',
+        label: '¿Qué te gustaría saber?',
+        ph: 'Ej.: ¿El curso me sirve si todavía no tengo mi marca? ¿Cómo son las asesorías?',
+        correoAyuda: 'Por si prefieres que te enviemos la respuesta por escrito.',
+        promesa: {
+          llamada: 'Una persona del equipo te llamará en los próximos 20 a 30 minutos para resolver tu pregunta.',
+          whatsapp: 'Una persona del equipo te escribirá por WhatsApp en los próximos 20 a 30 minutos para resolver tu pregunta.',
+        },
+        promesaFuera: {
+          llamada: 'Ahora estamos fuera del horario de atención: una persona del equipo te llamará el {dia} a primera hora.',
+          whatsapp: 'Ahora estamos fuera del horario de atención: una persona del equipo te escribirá el {dia} a primera hora.',
+        },
+        enviar: 'Enviar mi pregunta',
+        enviando: 'Enviando…',
+        listoT: '¡Gracias, {nombre}! Recibimos tu pregunta',
+        listoPromesa: {
+          llamada: 'Una persona de nuestro equipo te llamará en los próximos 20 a 30 minutos para aclararte todo. Ten el teléfono a mano.',
+          whatsapp: 'Una persona de nuestro equipo te escribirá por WhatsApp en los próximos 20 a 30 minutos para aclararte todo.',
+        },
+        listoFuera: {
+          llamada: 'Estamos fuera del horario de atención: una persona de nuestro equipo te llamará el {dia} a primera hora para aclararte todo.',
+          whatsapp: 'Estamos fuera del horario de atención: una persona de nuestro equipo te escribirá por WhatsApp el {dia} a primera hora para aclararte todo.',
+        },
+        otra: 'Enviar otra pregunta',
+      },
+      // Landing del curso: la misma agenda, pensada para quien tiene dudas antes de inscribirse
+      curso: {
+        badge: 'Habla con nuestro equipo',
+        titulo: '¿Tienes dudas antes de inscribirte?',
+        lead: 'Escríbenos tu pregunta y una persona de nuestro equipo se comunica contigo en 20 a 30 minutos para aclararte lo que necesites sobre el curso. Sin compromiso y sin bots.',
+        puntos: [
+          { b: 'Respuesta en 20 a 30 minutos:', t: ' te llamamos o te escribimos, como prefieras, en horario de atención.' },
+          { b: 'Una persona real:', t: ' alguien del equipo que conoce el curso, el temario y las asesorías.' },
+          { b: '¿Prefieres conversarlo con calma?', t: ' Elige «Agendar una sesión» y reserva una videollamada de 30 a 45 minutos.' },
+        ],
+      },
     },
     pie: {
       desc: 'Consultoría de Alta Dirección en Comercio Exterior, Cadena de Suministro Internacional y Finanzas Comerciales. Acompañamos a PYMEs y directivos a conquistar mercados globales con margen protegido y rigor normativo.',
@@ -150,6 +192,7 @@ export const PIE_MESSAGES = {
         whatsapp: 'Enter a valid WhatsApp number, with country code.',
         correo: 'Enter a valid email.',
         envio: "We couldn't register your session. Check your connection and try again.",
+        pregunta: 'Tell us your question in a few words.',
       },
       listoT: "You're all set, {nombre}! Your session is requested",
       listoCuando: '{resumen} (Colombia time).',
@@ -162,6 +205,45 @@ export const PIE_MESSAGES = {
         llamada: "We're outside business hours: an advisor will call you first thing on {dia} to confirm it and will send the video call link to {correo}.",
       },
       otra: 'Book another session',
+      dudas: { t: 'Questions before you sign up?', d: 'Someone from our team will contact you in 20 to 30 minutes' },
+      modos: { label: 'What would you like to do?', sesion: 'Book a session', pregunta: 'I have a question' },
+      pregunta: {
+        titulo: 'Send us your question',
+        sub: 'Someone from our team will contact you in 20 to 30 minutes',
+        label: 'What would you like to know?',
+        ph: 'E.g.: Is the course for me if I don’t have my own brand yet? How do the advisory sessions work?',
+        correoAyuda: 'In case you’d rather get the answer in writing.',
+        promesa: {
+          llamada: 'Someone from our team will call you within the next 20 to 30 minutes to answer your question.',
+          whatsapp: 'Someone from our team will message you on WhatsApp within the next 20 to 30 minutes to answer your question.',
+        },
+        promesaFuera: {
+          llamada: 'We’re outside business hours right now: someone from our team will call you on {dia}, first thing in the morning.',
+          whatsapp: 'We’re outside business hours right now: someone from our team will message you on {dia}, first thing in the morning.',
+        },
+        enviar: 'Send my question',
+        enviando: 'Sending…',
+        listoT: 'Thanks, {nombre}! We got your question',
+        listoPromesa: {
+          llamada: 'Someone from our team will call you within the next 20 to 30 minutes to clear everything up. Keep your phone handy.',
+          whatsapp: 'Someone from our team will message you on WhatsApp within the next 20 to 30 minutes to clear everything up.',
+        },
+        listoFuera: {
+          llamada: 'We’re outside business hours: someone from our team will call you on {dia}, first thing in the morning, to clear everything up.',
+          whatsapp: 'We’re outside business hours: someone from our team will message you on WhatsApp on {dia}, first thing in the morning, to clear everything up.',
+        },
+        otra: 'Send another question',
+      },
+      curso: {
+        badge: 'Talk to our team',
+        titulo: 'Questions before you sign up?',
+        lead: 'Send us your question and someone from our team will get in touch within 20 to 30 minutes to clear up anything about the course. No commitment and no bots.',
+        puntos: [
+          { b: 'Answer in 20 to 30 minutes:', t: ' we call or message you, whichever you prefer, during business hours.' },
+          { b: 'A real person:', t: ' someone on our team who knows the course, the syllabus and the advisory sessions.' },
+          { b: 'Rather talk it through?', t: ' Choose “Book a session” and reserve a 30 to 45 minute video call.' },
+        ],
+      },
     },
     pie: {
       desc: 'Executive Advisory in International Trade, Global Supply Chain, and Trade Finance. We partner with enterprises and corporate leaders to scale global markets with protected margins and regulatory rigor.',

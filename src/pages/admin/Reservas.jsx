@@ -204,8 +204,12 @@ export default function Reservas({ soloCafe = false }) {
                           <td className="px-4 py-3 whitespace-nowrap">{f.valor_referencia != null ? usd(f.valor_referencia) : '—'}</td>
                         </>
                       ) : (
-                        <td className="px-4 py-3">
-                          {tema(f)}
+                        <td className="max-w-[320px] px-4 py-3">
+                          {f.tipo === 'pregunta' && (
+                            <span className="mb-1 inline-flex rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold tracking-[0.06em] text-ink uppercase">{x.pregunta}</span>
+                          )}
+                          <span className="block">{tema(f)}</span>
+                          {f.tipo === 'pregunta' && f.pregunta && <span className="mt-0.5 line-clamp-2 block text-[12px] text-muted">«{f.pregunta}»</span>}
                           {f.tema === 'cafe' && f.sacos && (
                             <span className="mt-0.5 block text-[12px] text-muted">
                               {f.sacos} × {f.lote_nombre}
@@ -261,7 +265,8 @@ export default function Reservas({ soloCafe = false }) {
             setFicha(null);
           }}
           filas={[
-            [x.det.cita, fechaHora(ficha.cita, lang) + ' · ' + x.zona],
+            [x.det.pregunta, ficha.tipo === 'pregunta' ? ficha.pregunta : null],
+            [x.det.cita, ficha.tipo === 'pregunta' ? null : fechaHora(ficha.cita, lang) + ' · ' + x.zona],
             [x.det.estado, x.estados[ficha.estado]],
             [x.det.tema, tema(ficha)],
             [x.det.lote, ficha.lote_nombre && `${ficha.lote_nombre} (${ficha.lote_id})`],

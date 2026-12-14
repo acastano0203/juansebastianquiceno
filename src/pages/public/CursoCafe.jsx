@@ -26,6 +26,8 @@ import { CURSO_CAFE } from '../../config/cursoCafe';
 import { registrarOrigen } from '../../services/academia';
 import { pagoDisponible } from '../../services/pagoCurso';
 import ModalInscripcionCurso from '../../components/public/ModalInscripcionCurso';
+import AgendaDiagnostico from '../../components/public/AgendaDiagnostico';
+import EnlaceDudas from '../../components/public/EnlaceDudas';
 import { Curvas, useArriba } from '../../components/academia/comun';
 import { Animaciones, Aparecer, AparecerImagen, Elemento, Grupo } from '../../components/ui/Aparecer';
 import ReproductorYouTube, { propsPrecalentar, usePrecalentarCerca } from '../../components/public/ReproductorYouTube';
@@ -177,8 +179,9 @@ function Hero() {
                 </li>
               ))}
             </Elemento>
-            <Elemento className="pt-1">
+            <Elemento className="flex flex-col items-start gap-4 pt-1">
               <BotonComprar size="xl" className="whitespace-nowrap">{h.cta}</BotonComprar>
+              <EnlaceDudas />
             </Elemento>
           </Grupo>
           <AparecerImagen retraso={0.2} className="min-w-0">
@@ -825,6 +828,9 @@ function Oferta({ cancelado }) {
             </li>
           ))}
         </ul>
+        <div className="flex justify-center border-t border-line-2 pt-5">
+          <EnlaceDudas tono="claro" />
+        </div>
       </Revelar>
     </section>
   );
@@ -976,6 +982,8 @@ export default function CursoCafe() {
       <Testimonios onVideo={verTestimonio} />
       <Oferta cancelado={cancelado} />
       <Preguntas />
+      {/* Dudas antes de inscribirse: la misma agenda del sitio, abierta en «Tengo una pregunta» */}
+      <AgendaDiagnostico variante="curso" />
       <Cierre />
       <Pie />
       <BarraMovil />

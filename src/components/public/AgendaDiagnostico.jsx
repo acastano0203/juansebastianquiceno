@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Bean, CalendarCheck, Clock, LoaderCircle, MessageCircle, Minus, Phone, Plus, Video } from 'lucide-react';
+import { Bean, CalendarCheck, Clock, Headset, LoaderCircle, MessageCircle, MessageCircleQuestion, Minus, Phone, Plus, Video } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { useLeads } from '../../data/LeadsContext';
 import { getArea } from '../../data/catalog';
-import { ATENCION, HORAS_SESION, MINUTOS_RESPUESTA, TEMAS, enHorarioDeAtencion, instanteBogota, proximoDiaHabil } from '../../config/agenda';
+import { ATENCION, HORAS_SESION, MINUTOS_PREGUNTA, MINUTOS_RESPUESTA, TEMAS, enHorarioDeAtencion, instanteBogota, proximoDiaHabil } from '../../config/agenda';
 import { ENTREGAS, LOTES, RUTA_CAFE_VERDE, lotePorId } from '../../config/cafeVerde';
 import CalendarioAgenda from './CalendarioAgenda';
 import { usd } from '../cafe/TarjetaLote';
@@ -33,12 +33,16 @@ const chip = (on) =>
 
 const correoValido = (c) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.trim());
 
-function Formulario() {
+// modo «sesion»: reservar la videollamada de 30 a 45 min · modo «pregunta»: dejar una duda y un asesor contacta en 20–30 min
+function Formulario({ modoInicial = 'sesion', temaInicial = TEMAS[0] }) {
   const { t, lang } = useI18n();
   const { registrarAgenda } = useLeads();
   const id = useId();
   const [params] = useSearchParams();
-  const [tema, setTema] = useState(TEMAS[0]);
+  const [modo, setModo] = useState(modoInicial);
+  const esPregunta = modo === 'pregunta';
+  const [pregunta, setPregunta] = useState('');
+  const [tema, setTema] = useState(temaInicial);
   const [dia, setDia] = useState(() => proximoDiaHabil());
   const [loteId, setLoteId] = useState(LOTES[0].id);
   const [sacos, setSacos] = useState(1);
@@ -49,6 +53,16 @@ function Formulario() {
   const cambiarSacos = (v) => setSacos(Math.min(Math.max(1, v), lote.sacos));
 
   // ?tema=cafe&lote=<id>&sacos=&entrega=#agendar-sesion: llega desde «Tu pedido» (/cafe-verde o la portada)
+  // ?modo=pregunta[&tema=formacion]#agendar-sesion: llega desde «¿Tienes dudas?» (portada y landing del curso)
+  useEffect(() => {
+    if (params.get('modo') === 'pregunta') {
+      setModo('pregunta');
+      setCanal('llamada');
+    }
+    const tm = params.get('tema');
+    if (tm && tm !== 'cafe' && TEMAS.includes(tm)) setTema(tm);
+  }, [params]);
+
   useEffect(() => {
     if (params.get('tema') !== 'cafe') return;
     setTema('cafe');
@@ -63,7 +77,8 @@ function Formulario() {
     if (ENTREGAS.includes(params.get('entrega'))) setEntrega(params.get('entrega'));
   }, [params]);
   const [hora, setHora] = useState(1);
-  const [canal, setCanal] = useState('whatsapp'); // whatsapp | llamada: cómo quiere que lo contacte soporte
+  // whatsapp | llamada: cómo quiere que lo contacte soporte. Para una pregunta se sugiere la llamada (más personal)
+  const [canal, setCanal] = useState(modoInicial === 'pregunta' ? 'llamada' : 'whatsapp');
   const [nombre, setNombre] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [correo, setCorreo] = useState('');
@@ -74,10 +89,22 @@ function Formulario() {
 
   const fmtDia = (d, opts) => new Intl.DateTimeFormat(locale(lang), opts).format(d);
   const resumen = `${fmtDia(dia, { weekday: 'long', day: 'numeric', month: 'long' })} · ${horaTexto(HORAS_SESION[hora], lang)}`;
+  const cambiarModo = (m) => {
+    if (m === modo) return;
+    setModo(m);
+    setErrores({});
+    if (m === 'pregunta') setCanal('llamada');
+  };
+  // Promesa que se muestra antes de enviar la pregunta (en horario: 20–30 min; fuera: el siguiente día hábil)
+  const promesaPregunta = () =>
+    enHorarioDeAtencion(new Date())
+      ? t(`agenda.pregunta.promesa.${canal}`)
+      : t(`agenda.pregunta.promesaFuera.${canal}`, { dia: fmtDia(proximoDiaHabil(new Date()), { weekday: 'long', day: 'numeric', month: 'long' }) });
 
   const enviar = async (e) => {
     e.preventDefault();
     const err = {};
+    if (esPregunta && pregunta.trim().length < 3) err.pregunta = t('agenda.err.pregunta');
     if (!nombre.trim()) err.nombre = t('agenda.err.nombre');
     if (whatsapp.replace(/\D/g, '').length < 9) err.whatsapp = t('agenda.err.whatsapp');
     if (!correoValido(correo)) err.correo = t('agenda.err.correo');
@@ -90,12 +117,14 @@ function Formulario() {
     setEstado('enviando');
     const ahora = new Date();
     const enHorario = enHorarioDeAtencion(ahora);
-    const cita = instanteBogota(dia, HORAS_SESION[hora]);
     // Fuera de horario la promesa es el siguiente día hábil a primera hora (+ el mismo plazo)
     const base = enHorario ? ahora : instanteBogota(proximoDiaHabil(ahora), `${ATENCION.desde}:00`);
-    const contactarAntes = new Date(base.getTime() + MINUTOS_RESPUESTA * 60 * 1000);
-    const cafe = tema === 'cafe' ? { lote, sacos, entrega } : null;
-    const datos = { nombre, whatsapp, correo, tema, canal, cita, contactarAntes, lang, cafe, consentimiento };
+    const contactarAntes = new Date(base.getTime() + (esPregunta ? MINUTOS_PREGUNTA : MINUTOS_RESPUESTA) * 60 * 1000);
+    // Una pregunta no tiene sesión: su «cita» es el momento en que prometimos contactarlo
+    const cita = esPregunta ? contactarAntes : instanteBogota(dia, HORAS_SESION[hora]);
+    const temaFinal = esPregunta && tema === 'cafe' ? temaInicial : tema;
+    const cafe = !esPregunta && tema === 'cafe' ? { lote, sacos, entrega } : null;
+    const datos = { nombre, whatsapp, correo, tema: temaFinal, canal, cita, contactarAntes, lang, cafe, pregunta: esPregunta ? pregunta : null, consentimiento };
     try {
       await guardarAgendaDiagnostico(datos);
     } catch {
@@ -104,7 +133,7 @@ function Formulario() {
     }
     // Con Supabase la reserva llega al tablero del panel desde la base de datos; sin Supabase (demo) se registra aquí
     if (!supabaseConfigurado) registrarAgenda(datos);
-    setConfirmacion({ nombre: nombre.trim().split(' ')[0], correo: correo.trim(), canal, resumen, enHorario, cafe: cafe && t('agenda.cafe.listo', { sacos: cafe.sacos, lote: cafe.lote.nombre, entrega: t(`cafe.entregas.${entrega}.t`) }), diaContacto: fmtDia(proximoDiaHabil(ahora), { weekday: 'long', day: 'numeric', month: 'long' }) });
+    setConfirmacion({ nombre: nombre.trim().split(' ')[0], correo: correo.trim(), canal, resumen, pregunta: esPregunta, enHorario, cafe: cafe && t('agenda.cafe.listo', { sacos: cafe.sacos, lote: cafe.lote.nombre, entrega: t(`cafe.entregas.${entrega}.t`) }), diaContacto: fmtDia(proximoDiaHabil(ahora), { weekday: 'long', day: 'numeric', month: 'long' }) });
     setEstado('listo');
   };
 
@@ -115,11 +144,13 @@ function Formulario() {
         <span className="grid size-14 place-items-center rounded-full bg-gold/25 text-ink">
           <Check size={26} />
         </span>
-        <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-semibold">{t('agenda.listoT', { nombre: c.nombre })}</h3>
-        <p className="m-0 flex items-center gap-2 text-[15px] font-semibold text-ink first-letter:uppercase">
-          <CalendarCheck size={18} className="flex-none text-clay" aria-hidden="true" />
-          <span className="first-letter:uppercase">{t('agenda.listoCuando', { resumen: c.resumen })}</span>
-        </p>
+        <h3 className="m-0 font-serif text-[26px] leading-[1.15] font-semibold">{t(c.pregunta ? 'agenda.pregunta.listoT' : 'agenda.listoT', { nombre: c.nombre })}</h3>
+        {!c.pregunta && (
+          <p className="m-0 flex items-center gap-2 text-[15px] font-semibold text-ink first-letter:uppercase">
+            <CalendarCheck size={18} className="flex-none text-clay" aria-hidden="true" />
+            <span className="first-letter:uppercase">{t('agenda.listoCuando', { resumen: c.resumen })}</span>
+          </p>
+        )}
         {c.cafe && (
           <p className="m-0 flex items-center gap-2 text-[15px] text-ink">
             <Bean size={18} className="flex-none text-clay" aria-hidden="true" />
@@ -128,7 +159,15 @@ function Formulario() {
         )}
         <p className="m-0 flex gap-2.5 rounded-2xl bg-mist p-4 text-[15px] leading-[1.55] text-ink">
           {c.canal === 'llamada' ? <Phone size={20} className="mt-0.5 flex-none text-clay" aria-hidden="true" /> : <MessageCircle size={20} className="mt-0.5 flex-none text-clay" aria-hidden="true" />}
-          <span>{c.enHorario ? t(`agenda.listoPromesa.${c.canal}`, { correo: c.correo }) : t(`agenda.listoFuera.${c.canal}`, { correo: c.correo, dia: c.diaContacto })}</span>
+          <span>
+            {c.pregunta
+              ? c.enHorario
+                ? t(`agenda.pregunta.listoPromesa.${c.canal}`)
+                : t(`agenda.pregunta.listoFuera.${c.canal}`, { dia: c.diaContacto })
+              : c.enHorario
+                ? t(`agenda.listoPromesa.${c.canal}`, { correo: c.correo })
+                : t(`agenda.listoFuera.${c.canal}`, { correo: c.correo, dia: c.diaContacto })}
+          </span>
         </p>
         <button
           type="button"
@@ -138,7 +177,7 @@ function Formulario() {
           }}
           className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 text-[15px] font-semibold text-ink underline"
         >
-          {t('agenda.otra')}
+          {t(c.pregunta ? 'agenda.pregunta.otra' : 'agenda.otra')}
         </button>
       </div>
     );
@@ -146,14 +185,53 @@ function Formulario() {
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+      {/* Dos caminos en el mismo formulario: reservar la sesión o dejar una pregunta */}
+      <div role="group" aria-label={t('agenda.modos.label')} className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1">
+        {[
+          ['sesion', CalendarCheck],
+          ['pregunta', MessageCircleQuestion],
+        ].map(([m, Icono]) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={modo === m}
+            onClick={() => cambiarModo(m)}
+            className={
+              'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 px-2 text-[13.5px] font-semibold transition-colors ' +
+              (modo === m ? 'bg-white text-ink shadow-[0_2px_8px_rgba(18,54,56,.12)]' : 'bg-transparent text-muted hover:text-ink')
+            }
+          >
+            <Icono size={16} aria-hidden="true" className={modo === m ? 'text-clay' : ''} />
+            {t(`agenda.modos.${m}`)}
+          </button>
+        ))}
+      </div>
+
       <div className="flex flex-col gap-1">
-        <h3 className="m-0 font-serif text-[24px] leading-[1.15] font-semibold">{t('agenda.formTitulo')}</h3>
+        <h3 className="m-0 font-serif text-[24px] leading-[1.15] font-semibold">{t(esPregunta ? 'agenda.pregunta.titulo' : 'agenda.formTitulo')}</h3>
         <p className="m-0 flex items-center gap-1.5 text-sm text-muted">
-          <Clock size={15} aria-hidden="true" />
-          {t('agenda.formSub')}
+          {esPregunta ? <Headset size={15} aria-hidden="true" /> : <Clock size={15} aria-hidden="true" />}
+          {t(esPregunta ? 'agenda.pregunta.sub' : 'agenda.formSub')}
         </p>
       </div>
 
+      {esPregunta && (
+        <Campo id={`${id}-pregunta`} label={t('agenda.pregunta.label')} error={errores.pregunta} className="">
+          <textarea
+            id={`${id}-pregunta`}
+            rows={4}
+            maxLength={1000}
+            value={pregunta}
+            onChange={(e) => setPregunta(e.target.value)}
+            placeholder={t('agenda.pregunta.ph')}
+            aria-invalid={!!errores.pregunta}
+            aria-describedby={errores.pregunta ? `${id}-pregunta-e` : undefined}
+            className={entrada(errores.pregunta) + ' !h-auto min-h-[112px] resize-y py-3 leading-[1.5]'}
+          />
+        </Campo>
+      )}
+
+      {!esPregunta && (
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="pb-2 text-sm font-semibold">{t('agenda.tema')}</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -171,11 +249,12 @@ function Formulario() {
           )}
         </div>
       </fieldset>
+      )}
 
       {/* Compra de café verde: el lote y los sacos van en la misma cita, no en un formulario aparte */}
       <MotionConfig reducedMotion="user">
         <AnimatePresence initial={false}>
-          {tema === 'cafe' && (
+          {!esPregunta && tema === 'cafe' && (
             <motion.div
               key="cafe"
               initial={{ height: 0, opacity: 0 }}
@@ -278,6 +357,7 @@ function Formulario() {
       </MotionConfig>
 
       {/* Calendario completo + horas del día elegido (al lado en pantallas anchas, debajo en celular) */}
+      {!esPregunta && (
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="pb-2 text-sm font-semibold">{t('agenda.cuando')}</legend>
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
@@ -297,6 +377,7 @@ function Formulario() {
           </div>
         </div>
       </fieldset>
+      )}
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="pb-2 text-sm font-semibold">{t('agenda.canal')}</legend>
@@ -324,13 +405,20 @@ function Formulario() {
           <input id={`${id}-correo`} type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder={t('agenda.correoPh')} aria-invalid={!!errores.correo} aria-describedby={errores.correo ? `${id}-correo-e` : `${id}-correo-ayuda`} className={entrada(errores.correo)} />
           {!errores.correo && (
             <span id={`${id}-correo-ayuda`} className="text-[13px] text-muted">
-              {t('agenda.correoAyuda')}
+              {t(esPregunta ? 'agenda.pregunta.correoAyuda' : 'agenda.correoAyuda')}
             </span>
           )}
         </Campo>
       </div>
 
       <Consentimiento id={id} valor={consentimiento} onChange={setConsentimiento} error={!!errores.terminos} />
+
+      {esPregunta && (
+        <p className="m-0 flex gap-2.5 rounded-2xl bg-mist p-4 text-[14px] leading-[1.5] text-ink">
+          {canal === 'llamada' ? <Phone size={18} className="mt-0.5 flex-none text-clay" aria-hidden="true" /> : <MessageCircle size={18} className="mt-0.5 flex-none text-clay" aria-hidden="true" />}
+          <span>{promesaPregunta()}</span>
+        </p>
+      )}
 
       {estado === 'error' && (
         <p role="alert" className="m-0 rounded-xl border border-[#B3261E]/30 bg-[#FFF7F6] p-3.5 text-sm text-[#8C1D18]">
@@ -341,10 +429,10 @@ function Formulario() {
       <div className="flex flex-col gap-2">
         <button type="submit" disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className={classes({ variant: 'gold', size: 'xl', lift: estado !== 'enviando', className: 'w-full' })}>
           {estado === 'enviando' ? <LoaderCircle size={20} className="animate-spin" aria-hidden="true" /> : null}
-          {estado === 'enviando' ? t('agenda.enviando') : t('agenda.confirmar')}
+          {estado === 'enviando' ? t(esPregunta ? 'agenda.pregunta.enviando' : 'agenda.enviando') : t(esPregunta ? 'agenda.pregunta.enviar' : 'agenda.confirmar')}
           {estado !== 'enviando' && <ArrowRight />}
         </button>
-        <p className="m-0 text-center text-[13px] text-muted first-letter:uppercase">{resumen}</p>
+        {!esPregunta && <p className="m-0 text-center text-[13px] text-muted first-letter:uppercase">{resumen}</p>}
       </div>
     </form>
   );
@@ -363,9 +451,14 @@ function Retrato() {
   );
 }
 
-/** Sección "Agenda una sesión" que va sobre el pie de todas las páginas públicas */
-export default function AgendaDiagnostico() {
+/**
+ * Sección "Agenda una sesión" que va sobre el pie de todas las páginas públicas.
+ * variante «curso» (landing del curso): textos de "¿Tienes dudas antes de inscribirte?" y el formulario abre en «Tengo una pregunta».
+ */
+export default function AgendaDiagnostico({ variante = 'general' }) {
   const { t, lang } = useI18n();
+  const curso = variante === 'curso';
+  const k = (clave) => t(curso ? `agenda.curso.${clave}` : `agenda.${clave}`);
   const h = (n) => new Intl.DateTimeFormat(locale(lang), { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, n));
   return (
     <section id="agendar-sesion" aria-labelledby="agenda-titulo" className="relative overflow-clip bg-ink text-white">
@@ -373,15 +466,15 @@ export default function AgendaDiagnostico() {
       <div className="relative mx-auto grid max-w-[1240px] items-start gap-12 px-[22px] py-16 md:px-10 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
         <Grupo className="flex min-w-0 flex-col gap-6">
           <Elemento as="span" className="inline-flex items-center gap-2 self-start rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] text-gold uppercase">
-            <Video size={14} aria-hidden="true" />
-            {t('agenda.badge')}
+            {curso ? <MessageCircleQuestion size={14} aria-hidden="true" /> : <Video size={14} aria-hidden="true" />}
+            {k('badge')}
           </Elemento>
           <Elemento as="h2" id="agenda-titulo" className="m-0 font-serif text-[32px] leading-[1.1] font-semibold text-balance md:text-[44px]">
-            {t('agenda.titulo')}
+            {k('titulo')}
           </Elemento>
-          <Elemento as="p" className="m-0 max-w-[560px] text-base leading-[1.6] text-pale md:text-[17px]">{t('agenda.lead')}</Elemento>
+          <Elemento as="p" className="m-0 max-w-[560px] text-base leading-[1.6] text-pale md:text-[17px]">{k('lead')}</Elemento>
           <Elemento as="ul" className="m-0 flex list-none flex-col gap-3.5 p-0">
-            {t('agenda.puntos').map((p) => (
+            {k('puntos').map((p) => (
               <li key={p.b} className="flex gap-3 text-[15px] leading-[1.5] text-pale">
                 <span className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-gold text-ink">
                   <Check size={14} />
@@ -399,7 +492,7 @@ export default function AgendaDiagnostico() {
           </Elemento>
         </Grupo>
         <AparecerImagen retraso={0.15} className="rounded-[28px_28px_28px_6px] bg-white p-5 text-ink shadow-[0_30px_70px_rgba(0,0,0,.35)] md:p-8 lg:sticky lg:top-6">
-          <Formulario />
+          <Formulario modoInicial={curso ? 'pregunta' : 'sesion'} temaInicial={curso ? 'formacion' : TEMAS[0]} />
         </AparecerImagen>
       </div>
     </section>

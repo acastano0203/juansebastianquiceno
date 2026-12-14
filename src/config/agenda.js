@@ -9,6 +9,9 @@ export const ATENCION = { dias: [1, 2, 3, 4, 5], desde: 8, hasta: 18 };
 // Minutos máximos de la promesa: en el panel, la cita marca "contactar antes de" con este plazo
 export const MINUTOS_RESPUESTA = 20;
 
+// Preguntas (modo «Tengo una pregunta» de la agenda): un asesor contacta en 20 a 30 minutos; el panel marca este plazo
+export const MINUTOS_PREGUNTA = 30;
+
 // Horarios que se ofrecen para la sesión de 30 a 45 minutos
 export const HORAS_SESION = ['8:00', '9:30', '11:00', '14:00', '15:30', '17:00'];
 

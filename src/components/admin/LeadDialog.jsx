@@ -45,7 +45,8 @@ export default function LeadDialog({ lead, cubicajes, onClose }) {
   const etapa = getStages(lang)[lead.stage];
   const soloCubicaje = lead.fuente === 'Cubicaje';
   const respuestas = soloCubicaje ? [] : getQuestions(lang).filter((q) => lead.answers?.[q.key]);
-  const detallesCafe = lead.solicitudCafe ? campo(lead, 'detalles', lang) || [] : [];
+  // Detalles de la solicitud web: café verde o la pregunta que dejó en la agenda
+  const detallesCafe = lead.solicitudCafe || lead.preguntaWeb ? campo(lead, 'detalles', lang) || [] : [];
   const actividad = [...(lead.activity || [])].filter((a) => !a.pending).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5);
   const wa = (lead.whatsapp || '').replace(/\D/g, '');
 
@@ -104,7 +105,7 @@ export default function LeadDialog({ lead, cubicajes, onClose }) {
         </Seccion>
 
         {detallesCafe.length > 0 && (
-          <Seccion titulo={t('ficha.cafe')}>
+          <Seccion titulo={lead.solicitudCafe ? t('ficha.cafe') : t('ficha.pregunta')}>
             <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-x-5 gap-y-3">
               {detallesCafe.map(([k, v]) => (
                 <Dato key={k} label={k}>

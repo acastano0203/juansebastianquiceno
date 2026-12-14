@@ -165,7 +165,8 @@ export const MESSAGES = {
       dobleClic: 'Doble clic para ver todos los detalles',
       zona: 'hora de Colombia',
       borrarTexto: 'La reserva se borra de la base de datos para todo el equipo. No se puede deshacer. Si solo no va a seguir, puedes marcarla como «Cancelada».',
-      det: { cita: 'Cita', estado: 'Estado', tema: 'Tema', lote: 'Lote', sacos: 'Sacos', entrega: 'Entrega', valor: 'Valor de referencia', correo: 'Correo', canal: 'Prefiere', contactarAntes: 'Contactar antes de', recibida: 'Recibida', pagina: 'Página', origen: 'Origen', idioma: 'Idioma' },
+      pregunta: 'Pregunta',
+      det: { pregunta: 'Pregunta', cita: 'Cita', estado: 'Estado', tema: 'Tema', lote: 'Lote', sacos: 'Sacos', entrega: 'Entrega', valor: 'Valor de referencia', correo: 'Correo', canal: 'Prefiere', contactarAntes: 'Contactar antes de', recibida: 'Recibida', pagina: 'Página', origen: 'Origen', idioma: 'Idioma' },
       canales: { whatsapp: 'WhatsApp', llamada: 'Llamada' },
       estados: { todos: 'Todas', pendiente: 'Pendiente', contactado: 'Contactado', realizada: 'Realizada', cancelada: 'Cancelada' },
       kpi: { total: 'Reservas', pendientes: 'Pendientes', proximas: 'Próximas sesiones', cafe: 'De café verde', solicitudes: 'Solicitudes', sacos: 'Sacos pedidos', valor: 'Valor de referencia' },
@@ -403,6 +404,7 @@ export const MESSAGES = {
       actividad: 'Actividad reciente',
       verBrief: 'Ver brief completo',
       cafe: 'Solicitud de café verde',
+      pregunta: 'Pregunta desde la web',
     },
     card: { score: 'Puntaje {s} de 10', fromLanding: 'Desde la landing', waiting: 'Esperando horario', noTime: 'Sin horario', noValue: 'Sin valor', brief: 'Ver brief', noCity: 'Sin ciudad', contactarAntes: { whatsapp: 'WhatsApp antes de {h}', llamada: 'Llamar antes de {h}' }, contactoVencido: { whatsapp: 'WhatsApp vencido · {h}', llamada: 'Llamada vencida · {h}' }, cita: 'Cita: {f}', eliminar: 'Eliminar a {n}', eliminarT: 'Eliminar prospecto', servicio: 'Servicio', servicioCafe: 'Compra de café verde', via: 'Vía {f}' },
     brief: {
@@ -447,6 +449,7 @@ export const MESSAGES = {
       reagendo: 'Cambió el horario de la llamada',
       cubicaje: 'Generó un cubicaje',
       cafe: 'Pidió cotización de café verde',
+      pregunta: 'Dejó una pregunta en la web',
     },
     wa: { dialog: 'Mensajes de WhatsApp', close: 'Cerrar vista previa', note: 'Los mensajes se envían en español.' },
     prop: {
@@ -666,7 +669,8 @@ export const MESSAGES = {
       dobleClic: 'Double-click to see all details',
       zona: 'Colombia time',
       borrarTexto: 'The booking is deleted from the database for the whole team. This cannot be undone. If it just won’t move forward, you can mark it as «Cancelled».',
-      det: { cita: 'Session', estado: 'Status', tema: 'Topic', lote: 'Lot', sacos: 'Bags', entrega: 'Delivery', valor: 'Reference value', correo: 'Email', canal: 'Prefers', contactarAntes: 'Contact before', recibida: 'Received', pagina: 'Page', origen: 'Source', idioma: 'Language' },
+      pregunta: 'Question',
+      det: { pregunta: 'Question', cita: 'Session', estado: 'Status', tema: 'Topic', lote: 'Lot', sacos: 'Bags', entrega: 'Delivery', valor: 'Reference value', correo: 'Email', canal: 'Prefers', contactarAntes: 'Contact before', recibida: 'Received', pagina: 'Page', origen: 'Source', idioma: 'Language' },
       canales: { whatsapp: 'WhatsApp', llamada: 'Call' },
       estados: { todos: 'All', pendiente: 'Pending', contactado: 'Contacted', realizada: 'Done', cancelada: 'Cancelled' },
       kpi: { total: 'Bookings', pendientes: 'Pending', proximas: 'Upcoming sessions', cafe: 'Green coffee', solicitudes: 'Requests', sacos: 'Bags requested', valor: 'Reference value' },
@@ -904,6 +908,7 @@ export const MESSAGES = {
       actividad: 'Recent activity',
       verBrief: 'View full brief',
       cafe: 'Green coffee request',
+      pregunta: 'Question from the website',
     },
     card: { score: 'Score {s} out of 10', fromLanding: 'From landing page', waiting: 'Awaiting time slot', noTime: 'No time set', noValue: 'No value', brief: 'View brief', noCity: 'No city', contactarAntes: { whatsapp: 'WhatsApp before {h}', llamada: 'Call before {h}' }, contactoVencido: { whatsapp: 'WhatsApp overdue · {h}', llamada: 'Call overdue · {h}' }, cita: 'Call: {f}', eliminar: 'Delete {n}', eliminarT: 'Delete lead', servicio: 'Service', servicioCafe: 'Green coffee purchase', via: 'Via {f}' },
     brief: {
@@ -948,6 +953,7 @@ export const MESSAGES = {
       reagendo: 'Changed the call time',
       cubicaje: 'Generated a load plan',
       cafe: 'Requested a green coffee quote',
+      pregunta: 'Left a question on the website',
     },
     wa: { dialog: 'WhatsApp messages', close: 'Close preview', note: 'Messages are sent in Spanish.' },
     prop: {

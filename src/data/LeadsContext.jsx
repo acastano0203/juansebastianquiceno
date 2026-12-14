@@ -80,6 +80,15 @@ function datosCafe({ lote, sacos, entrega = 'nose' }) {
   return { solicitudCafe, detalles: filas(true), en: { detalles: filas(false) } };
 }
 
+// Pregunta dejada en la agenda (modo «Tengo una pregunta»): va en «detalles» para verla en la tarjeta
+function datosPregunta(pregunta) {
+  const filas = (es) => [
+    [es ? 'Pregunta' : 'Question', pregunta],
+    [es ? 'Origen' : 'Source', es ? 'Agenda · pregunta' : 'Booking · question'],
+  ];
+  return { preguntaWeb: pregunta, detalles: filas(true), en: { detalles: filas(false) } };
+}
+
 // Reserva de la web (fila de agendas_diagnostico) → datos para aplicarAgenda
 export function datosDeFila(a) {
   const lote = a.tema === 'cafe' && a.lote_id ? lotePorId(a.lote_id) || loteDeFila(a) : null;
@@ -92,6 +101,7 @@ export function datosDeFila(a) {
     cita: new Date(a.cita),
     contactarAntes: new Date(a.contactar_antes),
     cafe: lote ? { lote, sacos: a.sacos || 1, entrega: a.entrega || 'nose' } : null,
+    pregunta: a.tipo === 'pregunta' ? a.pregunta : null,
     at: a.creado_en,
   };
 }
@@ -105,18 +115,21 @@ function loteDeFila(a) {
 
 // Aplica una reserva al tablero: si el WhatsApp ya es un prospecto se le asigna la cita; si no, se crea en «Nuevo».
 // contactarAntes: hasta cuándo se prometió el primer contacto (lo muestra la tarjeta). agendaId: fila de Supabase.
-export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null, at }, agendaId = null) {
+// Una pregunta (sin sesión) no fija «cita» ni programa recordatorio: solo marca hasta cuándo contactarlo.
+export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = 'whatsapp', cita, contactarAntes, cafe = null, pregunta = null, at }, agendaId = null) {
   const now = at || new Date().toISOString();
-  const extraCafe = cafe ? datosCafe(cafe) : null;
+  const extraCafe = cafe ? datosCafe(cafe) : pregunta ? datosPregunta(pregunta) : null;
   const area = tema === 'cafe' ? 'comex' : tema;
   const d = digitos(whatsapp);
   const previo = d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d);
   const agendas = (l) => (agendaId ? [...(l?.agendas || []), agendaId] : l?.agendas || []);
-  const actividad = [
-    ...(cafe ? [{ k: 'cafe', at: now }] : []),
-    { k: previo?.cita ? 'reagendo' : 'agendo', at: now },
-    { k: 'recordatorio', at: new Date(cita.getTime() - 24 * 3600 * 1000).toISOString(), pending: true },
-  ];
+  const actividad = pregunta
+    ? [{ k: 'pregunta', at: now }]
+    : [
+        ...(cafe ? [{ k: 'cafe', at: now }] : []),
+        { k: previo?.cita ? 'reagendo' : 'agendo', at: now },
+        { k: 'recordatorio', at: new Date(cita.getTime() - 24 * 3600 * 1000).toISOString(), pending: true },
+      ];
   if (previo) {
     return {
       id: previo.id,
@@ -124,7 +137,7 @@ export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = '
         l.id === previo.id
           ? {
               ...l,
-              cita: cita.toISOString(),
+              cita: pregunta ? l.cita : cita.toISOString(),
               correo: correo || l.correo,
               answers: { ...l.answers, area: l.answers?.area || area },
               ...(extraCafe ? { ...extraCafe, en: { ...(l.en || {}), ...extraCafe.en } } : {}),
@@ -149,7 +162,7 @@ export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = '
     answers,
     score: puntaje(answers),
     createdAt: now,
-    cita: cita.toISOString(),
+    cita: pregunta ? null : cita.toISOString(),
     fuente: 'Agenda web',
     whatsapp: whatsapp.trim(),
     correo: correo || '',
