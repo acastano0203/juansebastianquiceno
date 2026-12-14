@@ -5,7 +5,7 @@ import { PRECIO_C_MANUAL } from '../../../config/asistente/precio.config';
 import { PARAMS } from '../../../config/params';
 import { centavosC, diferencial } from '../../../engine/asistente/derivar';
 import { formatoDinero, formatoNumero } from '../../../engine/unidades';
-import { getCoffeePrice, precioLibraCop } from '../../../services/precioCafe';
+import { FACTOR_SACO_70, getCoffeePrice, precioLibraCop, precioSacoCop } from '../../../services/precioCafe';
 import { Button } from '../../ui/Button';
 import { Campo, Numero, Tarjeta } from '../Campos';
 import { ConUnidad, Pregunta, Tarjetas } from './Pregunta';
@@ -30,6 +30,8 @@ function Liquidador({ s, onAceptar }) {
   const c = centavosC(r);
   const d = diferencial(r);
   const sugerido = precioLibraCop(c, d, tasa);
+  const saco = precioSacoCop(c, d, tasa);
+  const num = (v, dec = 2) => formatoNumero(v, dec, lang);
   const liq = (cambios) => responder((x) => ({ ...x, liquidador: { ...x.liquidador, ...cambios } }));
 
   return (
@@ -58,7 +60,11 @@ function Liquidador({ s, onAceptar }) {
         <div className="flex flex-col">
           <span className="text-[13px] text-muted">{t('asi.liq.resultado')}</span>
           <span className="font-serif text-[26px] font-semibold">{formatoDinero(sugerido, 'COP', lang)} <span className="text-base font-normal text-muted">/ lb</span></span>
-          <span className="text-xs text-muted">{t('asi.liq.formula', { c: formatoNumero(c, 2, lang), d: formatoNumero(d, 2, lang), trm: formatoNumero(tasa, 2, lang) })}</span>
+          <span className="text-xs text-muted">{t('asi.liq.formula', { c: num(c), d: num(d), usd: num((c + d) / 100), trm: num(tasa) })}</span>
+          <span className="mt-2 text-[13px] text-muted">
+            {t('asi.liq.saco')} <strong className="text-ink">{formatoDinero(saco, 'COP', lang)}</strong>
+          </span>
+          <span className="text-xs text-muted">{t('asi.liq.formulaSaco', { c: num(c), d: num(d), f: num(FACTOR_SACO_70, 5), trm: num(tasa) })}</span>
         </div>
         <Button variant="ink" onClick={() => onAceptar(Math.round(sugerido))}>{t('asi.liq.usar')}</Button>
       </div>

@@ -44,8 +44,8 @@ export const ASI_MESSAGES = {
     },
 
     necesidad: {
-      titulo: '¿Qué necesitas resolver?',
-      ayuda: 'Elige una opción. Te mostramos solo lo que te sirve.',
+      titulo: 'Esto es lo que vas a resolver',
+      ayuda: 'El simulador te da las dos respuestas: cuánto te cuesta y cómo va tu carga, en un solo resultado.',
       COSTOS: { t: 'Saber cuánto me cuesta', d: 'Transporte, trámites y seguro, con tu precio de venta sugerido.' },
       CUBICAJE: { t: 'Saber cómo va mi carga', d: 'Cuántos sacos o cajas, cuántos pallets y qué espacio ocupan.' },
       AMBOS: { t: 'Las dos cosas', d: 'Costos y carga en un solo resultado.' },
@@ -232,7 +232,9 @@ export const ASI_MESSAGES = {
       trmSemilla: 'Tasa de referencia del {d}.',
       manual: 'El precio de bolsa se carga a mano: revísalo antes de negociar.',
       resultado: 'Precio sugerido por libra',
-      formula: '({c} + {d}) ¢/lb × {trm} COP/USD',
+      formula: '({c} + {d}) ¢/lb = US$ {usd}/lb × {trm} COP/USD',
+      saco: 'Equivale por saco de 70 kg (154,32 lb):',
+      formulaSaco: '({c} + {d}) ¢/lb × {f} × {trm} COP/USD',
       usar: 'Usar este precio',
     },
 
@@ -314,8 +316,8 @@ export const ASI_MESSAGES = {
     },
 
     necesidad: {
-      titulo: 'What do you need to figure out?',
-      ayuda: 'Pick one. We’ll only show you what helps.',
+      titulo: 'Here’s what you’ll figure out',
+      ayuda: 'The simulator gives you both answers: what it costs and how your cargo is packed, in a single result.',
       COSTOS: { t: 'How much it costs me', d: 'Freight, paperwork and insurance, with your suggested sale price.' },
       CUBICAJE: { t: 'How my cargo fits', d: 'How many bags or boxes, how many pallets and how much space they take.' },
       AMBOS: { t: 'Both', d: 'Costs and cargo in one result.' },
@@ -502,7 +504,9 @@ export const ASI_MESSAGES = {
       trmSemilla: 'Reference rate from {d}.',
       manual: 'The exchange price is entered manually: check it before negotiating.',
       resultado: 'Suggested price per pound',
-      formula: '({c} + {d}) ¢/lb × {trm} COP/USD',
+      formula: '({c} + {d}) ¢/lb = US$ {usd}/lb × {trm} COP/USD',
+      saco: 'Per 70 kg bag (154.32 lb):',
+      formulaSaco: '({c} + {d}) ¢/lb × {f} × {trm} COP/USD',
       usar: 'Use this price',
     },
 

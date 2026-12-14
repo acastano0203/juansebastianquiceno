@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { PAISES_DESTINO, UMBRALES_MODALIDAD } from '../../../config/asistente/asistente.config';
 import { PARTIDAS_CAFE } from '../../../config/asistente/partidas';
@@ -38,14 +38,29 @@ export function PasoDestino({ s }) {
 }
 
 // ---------- Paso 2: necesidad ----------
+// No se elige nada: el simulador siempre resuelve las dos cosas (costos y carga). Las tarjetas solo lo explican.
 export function PasoNecesidad({ s }) {
   const { t } = useI18n();
   const { respuestas: r, responder } = s;
+  // Borradores viejos pueden traer otra opción (p. ej. solo cubicaje) o ninguna: se pasan a "las dos cosas"
+  useEffect(() => {
+    if (r.necesidad !== 'AMBOS') responder({ necesidad: 'AMBOS' });
+  }, [r.necesidad, responder]);
   const opciones = ['COSTOS', 'CUBICAJE', 'AMBOS'].map((id) => ({ id, titulo: t(`asi.necesidad.${id}.t`), detalle: t(`asi.necesidad.${id}.d`), icono: { COSTOS: '💵', CUBICAJE: '📦', AMBOS: '✅' }[id] }));
   return (
     <Tarjeta className="flex flex-col gap-6">
       <Pregunta principal id="q-necesidad" titulo={t('asi.necesidad.titulo')} ayuda={t('asi.necesidad.ayuda')}>
-        <Tarjetas label={t('asi.necesidad.titulo')} opciones={opciones} valor={r.necesidad} onCambio={(necesidad) => responder({ necesidad })} />
+        <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-3">
+          {opciones.map((o) => (
+            <li key={o.id} className="flex min-h-[64px] flex-col items-start gap-1 rounded-2xl border-[1.5px] border-line bg-white px-4 py-3.5 text-ink">
+              <span className="flex w-full items-start gap-2.5">
+                <span aria-hidden="true" className="text-xl leading-none">{o.icono}</span>
+                <span className="flex-1 text-[15px] leading-snug font-semibold">{o.titulo}</span>
+              </span>
+              <span className="text-[13px] leading-normal text-muted">{o.detalle}</span>
+            </li>
+          ))}
+        </ul>
       </Pregunta>
     </Tarjeta>
   );

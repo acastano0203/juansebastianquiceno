@@ -42,7 +42,7 @@ export interface Respuestas {
 export function respuestasVacias(): Respuestas {
   return {
     destino: { pais: '', ciudad: '' },
-    necesidad: '',
+    necesidad: 'AMBOS', // el simulador siempre resuelve costos y carga; el paso "necesidad" solo lo explica
     kilos: null,
     urgencia: '',
     viaManual: null,

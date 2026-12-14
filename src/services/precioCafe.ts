@@ -49,3 +49,15 @@ export async function getTrm(fetcher: typeof fetch = fetch): Promise<Trm> {
 
 /** Liquidador: (contrato C + diferencial) en centavos/lb → pesos por libra */
 export const precioLibraCop = (centavosC: number, diferencialCentavos: number, copPorUsd: number): number => ((centavosC + diferencialCentavos) / 100) * copPorUsd;
+
+/** Libras en un saco de café verde de 70 kg (70 × 2,20462 ≈ 154,32 lb) */
+export const LIBRAS_SACO_70 = 70 * PARAMS.kgALibra;
+
+/**
+ * Factor del saco: pasa de centavos por libra a dólares por saco de 70 kg en un solo paso
+ * (154,32 lb ÷ 100 ¢ ≈ 1,5432). Es el "× 1,54322" con el que se liquida el café en Colombia.
+ */
+export const FACTOR_SACO_70 = LIBRAS_SACO_70 / 100;
+
+/** Liquidador: (contrato C + diferencial) en centavos/lb → pesos por saco de 70 kg */
+export const precioSacoCop = (centavosC: number, diferencialCentavos: number, copPorUsd: number): number => (centavosC + diferencialCentavos) * FACTOR_SACO_70 * copPorUsd;
