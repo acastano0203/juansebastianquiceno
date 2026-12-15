@@ -55,6 +55,17 @@ function slug(s) {
 
 const digitos = (x) => (x || '').replace(/\D/g, '').slice(-10);
 
+// ¿Es la misma persona? El mismo teléfono no basta (una oficina o una familia pueden compartirlo, y en pruebas se
+// repite): además debe coincidir el correo o el nombre. Así no se juntan dos clientes distintos en una tarjeta.
+export function mismaPersona(lead, { whatsapp, correo, nombre }) {
+  const d = digitos(whatsapp);
+  if (d.length < 7 || digitos(lead.whatsapp) !== d) return false;
+  const c = (correo || '').trim().toLowerCase();
+  if (c && c === (lead.correo || '').trim().toLowerCase()) return true;
+  const n = slug(nombre || '');
+  return !!n && n === slug(lead.nombre || '');
+}
+
 export function nuevoLeadId(nombre) {
   return slug(nombre) + '-' + Date.now().toString(36);
 }
@@ -125,8 +136,7 @@ export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = '
   const now = at || new Date().toISOString();
   const extraCafe = cafe ? datosCafe(cafe) : pregunta ? datosPregunta(pregunta) : null;
   const area = tema === 'cafe' ? 'comex' : tema;
-  const d = digitos(whatsapp);
-  const previo = d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d);
+  const previo = leads.find((x) => mismaPersona(x, { whatsapp, correo, nombre }));
   const agendas = (l) => (agendaId ? [...(l?.agendas || []), agendaId] : l?.agendas || []);
   const actividad = pregunta
     ? [{ k: 'pregunta', at: now }]
@@ -266,8 +276,8 @@ export function aplicarFuente(leads, f) {
     { k: { inscripcion: 'inscripcion', masterclass: 'masterclass', academia: 'academia', cubicaje: 'cubicaje' }[f.fuente], at: now },
     ...(pagada ? [{ k: 'pago', at: f.pagado_en || now }] : []),
   ];
-  const d = digitos(f.telefono);
-  const previo = (f.prospecto_id && leads.find((x) => x.id === f.prospecto_id)) || (d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d));
+  const previo =
+    (f.prospecto_id && leads.find((x) => x.id === f.prospecto_id)) || leads.find((x) => mismaPersona(x, { whatsapp: f.telefono, correo: f.correo, nombre: f.nombre }));
   if (previo) {
     return leads.map((l) =>
       l.id === previo.id

@@ -66,4 +66,16 @@ describe('otras solicitudes → tarjeta de prospecto', () => {
     const b = aplicarAgenda([], datosDeFila(reserva), reserva.id).leads[0].id;
     expect(a).toBe(b);
   });
+
+  it('mismo teléfono pero otra persona (otro nombre y correo): tarjetas separadas', () => {
+    const base = { canal_contacto: 'llamada', cita: '2026-12-18T22:00:00Z', contactar_antes: '2026-12-15T20:50:00Z', tema: 'comex' };
+    const antony = { ...base, id: '44444444-4444-4444-8444-444444444444', nombre: 'antony castro', whatsapp: '30145637848', correo: 'antony@gmail.com' };
+    const antony2 = { ...antony, id: '55555555-5555-4555-8555-555555555555', tema: 'inversion' };
+    const camilo = { ...base, id: '66666666-6666-4666-8666-666666666666', nombre: 'camilo becerra', whatsapp: '30145637848', correo: 'camilo@gmail.com' };
+    let leads = [];
+    for (const r of [antony, antony2, camilo]) leads = aplicarAgenda(leads, datosDeFila(r), r.id).leads;
+    expect(leads).toHaveLength(2);
+    expect(leads.find((l) => l.nombre === 'antony castro').agendas).toEqual([antony.id, antony2.id]);
+    expect(leads.find((l) => l.nombre === 'camilo becerra').agendas).toEqual([camilo.id]);
+  });
 });
