@@ -213,16 +213,19 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  -- Como JSON: funciona aunque la columna «contacto» (migración 20261029000000) aún no exista
+  contacto jsonb := to_jsonb(new)->'contacto';
 begin
-  if new.origen not in ('landing', 'diagnostico') or new.contacto is null then
+  if new.origen not in ('landing', 'diagnostico') or jsonb_typeof(contacto) is distinct from 'object' then
     return new;
   end if;
   perform notificar_telegram(
     '📦 Nuevo cubicaje de un cliente'
-    || E'\n\nNombre: ' || coalesce(new.contacto->>'nombre', '—')
-    || E'\nTeléfono: ' || coalesce(new.contacto->>'whatsapp', '—')
+    || E'\n\nNombre: ' || coalesce(contacto->>'nombre', '—')
+    || E'\nTeléfono: ' || coalesce(contacto->>'whatsapp', '—')
     || E'\nMotivo: Cubicaje generado desde ' || case new.origen when 'landing' then 'la landing' else 'el diagnóstico' end
-    || coalesce(E'\nCorreo: ' || nullif(new.contacto->>'correo', ''), '')
+    || coalesce(E'\nCorreo: ' || nullif(contacto->>'correo', ''), '')
   );
   return new;
 exception when others then

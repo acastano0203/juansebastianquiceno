@@ -48,14 +48,15 @@ begin
       from academia_agendas a
 
       union all
+      -- «contacto» se lee como JSON de la fila: así funciona aunque falte la migración 20261029000000_cubicajes_landing
       select jsonb_build_object(
         'fuente', 'cubicaje', 'id', c.id, 'creado_en', c.created_at,
-        'nombre', coalesce(nullif(c.contacto->>'nombre', ''), c.nombre), 'telefono', c.contacto->>'whatsapp',
-        'correo', c.contacto->>'correo', 'prospecto_id', c.prospecto_id, 'origen', c.origen,
+        'nombre', coalesce(nullif(c.j->'contacto'->>'nombre', ''), c.nombre), 'telefono', c.j->'contacto'->>'whatsapp',
+        'correo', c.j->'contacto'->>'correo', 'prospecto_id', c.prospecto_id, 'origen', c.origen,
         'cubicaje', c.nombre, 'contenedor', c.tipo_contenedor, 'ocupacion', c.ocupacion
       )
-      from cubicajes c
-      where c.origen in ('landing', 'diagnostico') and c.contacto is not null
+      from (select cu.*, to_jsonb(cu) as j from cubicajes cu) c
+      where c.origen in ('landing', 'diagnostico') and jsonb_typeof(c.j->'contacto') = 'object'
     ) s
   ), '[]'::jsonb);
 end;

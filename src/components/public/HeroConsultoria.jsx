@@ -4,6 +4,7 @@ import RootLines from '../ui/RootLines';
 import { ButtonLink, classes } from '../ui/Button';
 import { ArrowRight } from '../ui/Icons';
 import SiteHeader from './SiteHeader';
+import ServiciosHero from './ServiciosHero';
 import { AparecerImagen, Elemento, Grupo } from '../ui/Aparecer';
 import foto from '../../assets/juan-sebastian-quiceno-hero-cafe.jpg';
 
@@ -39,7 +40,7 @@ export default function HeroConsultoria() {
       <div className="relative mx-auto max-w-[1240px] px-[22px] md:px-10">
         <SiteHeader />
 
-        <div className="grid items-center gap-[56px] pt-6 pb-14 md:pt-12 md:pb-20 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid items-center gap-[56px] pt-6 pb-10 md:pt-12 md:pb-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Grupo pausa={0.1} retraso={0.05} className="flex min-w-0 flex-col gap-[22px] md:gap-7">
             <Elemento as="span" className="text-[11px] font-medium tracking-[0.12em] text-gold uppercase md:text-[13px] md:tracking-[0.14em]">
               {t('inicio.badge')}
@@ -64,17 +65,12 @@ export default function HeroConsultoria() {
                 {t('inicio.ctaCasos')}
               </ButtonLink>
             </Elemento>
-            <Elemento as="ul" className="m-0 grid list-none grid-cols-1 gap-5 border-t border-ink-3 p-0 pt-6 sm:grid-cols-3">
-              {t('inicio.metricas').map((m) => (
-                <li key={m.valor} className="flex flex-col gap-1">
-                  <span className="font-serif text-[34px] leading-none font-semibold text-sage">{m.valor}</span>
-                  <span className="text-[13px] leading-[1.35] font-semibold text-pale">{m.texto}</span>
-                </li>
-              ))}
-            </Elemento>
           </Grupo>
           <Foto />
         </div>
+
+        {/* Los tres servicios, cada uno con su prueba y su siguiente paso (antes: tres cifras sueltas) */}
+        <ServiciosHero />
       </div>
     </section>
   );
