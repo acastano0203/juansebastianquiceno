@@ -59,6 +59,11 @@ export function nuevoLeadId(nombre) {
   return slug(nombre) + '-' + Date.now().toString(36);
 }
 
+// Id fijo para la tarjeta de una solicitud guardada en Supabase (reserva, inscripción…): siempre el mismo
+function idDeSolicitud(nombre, solicitudId) {
+  return (slug(nombre) || 'prospecto').slice(0, 60) + '-' + String(solicitudId).replace(/-/g, '').slice(0, 10);
+}
+
 // Datos del café verde pedido en la agenda (tema «cafe»): filas para el brief y la ficha, en ES y EN.
 // El valor (USD) va aquí y no en «valor», que está en pesos.
 const ENTREGA_TXT = {
@@ -154,7 +159,8 @@ export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = '
   }
   const answers = { area };
   const lead = {
-    id: nuevoLeadId(nombre),
+    // Con reserva de Supabase el id sale de ella: si dos pestañas la convierten a la vez, crean la misma tarjeta
+    id: agendaId ? idDeSolicitud(nombre, agendaId) : nuevoLeadId(nombre),
     stage: 0,
     nombre: nombre.trim(),
     tipoLabel: '',
@@ -183,6 +189,132 @@ export function aplicarAgenda(leads, { nombre, whatsapp, correo, tema, canal = '
   return { id: lead.id, leads: [lead, ...leads] };
 }
 
+// ── Otras solicitudes de clientes → tarjeta (función prospectos_fuentes, migración 20261215010000) ──────────────
+// Inscripciones al curso, registro a la masterclass, llamada de 15 minutos de la Academia y cubicajes de la landing.
+// Igual que la agenda: si el teléfono ya es un prospecto, la solicitud se suma a esa tarjeta en vez de duplicarla.
+const PAGADA = new Set(['pagado', 'acceso_enviado']);
+const ESTADO_INSCRIPCION = {
+  es: { pendiente: 'Pendiente de pago', pagado: 'Pagado', abandonado: 'No completó el pago', reembolsado: 'Reembolsado', acceso_enviado: 'Pagado · acceso enviado' },
+  en: { pendiente: 'Payment pending', pagado: 'Paid', abandonado: 'Did not complete payment', reembolsado: 'Refunded', acceso_enviado: 'Paid · access sent' },
+};
+const PLAN_ACADEMIA = {
+  es: { pregrabado: 'Pregrabado', vivo: 'Personalizado en vivo', pro: 'PRO con inventario' },
+  en: { pregrabado: 'Recorded', vivo: 'Live and personalized', pro: 'PRO with inventory' },
+};
+const FUENTE_TXT = { inscripcion: 'Curso de café', masterclass: 'Masterclass', academia: 'Academia · llamada', cubicaje: 'Cubicaje' };
+
+function filasFuente(f, es) {
+  const L = es ? 'es' : 'en';
+  const fila = (a, b) => (b == null || b === '' ? null : [a, String(b)]);
+  const por = {
+    inscripcion: () => [
+      fila(es ? 'Solicitud' : 'Request', es ? 'Inscripción al Curso de Exportación de Café' : 'Coffee Export Course sign-up'),
+      fila(es ? 'Pago' : 'Payment', ESTADO_INSCRIPCION[L][f.estado] || f.estado),
+      fila(es ? 'Monto' : 'Amount', f.monto != null ? `${f.monto} ${(f.moneda || '').toUpperCase()}` : null),
+      fila(es ? 'Ciudad' : 'City', [f.ciudad, f.pais].filter(Boolean).join(', ')),
+    ],
+    masterclass: () => [
+      fila(es ? 'Solicitud' : 'Request', es ? 'Registro a la masterclass gratis' : 'Free masterclass sign-up'),
+      fila(es ? 'Perfil' : 'Profile', f.perfil),
+      fila(es ? 'Volumen' : 'Volume', f.volumen),
+      fila(es ? 'Ya exportó' : 'Has exported', f.exporto),
+      fila(es ? 'País' : 'Country', f.pais),
+    ],
+    academia: () => [
+      fila(es ? 'Solicitud' : 'Request', es ? 'Llamada de 15 minutos (Academia)' : '15-minute call (Academy)'),
+      fila('Plan', PLAN_ACADEMIA[L][f.plan] || f.plan),
+      fila(es ? 'Fecha pedida' : 'Requested date', [f.fecha, f.hora].filter(Boolean).join(' ')),
+    ],
+    cubicaje: () => [
+      fila(es ? 'Solicitud' : 'Request', es ? 'Cubicaje generado en la web' : 'Load plan made on the website'),
+      fila(es ? 'Cubicaje' : 'Load plan', f.cubicaje),
+      fila(es ? 'Contenedor' : 'Container', f.contenedor ? `${f.contenedor}'` : null),
+      fila(es ? 'Ocupación' : 'Fill', f.ocupacion != null ? `${f.ocupacion} %` : null),
+    ],
+  };
+  return (por[f.fuente]?.() || []).filter(Boolean);
+}
+
+/** Aplica una solicitud (fila de prospectos_fuentes) al tablero. Si ya es tarjeta, solo actualiza el estado del pago. */
+export function aplicarFuente(leads, f) {
+  const now = f.creado_en || new Date().toISOString();
+  const pagada = f.fuente === 'inscripcion' && PAGADA.has(f.estado);
+  const extra = () => ({
+    detalles: filasFuente(f, true),
+    en: { detalles: filasFuente(f, false) },
+    ...(f.fuente === 'inscripcion' ? { inscripcionEstado: f.estado } : {}),
+  });
+
+  // Ya convertida: una inscripción que se paga después pasa la tarjeta a «Cerrado»
+  const ya = leads.find((l) => (l.agendas || []).includes(f.id));
+  if (ya) {
+    if (f.fuente !== 'inscripcion' || ya.inscripcionEstado === f.estado) return leads;
+    const pagoNuevo = pagada && !PAGADA.has(ya.inscripcionEstado);
+    return leads.map((l) =>
+      l.id === ya.id
+        ? {
+            ...l,
+            ...extra(),
+            ...(pagoNuevo ? { stage: 4, activity: [...(l.activity || []), { k: 'pago', at: f.pagado_en || new Date().toISOString() }] } : {}),
+          }
+        : l,
+    );
+  }
+
+  const area = f.fuente === 'cubicaje' ? 'comex' : 'formacion';
+  const actividad = [
+    { k: { inscripcion: 'inscripcion', masterclass: 'masterclass', academia: 'academia', cubicaje: 'cubicaje' }[f.fuente], at: now },
+    ...(pagada ? [{ k: 'pago', at: f.pagado_en || now }] : []),
+  ];
+  const d = digitos(f.telefono);
+  const previo = (f.prospecto_id && leads.find((x) => x.id === f.prospecto_id)) || (d.length >= 7 && leads.find((x) => digitos(x.whatsapp) === d));
+  if (previo) {
+    return leads.map((l) =>
+      l.id === previo.id
+        ? {
+            ...l,
+            correo: l.correo || f.correo || '',
+            // Lo que ya tenía la tarjeta (café, pregunta, diagnóstico) no se pisa: solo se suma la actividad
+            ...(l.detalles ? {} : extra()),
+            ...(f.fuente === 'inscripcion' ? { inscripcionEstado: f.estado } : {}),
+            ...(pagada ? { stage: 4 } : {}),
+            nuevo: true,
+            activity: [...(l.activity || []), ...actividad],
+            agendas: [...(l.agendas || []), f.id],
+          }
+        : l,
+    );
+  }
+
+  const answers = { area, ...(f.perfil === 'Productor' ? { perfil: 'productor' } : {}) };
+  const lead = {
+    // El cubicaje del diagnóstico conserva el id que ya tiene en la base, así su enlace al prospecto funciona
+    id: f.prospecto_id || idDeSolicitud(f.nombre || 'prospecto', f.id),
+    stage: pagada ? 4 : 0,
+    nombre: (f.nombre || '').trim() || 'Sin nombre',
+    tipoLabel: '',
+    lugar: f.ciudad || f.pais || '',
+    answers,
+    score: puntaje(answers),
+    createdAt: now,
+    cita: null,
+    fuente: FUENTE_TXT[f.fuente] || f.fuente,
+    whatsapp: (f.telefono || '').trim(),
+    correo: f.correo || '',
+    valor: 0,
+    alertas: null,
+    cita_texto: null,
+    preguntasHechas: {},
+    propuesta: null,
+    nuevo: true,
+    contactado: false,
+    activity: actividad,
+    agendas: [f.id],
+    ...extra(),
+  };
+  return [lead, ...leads];
+}
+
 export function LeadsProvider({ children }) {
   const [leads, setLeads] = useState(load);
 
@@ -194,9 +326,18 @@ export function LeadsProvider({ children }) {
     }
   }, [leads]);
 
-  // Sincroniza entre pestañas: un diagnóstico enviado en la landing aparece en el panel abierto
+  // Con Supabase la base es la fuente de verdad (ver la sincronización más abajo)
+  const remotoRef = useRef(false);
+  // Tarjetas que alguien borró a mano: solo estas se marcan como eliminadas en Supabase. Antes se marcaba toda
+  // tarjeta que faltara en la lista, y con el sitio y el panel abiertos en dos pestañas cada una reemplazaba la
+  // lista de la otra (evento «storage»): las tarjetas nuevas desaparecían del tablero como si se hubieran borrado.
+  const borradasRef = useRef(new Set());
+
+  // Sincroniza entre pestañas (solo en modo demostración, sin Supabase): un diagnóstico enviado en la landing
+  // aparece en el panel abierto. Con Supabase cada pestaña lee la base al volver a ella y cada minuto.
   useEffect(() => {
     const onStorage = (e) => {
+      if (remotoRef.current) return;
       if (e.key === KEY && e.newValue) setLeads(migrate(JSON.parse(e.newValue)));
     };
     window.addEventListener('storage', onStorage);
@@ -209,6 +350,7 @@ export function LeadsProvider({ children }) {
 
   // Eliminar un prospecto que no va a seguir el flujo (prueba, duplicado, no interesado)
   const deleteLead = useCallback((id) => {
+    borradasRef.current.add(id);
     setLeads((ls) => ls.filter((l) => l.id !== id));
   }, []);
 
@@ -323,6 +465,7 @@ export function LeadsProvider({ children }) {
   // las mismas tarjetas, y cada reserva nueva de la web (agendas_diagnostico) se convierte en tarjeta.
   const { user, puede } = useAuth();
   const remoto = supabaseConfigurado && !!user && (puede('pipeline') || puede('briefs') || puede('propuestas'));
+  remotoRef.current = remoto;
   const sincronizado = useRef(null); // id → JSON guardado en Supabase (null: aún no se ha cargado)
   const [listoRemoto, setListoRemoto] = useState(false);
   // Estado de la conexión con Supabase, visible en el tablero: si algo falla se dice qué, en vez de quedar vacío
@@ -367,6 +510,18 @@ export function LeadsProvider({ children }) {
       lista = aplicarAgenda(lista, datosDeFila(a), a.id).leads;
     }
 
+    // Inscripciones al curso, Academia y cubicajes de la landing. Si la función aún no existe (migración sin
+    // aplicar) el tablero sigue funcionando con las reservas y avisa el error.
+    const { data: fuentes, error: errorFuentes } = await sb.rpc('prospectos_fuentes');
+    if (errorFuentes) console.error('[prospectos] otras solicitudes', errorFuentes);
+    for (const f of Array.isArray(fuentes) ? fuentes : []) {
+      // Tarjeta borrada por el equipo: no vuelve. Tarjeta viva: puede actualizarse (p. ej. el pago del curso).
+      if (usadas.has(f.id) && !lista.some((l) => (l.agendas || []).includes(f.id))) continue;
+      lista = aplicarFuente(lista, f);
+    }
+
+    // Las que se acaban de borrar y aún no se marcan en la base no deben reaparecer
+    lista = lista.filter((l) => !borradasRef.current.has(l.id));
     setLeads(lista.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
     if (sinTabla) {
       sincronizado.current = null;
@@ -376,7 +531,13 @@ export function LeadsProvider({ children }) {
     }
     sincronizado.current = guardado;
     setListoRemoto(true);
-    setSync(errorAgendas ? { estado: 'error', error: `reservas: ${errorAgendas.message}` } : { estado: 'ok', error: null });
+    setSync(
+      errorAgendas
+        ? { estado: 'error', error: `reservas: ${errorAgendas.message}` }
+        : errorFuentes
+          ? { estado: 'error', error: `otras solicitudes: ${errorFuentes.message}` }
+          : { estado: 'ok', error: null },
+    );
   }
 
   useEffect(() => {
@@ -404,7 +565,9 @@ export function LeadsProvider({ children }) {
       const previo = sincronizado.current;
       const ahora = new Map(leads.map((l) => [l.id, JSON.stringify(l)]));
       const cambios = leads.filter((l) => previo.get(l.id) !== ahora.get(l.id));
-      const borrados = [...previo.keys()].filter((id) => !ahora.has(id));
+      // Solo las borradas a mano; una tarjeta que simplemente falta en la lista vuelve en la próxima lectura
+      const borrados = [...borradasRef.current].filter((id) => previo.has(id) && !ahora.has(id));
+      borradasRef.current.forEach((id) => !previo.has(id) && borradasRef.current.delete(id));
       if (!cambios.length && !borrados.length) return;
       const sb = await obtenerSupabase();
       const stamp = new Date().toISOString();
@@ -417,7 +580,11 @@ export function LeadsProvider({ children }) {
       }
       if (borrados.length) {
         const { error } = await sb.from('prospectos').update({ eliminado: true, actualizado_en: stamp }).in('id', borrados);
-        if (!error) borrados.forEach((id) => previo.delete(id));
+        if (!error)
+          borrados.forEach((id) => {
+            previo.delete(id);
+            borradasRef.current.delete(id);
+          });
       }
     }, 600);
     return () => clearTimeout(t);

@@ -450,6 +450,10 @@ export const MESSAGES = {
       cubicaje: 'Generó un cubicaje',
       cafe: 'Pidió cotización de café verde',
       pregunta: 'Dejó una pregunta en la web',
+      inscripcion: 'Se inscribió al curso de café',
+      pago: 'Pagó el curso',
+      masterclass: 'Se registró a la masterclass',
+      academia: 'Pidió una llamada de 15 minutos (Academia)',
     },
     wa: { dialog: 'Mensajes de WhatsApp', close: 'Cerrar vista previa', note: 'Los mensajes se envían en español.' },
     prop: {
@@ -954,6 +958,10 @@ export const MESSAGES = {
       cubicaje: 'Generated a load plan',
       cafe: 'Requested a green coffee quote',
       pregunta: 'Left a question on the website',
+      inscripcion: 'Signed up for the coffee course',
+      pago: 'Paid for the course',
+      masterclass: 'Signed up for the masterclass',
+      academia: 'Requested a 15-minute call (Academy)',
     },
     wa: { dialog: 'WhatsApp messages', close: 'Close preview', note: 'Messages are sent in Spanish.' },
     prop: {
