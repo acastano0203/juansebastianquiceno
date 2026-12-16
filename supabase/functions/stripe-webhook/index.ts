@@ -2,7 +2,9 @@
 // y la inscripción del curso cambia de estado en la tabla (eso es lo que ve el panel).
 // Es la ÚNICA fuente de verdad del pago: la página de "gracias" no marca nada como pagado.
 //
-// Secretos: STRIPE_WEBHOOK_SECRET (whsec_..., lo da Stripe al crear el endpoint).
+// Secretos: STRIPE_WEBHOOK_SECRET (whsec_..., lo da Stripe al crear el endpoint en producción) y, opcional,
+// STRIPE_WEBHOOK_SECRET_TEST (el del endpoint creado en modo pruebas). Se aceptan los avisos de los dos modos:
+// así, al cambiar STRIPE_MODO en pago-curso, este webhook no se toca.
 // Despliegue: supabase functions deploy stripe-webhook --no-verify-jwt
 // Eventos a suscribir en Stripe: checkout.session.completed, checkout.session.async_payment_succeeded,
 //   checkout.session.async_payment_failed, checkout.session.expired, charge.refunded
@@ -32,11 +34,14 @@ const aUnidades = (monto: number, moneda: string) => (SIN_DECIMALES.has(moneda) 
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
-  const secreto = Deno.env.get('STRIPE_WEBHOOK_SECRET');
-  if (!secreto) return new Response('sin_configurar', { status: 500 });
+  const secretos = [Deno.env.get('STRIPE_WEBHOOK_SECRET'), Deno.env.get('STRIPE_WEBHOOK_SECRET_TEST')].filter((s): s is string => !!s);
+  if (!secretos.length) return new Response('sin_configurar', { status: 500 });
 
   const payload = await req.text();
-  if (!(await firmaValida(payload, req.headers.get('stripe-signature'), secreto))) return new Response('firma', { status: 400 });
+  const firma = req.headers.get('stripe-signature');
+  let valida = false;
+  for (const s of secretos) if (!valida) valida = await firmaValida(payload, firma, s);
+  if (!valida) return new Response('firma', { status: 400 });
 
   const evento = JSON.parse(payload);
   const obj = evento.data?.object ?? {};

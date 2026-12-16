@@ -3,8 +3,11 @@
 // La clave secreta de Stripe vive solo aquí (secreto de Supabase), nunca en el navegador.
 //
 // Secretos (supabase secrets set ...):
-//   STRIPE_SECRET_KEY   sk_live_... (o sk_test_... para pruebas)
-//   STRIPE_PRICE_ID     price_... del producto "Curso de Exportación de Café" creado en Stripe
+//   STRIPE_SECRET_KEY   sk_live_... de producción
+//   STRIPE_PRICE_ID     price_... del producto "Curso de Exportación de Café" creado en Stripe (producción)
+//   STRIPE_MODO         opcional: "pruebas" cobra con el juego de pruebas; vacío o "produccion", con el de producción
+//   STRIPE_SECRET_KEY_TEST, STRIPE_PRICE_ID_TEST   el mismo par creado en modo pruebas de Stripe (sk_test_..., price_...)
+//   Así se cambia de modo con un solo secreto (STRIPE_MODO), sin tocar las llaves.
 //   SITE_URL            a dónde vuelve la persona después de pagar. Acepta varios separados por coma
 //                       (el primero es el principal): https://juansebastianquiceno.com,https://juansebastianquiceno.vercel.app,http://localhost:5173
 //                       Se usa el que coincida con el sitio desde donde se pagó; si ninguno coincide, el primero.
@@ -15,6 +18,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const MAX_BODY = 8 * 1024;
 const POR_HORA = 8; // intentos por IP: evita que llenen la tabla con basura
+
+// Modo de Stripe: con STRIPE_MODO=pruebas se cobra con las llaves *_TEST; si no, con las de producción
+const PRUEBAS = ['pruebas', 'test'].includes((Deno.env.get('STRIPE_MODO') || '').trim().toLowerCase());
+const SUFIJO = PRUEBAS ? '_TEST' : '';
 
 const ORIGENES = (Deno.env.get('ALLOWED_ORIGINS') || '*').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
 
@@ -61,8 +68,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers });
   if (req.method !== 'POST') return json({ error: 'method' }, 405, headers);
 
-  const STRIPE = Deno.env.get('STRIPE_SECRET_KEY');
-  const PRICE = Deno.env.get('STRIPE_PRICE_ID');
+  const STRIPE = Deno.env.get('STRIPE_SECRET_KEY' + SUFIJO);
+  const PRICE = Deno.env.get('STRIPE_PRICE_ID' + SUFIJO);
   // Solo se vuelve a un sitio de la lista: el Origin del navegador elige cuál, nunca una URL arbitraria
   const SITIOS = (Deno.env.get('SITE_URL') || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
   const origen = (req.headers.get('origin') || '').replace(/\/+$/, '');
@@ -92,9 +99,11 @@ Deno.serve(async (req) => {
   const consentimiento = body.acepto_terminos_en
     ? { acepto_terminos_en: new Date().toISOString(), version_terminos: texto(body.version_terminos, 20) || null, acepto_sms: body.acepto_sms === true }
     : {};
-  let { data: fila, error } = await sb.from('inscripciones_curso').insert({ ...v, ...consentimiento }).select('id').single();
+  // En modo pruebas la inscripción queda marcada en sus notas, para reconocerla y borrarla en el panel
+  const marca = PRUEBAS ? { notas: 'PRUEBA · pago en modo pruebas de Stripe (no es una venta real)' } : {};
+  let { data: fila, error } = await sb.from('inscripciones_curso').insert({ ...v, ...marca, ...consentimiento }).select('id').single();
   if (error && Object.keys(consentimiento).length && (error.code === 'PGRST204' || /acepto_|version_terminos/.test(error.message || ''))) {
-    ({ data: fila, error } = await sb.from('inscripciones_curso').insert(v).select('id').single());
+    ({ data: fila, error } = await sb.from('inscripciones_curso').insert({ ...v, ...marca }).select('id').single());
   }
   if (error || !fila) return json({ error: 'guardar' }, 500, headers);
 

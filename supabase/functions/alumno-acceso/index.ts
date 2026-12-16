@@ -11,7 +11,8 @@
 // El pago se verifica preguntándole a Stripe por la sesión de Checkout (no se espera al webhook).
 // session_id solo lo conoce quien pagó: Stripe lo pone en la URL de regreso.
 //
-// Secretos: STRIPE_SECRET_KEY (el mismo de pago-curso), ALLOWED_ORIGINS (opcional).
+// Secretos: STRIPE_SECRET_KEY (el mismo de pago-curso), STRIPE_SECRET_KEY_TEST (opcional, modo pruebas),
+// ALLOWED_ORIGINS (opcional). La llave se elige por el id de la sesión: cs_test_… → pruebas, cs_live_… → producción.
 // Despliegue: supabase functions deploy alumno-acceso --no-verify-jwt
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
 
@@ -40,7 +41,7 @@ const SIN_DECIMALES = new Set(['bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 
 /** Sesión de Stripe pagada + su inscripción. Lanza Fallo si no existe; pagado=false si aún se procesa. */
 async function verificarPago(sb: SupabaseClient, sessionId: unknown) {
   if (typeof sessionId !== 'string' || !/^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId)) throw new Fallo('sesion_invalida');
-  const STRIPE = Deno.env.get('STRIPE_SECRET_KEY');
+  const STRIPE = Deno.env.get(sessionId.startsWith('cs_test_') ? 'STRIPE_SECRET_KEY_TEST' : 'STRIPE_SECRET_KEY');
   if (!STRIPE) throw new Fallo('sin_configurar', 500);
   const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sessionId}`, { headers: { Authorization: `Bearer ${STRIPE}` } });
   if (r.status === 404) throw new Fallo('sesion_invalida', 404);
