@@ -1,5 +1,5 @@
 // Módulos del panel a los que un rol puede dar acceso. La clave es la que se guarda en roles.permisos
-// y debe coincidir con modulos_panel() de la última migración que la redefine (hoy 20261207000000_panel_reservas_cafe.sql).
+// y debe coincidir con modulos_panel() de la última migración que la redefine (hoy 20261222000000_cohortes.sql).
 // El texto de cada módulo está en i18n: usr.modulos.<clave>.
 // Generar propuestas está apagado por ahora (se agregará más adelante): sin menú ni botones en el brief.
 // Para activarlo: true aquí y su ruta '/admin/propuestas' en MODULOS.
@@ -17,6 +17,7 @@ export const MODULOS = [
   { clave: 'reservas', ruta: '/admin/reservas' },
   { clave: 'cafe', ruta: '/admin/cafe-verde' },
   { clave: 'cubicaje', ruta: '/admin/cubicaje' },
+  { clave: 'cohortes', ruta: '/admin/cohortes' },
   { clave: 'usuarios', ruta: '/admin/usuarios' },
 ];
 

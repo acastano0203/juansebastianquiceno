@@ -3,6 +3,7 @@
 // (alumno activo: lo publicado; equipo con permiso "curso": todo). Crear la cuenta del alumno lo hace la función
 // "alumno-acceso" porque necesita la service role.
 import { obtenerSupabase, SUPABASE_ANON, SUPABASE_URL, supabaseConfigurado } from '../lib/supabase';
+import { misCohortes } from './cohortes';
 
 export const aulaDisponible = supabaseConfigurado;
 export const BUCKET_MATERIALES = 'curso-materiales';
@@ -91,13 +92,14 @@ export async function quienSoy() {
 /** Todo lo que el alumno necesita: lecciones publicadas, materiales, tests (sin respuestas), su progreso e intentos. */
 export async function cargarAula(alumnoId) {
   const sb = await obtenerSupabase();
-  const [lec, mat, tests, prog, ints, apu] = await Promise.all([
+  const [lec, mat, tests, prog, ints, apu, coh] = await Promise.all([
     sb.from('curso_lecciones').select('id, orden, titulo, descripcion, vimeo_url, duracion_min').eq('publicada', true).order('orden').order('creado_en'),
     sb.from('curso_materiales').select('id, leccion_id, titulo, tipo, ruta, url, tamano').order('creado_en'),
     sb.rpc('aula_tests'),
     sb.from('curso_progreso').select('leccion_id').eq('alumno_id', alumnoId),
     sb.from('curso_intentos').select('test_id, puntaje, aprobado, creado_en').eq('alumno_id', alumnoId),
     sb.from('curso_apuntes').select(CAMPOS_APUNTE).eq('alumno_id', alumnoId).order('creado_en'),
+    misCohortes(alumnoId),
   ]);
   const error = [lec, mat, tests, prog, ints].find((r) => r.error);
   if (error) throw fallo('cargar');
@@ -110,6 +112,8 @@ export async function cargarAula(alumnoId) {
     // Si la migración de apuntes aún no está aplicada, el aula sigue funcionando sin ellos
     apuntes: apu.error ? [] : apu.data,
     apuntesDisponibles: !apu.error,
+    // Cohortes (sesiones presenciales o en vivo) en las que el equipo programó al alumno; [] sin la migración
+    cohortes: coh.cohortes,
   };
 }
 

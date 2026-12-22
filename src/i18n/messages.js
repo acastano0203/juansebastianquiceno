@@ -14,6 +14,7 @@ import { SEDES_MESSAGES } from './sedes';
 import { PIE_MESSAGES } from './pie';
 import { CURSO_CAFE_MESSAGES } from './cursoCafe';
 import { AULA_MESSAGES } from './aula';
+import { COH_MESSAGES } from './cohortes';
 import { CAFE_VERDE_MESSAGES } from './cafeVerde';
 import { LEGAL_MESSAGES } from './legal';
 export const MESSAGES = {
@@ -310,6 +311,7 @@ export const MESSAGES = {
         reservas: { t: 'Reservas', d: 'Sesiones agendadas desde la web (todos los temas); cambiar su estado.' },
         cafe: { t: 'Café verde', d: 'Solicitudes de compra de lotes de café verde; cambiar su estado.' },
         cubicaje: { t: 'Cubicaje', d: 'Crear y consultar cubicajes de carga.' },
+        cohortes: { t: 'Cohortes', d: 'Sesiones presenciales o en vivo: programar horarios, agregar estudiantes y enviarles el horario.' },
         usuarios: { t: 'Usuarios', d: 'Crear usuarios y asignarles rol (los roles solo los gestiona un administrador).' },
       },
       form: {
@@ -365,7 +367,7 @@ export const MESSAGES = {
       },
       sinAcceso: { titulo: 'Sin acceso', texto: 'Tu rol no tiene acceso a ningún módulo del panel. Pídele a un administrador que te asigne uno.' },
     },
-    side: { panel: 'Panel', usuarios: 'Usuarios', inscripciones: 'Inscripciones curso', curso: 'Curso de café', reservas: 'Reservas', cafe: 'Café verde', pipeline: 'Prospectos', briefs: 'Briefs', proposals: 'Propuestas', results: 'Resultados', logout: 'Cerrar sesión', role: 'Consultor' },
+    side: { panel: 'Panel', usuarios: 'Usuarios', inscripciones: 'Inscripciones curso', curso: 'Curso de café', reservas: 'Reservas', cafe: 'Café verde', cohortes: 'Cohortes', pipeline: 'Prospectos', briefs: 'Briefs', proposals: 'Propuestas', results: 'Resultados', logout: 'Cerrar sesión', role: 'Consultor' },
     pipe: {
       sync: { ok: 'Sincronizado con la base de datos · actualizar', cargando: 'Cargando reservas…', error: 'No se pudo sincronizar con la base de datos:', reintentar: 'Reintentar' },
       borrar: { titulo: '¿Eliminar este prospecto?', texto: 'Sale del tablero junto con sus notas y su brief. No se puede deshacer. Las reservas de la web siguen en «Reservas».', cancelar: 'Cancelar', confirmar: 'Eliminar' },
@@ -522,6 +524,7 @@ export const MESSAGES = {
     legal: LEGAL_MESSAGES.es,
     curso: CURSO_CAFE_MESSAGES.es,
     ...AULA_MESSAGES.es,
+    ...COH_MESSAGES.es,
     ...PIE_MESSAGES.es,
   },
 
@@ -818,6 +821,7 @@ export const MESSAGES = {
         reservas: { t: 'Bookings', d: 'Sessions booked from the website (all topics); update their status.' },
         cafe: { t: 'Green coffee', d: 'Requests to buy green coffee lots; update their status.' },
         cubicaje: { t: 'Load planning', d: 'Create and review load plans.' },
+        cohortes: { t: 'Cohorts', d: 'In-person or live sessions: schedule times, add students and email them the schedule.' },
         usuarios: { t: 'Users', d: 'Create users and assign roles (only an administrator manages roles).' },
       },
       form: {
@@ -873,7 +877,7 @@ export const MESSAGES = {
       },
       sinAcceso: { titulo: 'No access', texto: 'Your role doesn’t give access to any panel module. Ask an administrator to assign you one.' },
     },
-    side: { panel: 'Panel', usuarios: 'Users', inscripciones: 'Course sign-ups', curso: 'Coffee course', reservas: 'Bookings', cafe: 'Green coffee', pipeline: 'Leads', briefs: 'Briefs', proposals: 'Proposals', results: 'Results', logout: 'Sign out', role: 'Consultant' },
+    side: { panel: 'Panel', usuarios: 'Users', inscripciones: 'Course sign-ups', curso: 'Coffee course', reservas: 'Bookings', cafe: 'Green coffee', cohortes: 'Cohorts', pipeline: 'Leads', briefs: 'Briefs', proposals: 'Proposals', results: 'Results', logout: 'Sign out', role: 'Consultant' },
     pipe: {
       sync: { ok: 'Synced with the database · refresh', cargando: 'Loading bookings…', error: 'Could not sync with the database:', reintentar: 'Retry' },
       borrar: { titulo: 'Delete this lead?', texto: 'It leaves the board along with its notes and brief. This cannot be undone. Website bookings stay in «Bookings».', cancelar: 'Cancel', confirmar: 'Delete' },
@@ -1030,6 +1034,7 @@ export const MESSAGES = {
     legal: LEGAL_MESSAGES.en,
     curso: CURSO_CAFE_MESSAGES.en,
     ...AULA_MESSAGES.en,
+    ...COH_MESSAGES.en,
     ...PIE_MESSAGES.en,
   },
 };

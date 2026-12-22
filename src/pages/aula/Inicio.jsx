@@ -8,6 +8,7 @@ import Temario, { rutaPaso } from '../../components/aula/Temario';
 import { Animaciones, Aparecer } from '../../components/ui/Aparecer';
 import TarjetaHerramientas from '../../components/aula/TarjetaHerramientas';
 import { duracionTotal, pasoSiguiente } from '../../lib/curso';
+import { ProximaSesion } from './Cohortes';
 
 const COLUMNAS = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4' };
 
@@ -138,6 +139,13 @@ export default function Inicio() {
             </ul>
           )}
         </Aparecer>
+
+        {/* Próxima sesión presencial o en vivo de sus cohortes (no aparece si no tiene ninguna por venir) */}
+        {ctx.cohortes?.length > 0 && (
+          <Aparecer retraso={0.05}>
+            <ProximaSesion cohortes={ctx.cohortes} compacta />
+          </Aparecer>
+        )}
 
         <Aparecer retraso={0.1}>
           <TarjetaHerramientas alumno={alumno} />

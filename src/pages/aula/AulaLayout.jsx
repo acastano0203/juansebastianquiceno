@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Calculator01Icon, ContainerTruckIcon, Home01Icon, Logout03Icon, Notebook01Icon, ViewIcon } from '@hugeicons/core-free-icons';
+import { Calculator01Icon, ContainerTruckIcon, Home01Icon, Logout03Icon, Notebook01Icon, UserGroupIcon, ViewIcon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
 import { Button } from '../../components/ui/Button';
@@ -102,6 +102,7 @@ export default function AulaLayout() {
   const enApuntes = ruta.startsWith('/aula/apuntes');
   const enSimulador = ruta.startsWith('/aula/simulador');
   const enCubicaje = ruta.startsWith('/aula/cubicaje');
+  const enCohortes = ruta.startsWith('/aula/cohortes');
   const salir = async () => {
     await cerrarSesion();
     navigate('/aula/ingresar', { replace: true });
@@ -119,8 +120,10 @@ export default function AulaLayout() {
           {alumno.activo && (
             <nav aria-label={t('aula.nav.titulo')} className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:order-none lg:mx-0 lg:w-auto lg:px-0">
               {[
-                { to: '/aula', icono: Home01Icon, texto: t('aula.nav.curso'), activo: !enApuntes && !enSimulador && !enCubicaje },
+                { to: '/aula', icono: Home01Icon, texto: t('aula.nav.curso'), activo: !enApuntes && !enSimulador && !enCubicaje && !enCohortes },
                 { to: '/aula/apuntes', icono: Notebook01Icon, texto: t('aula.nav.apuntes'), activo: enApuntes },
+                // Sesiones presenciales o en vivo en las que el equipo programó al alumno (/admin/cohortes)
+                { to: '/aula/cohortes', icono: UserGroupIcon, texto: t('aula.nav.cohortes'), activo: enCohortes },
                 // Herramientas incluidas con el curso (3 meses desde la compra; ver lib/herramientas.js)
                 { to: '/aula/simulador', icono: Calculator01Icon, texto: t('aula.nav.simulador'), activo: enSimulador },
                 { to: '/aula/cubicaje', icono: ContainerTruckIcon, texto: t('aula.nav.cubicaje'), activo: enCubicaje },

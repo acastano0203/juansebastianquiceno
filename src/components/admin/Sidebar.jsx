@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/AuthContext';
 import { PROPUESTAS_ACTIVAS } from '../../config/permisos';
 import { Imagotipo } from '../ui/Logo';
 import { useI18n } from '../../i18n/LanguageContext';
-import { Bean, CalendarCheck } from 'lucide-react';
+import { Bean, CalendarCheck, CalendarClock } from 'lucide-react';
 import { Board, Chart, Graduacion, Logout, Pen, Usuarios } from '../ui/Icons';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 // import { Cubo } from '../cubicaje/PaqueteIcono'; // volver a importar al mostrar Cubicaje en el menú
@@ -17,6 +17,8 @@ const NAV = [
   { to: '/admin/inscripciones', key: 'inscripciones', modulo: 'inscripciones', Icon: Graduacion },
   { to: '/admin/reservas', key: 'reservas', modulo: 'reservas', Icon: CalendarCheck },
   { to: '/admin/cafe-verde', key: 'cafe', modulo: 'cafe', Icon: Bean },
+  // prefix: la ficha de cada cohorte (/admin/cohortes/:id) deja marcado el menú
+  { to: '/admin/cohortes', key: 'cohortes', modulo: 'cohortes', Icon: CalendarClock, prefix: '/admin/cohortes' },
   // Cubicaje oculto del menú por ahora (sus páginas siguen en /admin/cubicaje). Para volver a mostrarlo:
   // { to: '/admin/cubicaje', key: 'cubicaje', modulo: 'cubicaje', Icon: Cubo, texto: 'cub.menu', submenu: true },
   { to: '/admin/usuarios', key: 'usuarios', modulo: 'usuarios', Icon: Usuarios },
