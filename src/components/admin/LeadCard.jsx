@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Bean, Compass, GraduationCap, Ship, Sprout } from 'lucide-react';
+import { Bean, Compass, CreditCard, GraduationCap, MessageSquarePlus, Ship, Sprout, StickyNote } from 'lucide-react';
 import { TIPOS, getArea, tipoDeLead } from '../../data/catalog';
 import { useI18n } from '../../i18n/LanguageContext';
 import { fechaCorta, haceCuanto, hora, money } from '../../lib/format';
 import { Cubo } from '../cubicaje/PaqueteIcono';
+import { pagoSinCompletar, ultimoMotivo } from '../../lib/notasProspecto';
 import { Trash } from '../ui/Icons';
 
 // Servicio del que viene cada prospecto: ícono y color propios para reconocerlo de un vistazo en el tablero
@@ -70,9 +71,10 @@ function PlazoContacto({ lead }) {
   );
 }
 
-export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDelete, onDragStart, onDragEnd }) {
+export default function LeadCard({ lead, destacado, cubicajes = [], notas = [], onOpen, onNotas, onDelete, onDragStart, onDragEnd }) {
   const { t, lang } = useI18n();
   const tipo = TIPOS[lead.answers.perfil] || TIPOS.empresario;
+  const motivo = pagoSinCompletar(lead) ? ultimoMotivo(notas) : null;
 
   return (
     <article
@@ -115,6 +117,12 @@ export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDe
         </span>
         {lead.nuevo && <span className="rounded-full bg-gold/30 px-2.5 py-1 text-xs font-medium">{t('card.fromLanding')}</span>}
         <PlazoContacto lead={lead} />
+        {motivo && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBE4E2] px-2.5 py-1 text-xs font-semibold text-[#8C1D18]">
+            <CreditCard size={13} className="flex-none" aria-hidden="true" />
+            {t(`notas.motivos.${motivo}`)}
+          </span>
+        )}
         {cubicajes.length > 0 && (
           <Link
             to={`/admin/cubicaje/${cubicajes[0].id}`}
@@ -134,6 +142,21 @@ export default function LeadCard({ lead, destacado, cubicajes = [], onOpen, onDe
             <Link to={`/admin/prospectos/${lead.id}`} className="inline-flex min-h-8 items-center rounded-full bg-gold px-3 font-semibold text-ink no-underline">
               {t('card.brief')}
             </Link>
+          )}
+          {onNotas && (
+            <button
+              type="button"
+              onClick={onNotas}
+              aria-label={t('notas.ver', { n: lead.nombre }) + (notas.length ? ` (${notas.length})` : '')}
+              title={notas.length ? t('notas.n', { n: notas.length }) : t('notas.agregar')}
+              className={
+                'flex h-8 min-w-8 flex-none cursor-pointer items-center justify-center gap-1 rounded-full border-0 px-2 text-xs font-semibold transition-colors ' +
+                (notas.length ? 'bg-[#E9E6F4] text-[#3B2F6B] hover:bg-[#DAD4EE]' : 'bg-transparent text-muted hover:bg-mist hover:text-ink')
+              }
+            >
+              {notas.length ? <StickyNote size={14} aria-hidden="true" /> : <MessageSquarePlus size={16} aria-hidden="true" />}
+              {notas.length > 0 && notas.length}
+            </button>
           )}
           {onDelete && (
             <button

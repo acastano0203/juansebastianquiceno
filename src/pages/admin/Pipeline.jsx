@@ -8,6 +8,7 @@ import LeadCard from '../../components/admin/LeadCard';
 import LeadDialog from '../../components/admin/LeadDialog';
 import { ConfirmarEliminar } from '../../components/admin/GrillaAcciones';
 import { cubicajesDeLead, useCubicajes } from '../../data/useCubicajes';
+import { useNotasProspectos } from '../../data/useNotasProspectos';
 import { Search } from '../../components/ui/Icons';
 
 const FILTROS = ['Todos', ...Object.keys(TIPOS)];
@@ -20,7 +21,13 @@ export default function Pipeline() {
   const { leads, moveLead, deleteLead, sync, sincronizar } = useLeads();
   const [borrar, setBorrar] = useState(null); // prospecto que se va a eliminar (pide confirmación)
   const { lista: cubicajes } = useCubicajes();
+  const notas = useNotasProspectos();
   const [ficha, setFicha] = useState(null);
+  const [enNotas, setEnNotas] = useState(false); // la ficha se abrió desde el botón de notas
+  const abrirFicha = (id, aNotas = false) => {
+    setEnNotas(aNotas);
+    setFicha(id);
+  };
   const cerrarFicha = useCallback(() => setFicha(null), []);
   const { t, lang } = useI18n();
   const proximo = useProximoLead();
@@ -131,7 +138,9 @@ export default function Pipeline() {
                     key={l.id}
                     lead={l}
                     cubicajes={cubicajesDeLead(cubicajes, l)}
-                    onOpen={() => setFicha(l.id)}
+                    notas={notas.notasDe(l.id)}
+                    onOpen={() => abrirFicha(l.id)}
+                    onNotas={() => abrirFicha(l.id, true)}
                     onDelete={() => setBorrar(l)}
                     destacado={l.stage === 2 && proximo?.id === l.id}
                     onDragStart={setDragging}
@@ -159,7 +168,7 @@ export default function Pipeline() {
       </div>
 
       {ficha && leads.some((l) => l.id === ficha) && (
-        <LeadDialog lead={leads.find((l) => l.id === ficha)} cubicajes={cubicajesDeLead(cubicajes, leads.find((l) => l.id === ficha))} onClose={cerrarFicha} />
+        <LeadDialog lead={leads.find((l) => l.id === ficha)} cubicajes={cubicajesDeLead(cubicajes, leads.find((l) => l.id === ficha))} notas={notas} enNotas={enNotas} onClose={cerrarFicha} />
       )}
 
       {borrar && (

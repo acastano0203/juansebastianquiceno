@@ -15,6 +15,7 @@ import { PIE_MESSAGES } from './pie';
 import { CURSO_CAFE_MESSAGES } from './cursoCafe';
 import { AULA_MESSAGES } from './aula';
 import { COH_MESSAGES } from './cohortes';
+import { NOTAS_MESSAGES } from './notasProspecto';
 import { CAFE_VERDE_MESSAGES } from './cafeVerde';
 import { LEGAL_MESSAGES } from './legal';
 export const MESSAGES = {
@@ -383,7 +384,7 @@ export const MESSAGES = {
       closed: 'Cerrado: ',
       emptyFilter: 'Sin prospectos con este filtro',
       empty: 'Sin prospectos',
-      hint: 'Arrastra una tarjeta a otra columna para cambiar su etapa. Haz doble clic en una tarjeta para ver sus detalles y sus cubicajes.',
+      hint: 'Arrastra una tarjeta a otra columna para cambiar su etapa. Haz doble clic en una tarjeta para ver sus detalles, o usa el botón de notas para registrar lo que habló el cliente.',
     },
     ficha: {
       hint: 'Doble clic para ver los detalles',
@@ -525,6 +526,7 @@ export const MESSAGES = {
     curso: CURSO_CAFE_MESSAGES.es,
     ...AULA_MESSAGES.es,
     ...COH_MESSAGES.es,
+    notas: NOTAS_MESSAGES.es,
     ...PIE_MESSAGES.es,
   },
 
@@ -893,7 +895,7 @@ export const MESSAGES = {
       closed: 'Closed: ',
       emptyFilter: 'No leads match this filter',
       empty: 'No leads',
-      hint: 'Drag a card to another column to change its stage. Double-click a card to see its details and load plans.',
+      hint: 'Drag a card to another column to change its stage. Double-click a card to see its details, or use the notes button to log what the client said.',
     },
     ficha: {
       hint: 'Double-click to see details',
@@ -1035,6 +1037,7 @@ export const MESSAGES = {
     curso: CURSO_CAFE_MESSAGES.en,
     ...AULA_MESSAGES.en,
     ...COH_MESSAGES.en,
+    notas: NOTAS_MESSAGES.en,
     ...PIE_MESSAGES.en,
   },
 };
