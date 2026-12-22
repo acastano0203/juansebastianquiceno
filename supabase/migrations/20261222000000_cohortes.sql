@@ -1,9 +1,11 @@
 -- Cohortes: grupos de estudiantes del curso con sesiones presenciales o en vivo programadas.
 --
 -- · El equipo (permiso nuevo "cohortes") crea la cohorte, le programa sesiones (fecha y hora, tema, modalidad,
---   lugar o enlace) y le agrega estudiantes del aula (tabla alumnos).
--- · Al agregar estudiantes, la función "cohortes-admin" les envía un correo con el horario y los temas.
--- · Cada estudiante ve en el aula (/aula/cohortes) solo las cohortes en las que está y sus sesiones.
+--   lugar o enlace) y le agrega estudiantes: los inscritos que pagaron el curso de café (inscripciones_curso en
+--   estado pagado o acceso_enviado), tengan o no cuenta en el aula todavía.
+-- · Al agregarlos, la función "cohortes-admin" les envía al correo de la inscripción el horario y los temas.
+-- · Cada estudiante ve en el aula (/aula/cohortes) solo las cohortes de su inscripción (la enlazada a su cuenta o
+--   la de su mismo correo) y sus sesiones.
 
 -- ── Nuevo módulo del panel: "cohortes" ─────────────────────────────────────────
 create or replace function public.modulos_panel() returns text[]
@@ -46,33 +48,50 @@ create table if not exists cohorte_sesiones (
 );
 create index if not exists cohorte_sesiones_cohorte on cohorte_sesiones (cohorte_id, inicia_en);
 
-create table if not exists cohorte_alumnos (
+create table if not exists cohorte_inscritos (
   cohorte_id uuid not null references cohortes (id) on delete cascade,
-  alumno_id uuid not null references alumnos (id) on delete cascade,
+  inscripcion_id uuid not null references inscripciones_curso (id) on delete cascade,
   agregado_en timestamptz not null default now(),
   -- Último correo con el horario enviado a este estudiante (null: aún no se le ha enviado)
   notificado_en timestamptz,
-  primary key (cohorte_id, alumno_id)
+  primary key (cohorte_id, inscripcion_id)
 );
-create index if not exists cohorte_alumnos_alumno on cohorte_alumnos (alumno_id);
+create index if not exists cohorte_inscritos_inscripcion on cohorte_inscritos (inscripcion_id);
 
 create trigger cohortes_tocar before update on cohortes for each row execute function public.tocar_actualizado();
 
 -- ── Acceso ─────────────────────────────────────────────────────────────────────
--- ¿El usuario conectado es un estudiante activo de esta cohorte?
-create or replace function public.en_cohorte(c uuid) returns boolean
+-- ¿Esta inscripción es del alumno conectado? (enlazada a su cuenta, la de su compra o con su mismo correo)
+create or replace function public.es_mi_inscripcion(i uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
-    select 1 from cohorte_alumnos ca join alumnos a on a.id = ca.alumno_id
-    where ca.cohorte_id = c and ca.alumno_id = auth.uid() and a.activo
+    select 1 from inscripciones_curso ic join alumnos a on a.id = auth.uid() and a.activo
+    where ic.id = i and (ic.alumno_id = a.id or ic.id = a.inscripcion_id or lower(ic.correo) = lower(a.correo))
   )
 $$;
+
+-- ¿El alumno conectado está en esta cohorte?
+create or replace function public.en_cohorte(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from cohorte_inscritos ci where ci.cohorte_id = c and public.es_mi_inscripcion(ci.inscripcion_id))
+$$;
+
+-- Cohortes del alumno conectado (el aula las pide así para que el equipo, que puede leerlas todas, vea solo las suyas)
+create or replace function public.aula_mis_cohortes() returns setof uuid
+language sql stable security definer set search_path = public as $$
+  select distinct ci.cohorte_id from cohorte_inscritos ci where public.es_mi_inscripcion(ci.inscripcion_id)
+$$;
+
+revoke all on function public.es_mi_inscripcion(uuid) from public, anon;
 revoke all on function public.en_cohorte(uuid) from public, anon;
+revoke all on function public.aula_mis_cohortes() from public, anon;
+grant execute on function public.es_mi_inscripcion(uuid) to authenticated;
 grant execute on function public.en_cohorte(uuid) to authenticated;
+grant execute on function public.aula_mis_cohortes() to authenticated;
 
 alter table cohortes enable row level security;
 alter table cohorte_sesiones enable row level security;
-alter table cohorte_alumnos enable row level security;
+alter table cohorte_inscritos enable row level security;
 
 create policy "cohortes_leer" on cohortes for select to authenticated
   using (public.tiene_permiso('cohortes') or public.en_cohorte(id));
@@ -85,12 +104,11 @@ create policy "cohorte_sesiones_gestionar" on cohorte_sesiones for all to authen
   using (public.tiene_permiso('cohortes')) with check (public.tiene_permiso('cohortes'));
 
 -- El estudiante ve solo sus propias filas; agregar y quitar estudiantes es del equipo
-create policy "cohorte_alumnos_leer" on cohorte_alumnos for select to authenticated
-  using (alumno_id = auth.uid() or public.tiene_permiso('cohortes'));
-create policy "cohorte_alumnos_gestionar" on cohorte_alumnos for all to authenticated
+create policy "cohorte_inscritos_leer" on cohorte_inscritos for select to authenticated
+  using (public.tiene_permiso('cohortes') or public.es_mi_inscripcion(inscripcion_id));
+create policy "cohorte_inscritos_gestionar" on cohorte_inscritos for all to authenticated
   using (public.tiene_permiso('cohortes')) with check (public.tiene_permiso('cohortes'));
 
--- El equipo de cohortes necesita ver la lista de estudiantes para elegir a quién agregar
-drop policy if exists "alumnos_leer" on alumnos;
-create policy "alumnos_leer" on alumnos for select to authenticated
-  using (id = auth.uid() or public.tiene_permiso('curso') or public.tiene_permiso('inscripciones') or public.tiene_permiso('cohortes'));
+-- El equipo de cohortes necesita leer las inscripciones del curso para elegir a quién agregar (solo leer)
+create policy "inscripciones_curso_leer_cohortes" on inscripciones_curso for select to authenticated
+  using (public.tiene_permiso('cohortes'));

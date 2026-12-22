@@ -4,13 +4,13 @@ import { useI18n } from '../../../i18n/LanguageContext';
 import { entrada } from '../../academia/ModalAgendar';
 import { Button } from '../../ui/Button';
 import Dialogo from '../Dialogo';
-import { agregarEstudiantes, listarEstudiantesAula } from '../../../services/cohortes';
+import { agregarEstudiantes, listarInscritosCurso } from '../../../services/cohortes';
 
 const normal = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /**
- * Elegir estudiantes del aula (cuentas activas) y agregarlos a la cohorte. Por defecto se les envía el correo con
- * el horario. yaEstan: ids de quienes ya están en la cohorte (no se muestran).
+ * Elegir inscritos del curso de café (los que pagaron, tengan o no cuenta en el aula) y agregarlos a la cohorte.
+ * Por defecto se les envía el correo con el horario. yaEstan: inscripciones que ya están en la cohorte (no se muestran).
  */
 export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones, onCerrar, onAgregados }) {
   const { t } = useI18n();
@@ -24,7 +24,7 @@ export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones,
   const [error, setError] = useState('');
 
   useEffect(() => {
-    listarEstudiantesAula()
+    listarInscritosCurso()
       .then(setTodos)
       .catch(() => setErrorCarga(true));
   }, []);
@@ -32,7 +32,7 @@ export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones,
   const disponibles = useMemo(() => (todos ?? []).filter((a) => !yaEstan.has(a.id)), [todos, yaEstan]);
   const visibles = useMemo(() => {
     const q = normal(busca.trim());
-    return q ? disponibles.filter((a) => normal(`${a.nombre} ${a.correo}`).includes(q)) : disponibles;
+    return q ? disponibles.filter((a) => normal(`${a.nombre} ${a.correo} ${a.telefono ?? ''} ${a.pais ?? ''}`).includes(q)) : disponibles;
   }, [disponibles, busca]);
   const todosVisiblesElegidos = visibles.length > 0 && visibles.every((a) => elegidos.has(a.id));
 
@@ -97,9 +97,15 @@ export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones,
                 <li key={a.id} className="border-b border-line-2 last:border-0">
                   <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2 hover:bg-mist/60">
                     <input type="checkbox" className="size-5 flex-none cursor-pointer accent-[#123638]" checked={elegidos.has(a.id)} onChange={() => alternar(a.id)} />
-                    <span className="flex min-w-0 flex-col">
+                    <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[15px] font-semibold">{a.nombre}</span>
-                      <span className="truncate text-[13px] text-muted">{a.correo}</span>
+                      <span className="truncate text-[13px] text-muted">
+                        {a.correo}
+                        {a.pais && ` · ${a.pais}`}
+                      </span>
+                    </span>
+                    <span className={'flex-none rounded-full px-2.5 py-1 text-[11.5px] font-semibold ' + (a.alumno_id ? 'bg-[#DDF1E2] text-good' : 'bg-line-2 text-muted')}>
+                      {a.alumno_id ? x.conCuenta : x.sinCuenta}
                     </span>
                   </label>
                 </li>

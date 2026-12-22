@@ -53,7 +53,7 @@ export default function Cohorte() {
   const sesiones = useMemo(() => (c ? ordenarSesiones(c.sesiones) : []), [c]);
   const proximas = sesiones.filter((s) => estadoSesion(s) !== 'pasada');
   const pasadas = sesiones.filter((s) => estadoSesion(s) === 'pasada');
-  const yaEstan = useMemo(() => new Set((c?.estudiantes ?? []).map((e) => e.alumno_id)), [c]);
+  const yaEstan = useMemo(() => new Set((c?.estudiantes ?? []).map((e) => e.inscripcion_id)), [c]);
   const cerrarModal = useCallback(() => setModal(null), []);
   const errorMsg = (codigo) => x.errores[codigo] || x.errores.servidor;
 
@@ -84,10 +84,10 @@ export default function Cohorte() {
   };
 
   const quitar = (e) => {
-    if (!window.confirm(t('coh.confirmarQuitar', { nombre: e.alumno?.nombre ?? '' }))) return;
-    accion(`q-${e.alumno_id}`, async () => {
-      await quitarEstudiante(c.id, e.alumno_id);
-      setC((v) => ({ ...v, estudiantes: v.estudiantes.filter((y) => y.alumno_id !== e.alumno_id) }));
+    if (!window.confirm(t('coh.confirmarQuitar', { nombre: e.inscrito?.nombre ?? '' }))) return;
+    accion(`q-${e.inscripcion_id}`, async () => {
+      await quitarEstudiante(c.id, e.inscripcion_id);
+      setC((v) => ({ ...v, estudiantes: v.estudiantes.filter((y) => y.inscripcion_id !== e.inscripcion_id) }));
     });
   };
 
@@ -273,13 +273,13 @@ export default function Cohorte() {
             ) : (
               <ul className="m-0 list-none p-0">
                 {c.estudiantes.map((e) => (
-                  <li key={e.alumno_id} className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3 last:border-0">
+                  <li key={e.inscripcion_id} className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3 last:border-0">
                     <div className="flex min-w-0 flex-col">
                       <strong className="truncate text-[15px]">
-                        {e.alumno?.nombre ?? '—'}
-                        {e.alumno && !e.alumno.activo && <span className="ml-1.5 text-xs font-normal text-muted">({x.sinAcceso})</span>}
+                        {e.inscrito?.nombre ?? '—'}
+                        {e.inscrito && !e.inscrito.alumno_id && <span className="ml-1.5 text-xs font-normal text-muted">({x.sinCuenta})</span>}
                       </strong>
-                      <span className="truncate text-[13px] text-muted">{e.alumno?.correo}</span>
+                      <span className="truncate text-[13px] text-muted">{e.inscrito?.correo}</span>
                       <span className={'text-xs ' + (e.notificado_en ? 'text-good' : 'text-clay')}>
                         {e.notificado_en ? t('coh.notificado', { fecha: fechaCorta(e.notificado_en, lang) }) : x.sinNotificar}
                       </span>
@@ -288,14 +288,14 @@ export default function Cohorte() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => reenviar([e.alumno_id])}
-                        disabled={ocupado === `n-${e.alumno_id}` || !proximas.length}
-                        aria-label={`${x.reenviar}: ${e.alumno?.nombre ?? ''}`}
+                        onClick={() => reenviar([e.inscripcion_id])}
+                        disabled={ocupado === `n-${e.inscripcion_id}` || !proximas.length}
+                        aria-label={`${x.reenviar}: ${e.inscrito?.nombre ?? ''}`}
                         title={x.reenviar}
                       >
-                        {ocupado === `n-${e.alumno_id}` ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                        {ocupado === `n-${e.inscripcion_id}` ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => quitar(e)} disabled={ocupado === `q-${e.alumno_id}`} aria-label={`${x.quitar}: ${e.alumno?.nombre ?? ''}`} title={x.quitar}>
+                      <Button variant="outline" size="sm" onClick={() => quitar(e)} disabled={ocupado === `q-${e.inscripcion_id}`} aria-label={`${x.quitar}: ${e.inscrito?.nombre ?? ''}`} title={x.quitar}>
                         <Trash size={14} />
                       </Button>
                     </div>

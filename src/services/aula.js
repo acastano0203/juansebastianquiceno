@@ -99,7 +99,7 @@ export async function cargarAula(alumnoId) {
     sb.from('curso_progreso').select('leccion_id').eq('alumno_id', alumnoId),
     sb.from('curso_intentos').select('test_id, puntaje, aprobado, creado_en').eq('alumno_id', alumnoId),
     sb.from('curso_apuntes').select(CAMPOS_APUNTE).eq('alumno_id', alumnoId).order('creado_en'),
-    misCohortes(alumnoId),
+    misCohortes(),
   ]);
   const error = [lec, mat, tests, prog, ints].find((r) => r.error);
   if (error) throw fallo('cargar');
