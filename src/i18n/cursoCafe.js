@@ -72,6 +72,7 @@ export const CURSO_CAFE_MESSAGES = {
       casos: [
         { badge: 'Testimonio Real', titulo: 'Cristian Gómez · Testimonio', alt: 'Testimonio en video de Cristian Gómez' },
         { badge: 'Testimonio Real', titulo: 'Café Mauro · Testimonio', alt: 'Testimonio en video de Café Mauro' },
+        { badge: 'Testimonio Real', titulo: 'Café Folklord · Exportación USA', alt: 'Testimonio Café Folklord - Exportación con Acceso Internacional' },
       ],
       reproducir: 'Reproducir video: {titulo}',
     },
@@ -442,6 +443,7 @@ export const CURSO_CAFE_MESSAGES = {
       casos: [
         { badge: 'Real Testimonial', titulo: 'Cristian Gómez · Testimonial', alt: 'Cristian Gómez video testimonial' },
         { badge: 'Real Testimonial', titulo: 'Café Mauro · Testimonial', alt: 'Café Mauro video testimonial' },
+        { badge: 'Real Testimonial', titulo: 'Café Folklord · Export to USA', alt: 'Café Folklord testimonial - Export with Acceso Internacional' },
       ],
       reproducir: 'Play video: {titulo}',
     },
