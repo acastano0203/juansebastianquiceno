@@ -4,9 +4,9 @@ import { CalendarClock, RefreshCw, UsersRound } from 'lucide-react';
 import { useI18n } from '../../i18n/LanguageContext';
 import { MODO_DEMO } from '../../lib/AuthContext';
 import { Button } from '../../components/ui/Button';
-import { Plus } from '../../components/ui/Icons';
+import { Plus, Trash } from '../../components/ui/Icons';
 import ModalCohorte from '../../components/admin/cohortes/ModalCohorte';
-import { listarCohortes } from '../../services/cohortes';
+import { eliminarCohorte, listarCohortes } from '../../services/cohortes';
 import { ciudadZona, proximaSesion, textoSesion } from '../../lib/cohortes';
 
 function Pestana({ activa, onClick, children }) {
@@ -33,6 +33,21 @@ export default function Cohortes() {
   const [estado, setEstado] = useState(MODO_DEMO ? 'demo' : 'cargando');
   const [pestana, setPestana] = useState('activas');
   const [nueva, setNueva] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const [borrando, setBorrando] = useState('');
+
+  const borrar = async (c) => {
+    if (!window.confirm(t('coh.confirmarBorrarCohorte', { nombre: c.nombre }))) return;
+    setAviso('');
+    setBorrando(c.id);
+    try {
+      await eliminarCohorte(c.id);
+      setCohortes((cs) => cs.filter((v) => v.id !== c.id));
+    } catch (ex) {
+      setAviso(x.errores[ex.codigo] || x.errores.servidor);
+    }
+    setBorrando('');
+  };
 
   const cargar = useCallback(async () => {
     if (MODO_DEMO) return;
@@ -93,6 +108,12 @@ export default function Cohortes() {
             </Pestana>
           </div>
 
+          {aviso && (
+            <p role="alert" className="m-0 rounded-xl border border-[#B3261E]/30 bg-[#FFF7F6] p-3.5 text-sm text-[#8C1D18]">
+              {aviso}
+            </p>
+          )}
+
           <div role="tabpanel" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {estado === 'cargando' && <p className="m-0 text-muted md:col-span-2 xl:col-span-3">{x.cargando}</p>}
             {estado === 'listo' && !lista.length && (
@@ -110,12 +131,12 @@ export default function Cohortes() {
               const prox = proximaSesion(c.sesiones);
               const tp = prox && textoSesion(prox, lang, c.zona_horaria);
               return (
+                <div key={c.id} className="relative">
                 <Link
-                  key={c.id}
                   to={`/admin/cohortes/${c.id}`}
-                  className="flex flex-col gap-4 rounded-2xl bg-white p-5 text-ink no-underline transition-shadow hover:shadow-[0_8px_24px_rgba(18,54,56,0.08)]"
+                  className="flex h-full flex-col gap-4 rounded-2xl bg-white p-5 text-ink no-underline transition-shadow hover:shadow-[0_8px_24px_rgba(18,54,56,0.08)]"
                 >
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1 pr-12">
                     <h2 className="m-0 text-[17px] font-semibold">{c.nombre}</h2>
                     {c.descripcion && <p className="m-0 line-clamp-2 text-sm text-muted">{c.descripcion}</p>}
                   </div>
@@ -144,6 +165,18 @@ export default function Cohortes() {
                     <span>{ciudadZona(c.zona_horaria)}</span>
                   </div>
                 </Link>
+                {/* Fuera del enlace: un botón no puede ir dentro de un <a> */}
+                <button
+                  type="button"
+                  onClick={() => borrar(c)}
+                  disabled={borrando === c.id}
+                  aria-label={`${x.eliminarCohorte}: ${c.nombre}`}
+                  title={x.eliminarCohorte}
+                  className="absolute top-3 right-3 flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-muted hover:bg-[#FFF7F6] hover:text-[#8C1D18] disabled:opacity-50"
+                >
+                  <Trash size={16} />
+                </button>
+                </div>
               );
             })}
           </div>

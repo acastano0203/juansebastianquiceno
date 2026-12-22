@@ -1,6 +1,6 @@
 // Cohortes desde el panel (/admin/cohortes): agregar estudiantes y enviarles el horario por correo.
-// Los estudiantes son los inscritos que pagaron el curso de café (inscripciones_curso en estado pagado o
-// acceso_enviado), tengan o no cuenta en el aula; el correo va al de la inscripción.
+// Los estudiantes son los inscritos al curso de café (inscripciones_curso), en cualquier estado de pago (el equipo
+// puede agregar a quien aún no figura como pagado), tengan o no cuenta en el aula; el correo va al de la inscripción.
 //   · agregar   { cohorte_id, inscripcion_ids: uuid[], notificar?: boolean }
 //               → los agrega a la cohorte (los que ya estaban se ignoran) y, si notificar (por defecto sí),
 //                 les envía un correo con las sesiones programadas: fecha, hora, tema, modalidad y lugar o enlace.
@@ -44,7 +44,6 @@ type Sesion = { id: string; inicia_en: string; duracion_min: number; tema: strin
 type Alumno = { id: string; nombre: string; correo: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PAGADAS = ['pagado', 'acceso_enviado'];
 const ids = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && UUID.test(x)))].slice(0, 500) : []);
 
 const esc = (t: string | null | undefined) =>
@@ -181,7 +180,7 @@ async function notificar(sb: SupabaseClient, c: Cohorte, inscripcionIds: string[
     .gte('inicia_en', new Date(Date.now() - 2 * 3600000).toISOString())
     .order('inicia_en');
   if (!sesiones?.length) return { enviados: 0, correo: 'sin_sesiones' };
-  const { data: alumnos } = await sb.from('inscripciones_curso').select('id, nombre, correo').in('id', inscripcionIds).in('estado', PAGADAS);
+  const { data: alumnos } = await sb.from('inscripciones_curso').select('id, nombre, correo').in('id', inscripcionIds);
   const enviados = await enviarHorario(c, sesiones as Sesion[], (alumnos ?? []) as Alumno[], sitio);
   if (enviados.length) await sb.from('cohorte_inscritos').update({ notificado_en: new Date().toISOString() }).eq('cohorte_id', c.id).in('inscripcion_id', enviados);
   return { enviados: enviados.length, correo: enviados.length || !(alumnos ?? []).length ? 'ok' : 'error' };
@@ -219,8 +218,8 @@ Deno.serve(async (req) => {
         if (!pedidos.length) throw new Fallo('sin_alumnos');
         const { data: ya } = await sb.from('cohorte_inscritos').select('inscripcion_id').eq('cohorte_id', cohorte.id).in('inscripcion_id', pedidos);
         const yaEstan = new Set((ya ?? []).map((r) => r.inscripcion_id));
-        // Solo inscritos que pagaron el curso
-        const { data: validos } = await sb.from('inscripciones_curso').select('id').in('id', pedidos.filter((id) => !yaEstan.has(id))).in('estado', PAGADAS);
+        // Cualquier inscripción que exista, haya pagado o no
+        const { data: validos } = await sb.from('inscripciones_curso').select('id').in('id', pedidos.filter((id) => !yaEstan.has(id)));
         const nuevos = (validos ?? []).map((a) => a.id as string);
         if (nuevos.length) {
           const { error } = await sb.from('cohorte_inscritos').insert(nuevos.map((inscripcion_id) => ({ cohorte_id: cohorte.id, inscripcion_id })));

@@ -201,8 +201,9 @@ export default function Cohorte() {
               {c.activa ? <Archive size={15} aria-hidden="true" /> : <ArchiveRestore size={15} aria-hidden="true" />}
               {c.activa ? x.archivar : x.reactivar}
             </Button>
-            <Button variant="outline" size="md" onClick={borrarCohorte} disabled={ocupado === 'borrar'} aria-label={x.eliminarCohorte} title={x.eliminarCohorte}>
-              <Trash size={15} />
+            <Button variant="outline" size="md" onClick={borrarCohorte} disabled={ocupado === 'borrar'} className="text-[#8C1D18]">
+              {ocupado === 'borrar' ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Trash size={15} />}
+              {x.eliminarCohorte}
             </Button>
           </div>
         </header>
@@ -278,6 +279,9 @@ export default function Cohorte() {
                       <strong className="truncate text-[15px]">
                         {e.inscrito?.nombre ?? '—'}
                         {e.inscrito && !e.inscrito.alumno_id && <span className="ml-1.5 text-xs font-normal text-muted">({x.sinCuenta})</span>}
+                        {e.inscrito && !['pagado', 'acceso_enviado'].includes(e.inscrito.estado) && (
+                          <span className="ml-1.5 rounded-full bg-clay-pale px-2 py-0.5 text-[11px] font-semibold text-clay-dark">{t(`insc.estados.${e.inscrito.estado}`)}</span>
+                        )}
                       </strong>
                       <span className="truncate text-[13px] text-muted">{e.inscrito?.correo}</span>
                       <span className={'text-xs ' + (e.notificado_en ? 'text-good' : 'text-clay')}>

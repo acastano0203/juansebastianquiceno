@@ -1,8 +1,10 @@
+-- Se puede ejecutar más de una vez sin error (si ya se aplicó en parte, completa lo que falte).
+--
 -- Cohortes: grupos de estudiantes del curso con sesiones presenciales o en vivo programadas.
 --
 -- · El equipo (permiso nuevo "cohortes") crea la cohorte, le programa sesiones (fecha y hora, tema, modalidad,
---   lugar o enlace) y le agrega estudiantes: los inscritos que pagaron el curso de café (inscripciones_curso en
---   estado pagado o acceso_enviado), tengan o no cuenta en el aula todavía.
+--   lugar o enlace) y le agrega estudiantes: los inscritos al curso de café (inscripciones_curso), en cualquier
+--   estado de pago, tengan o no cuenta en el aula todavía.
 -- · Al agregarlos, la función "cohortes-admin" les envía al correo de la inscripción el horario y los temas.
 -- · Cada estudiante ve en el aula (/aula/cohortes) solo las cohortes de su inscripción (la enlazada a su cuenta o
 --   la de su mismo correo) y sus sesiones.
@@ -19,6 +21,15 @@ update roles set permisos = public.modulos_panel() where sistema;
 update roles
 set permisos = array(select distinct unnest(permisos || array['cohortes']))
 where not sistema and 'inscripciones' = any (permisos);
+
+-- Una versión anterior de esta migración guardaba los estudiantes en cohorte_alumnos (cuentas del aula).
+-- Ahora son inscripciones (cohorte_inscritos): si quedó esa tabla y está vacía, se quita.
+do $$
+begin
+  if to_regclass('public.cohorte_alumnos') is not null and not exists (select 1 from public.cohorte_alumnos) then
+    drop table public.cohorte_alumnos;
+  end if;
+end $$;
 
 -- ── Tablas ─────────────────────────────────────────────────────────────────────
 create table if not exists cohortes (
@@ -58,6 +69,7 @@ create table if not exists cohorte_inscritos (
 );
 create index if not exists cohorte_inscritos_inscripcion on cohorte_inscritos (inscripcion_id);
 
+drop trigger if exists cohortes_tocar on cohortes;
 create trigger cohortes_tocar before update on cohortes for each row execute function public.tocar_actualizado();
 
 -- ── Acceso ─────────────────────────────────────────────────────────────────────
@@ -93,22 +105,29 @@ alter table cohortes enable row level security;
 alter table cohorte_sesiones enable row level security;
 alter table cohorte_inscritos enable row level security;
 
+drop policy if exists "cohortes_leer" on cohortes;
 create policy "cohortes_leer" on cohortes for select to authenticated
   using (public.tiene_permiso('cohortes') or public.en_cohorte(id));
+drop policy if exists "cohortes_gestionar" on cohortes;
 create policy "cohortes_gestionar" on cohortes for all to authenticated
   using (public.tiene_permiso('cohortes')) with check (public.tiene_permiso('cohortes'));
 
+drop policy if exists "cohorte_sesiones_leer" on cohorte_sesiones;
 create policy "cohorte_sesiones_leer" on cohorte_sesiones for select to authenticated
   using (public.tiene_permiso('cohortes') or public.en_cohorte(cohorte_id));
+drop policy if exists "cohorte_sesiones_gestionar" on cohorte_sesiones;
 create policy "cohorte_sesiones_gestionar" on cohorte_sesiones for all to authenticated
   using (public.tiene_permiso('cohortes')) with check (public.tiene_permiso('cohortes'));
 
 -- El estudiante ve solo sus propias filas; agregar y quitar estudiantes es del equipo
+drop policy if exists "cohorte_inscritos_leer" on cohorte_inscritos;
 create policy "cohorte_inscritos_leer" on cohorte_inscritos for select to authenticated
   using (public.tiene_permiso('cohortes') or public.es_mi_inscripcion(inscripcion_id));
+drop policy if exists "cohorte_inscritos_gestionar" on cohorte_inscritos;
 create policy "cohorte_inscritos_gestionar" on cohorte_inscritos for all to authenticated
   using (public.tiene_permiso('cohortes')) with check (public.tiene_permiso('cohortes'));
 
 -- El equipo de cohortes necesita leer las inscripciones del curso para elegir a quién agregar (solo leer)
+drop policy if exists "inscripciones_curso_leer_cohortes" on inscripciones_curso;
 create policy "inscripciones_curso_leer_cohortes" on inscripciones_curso for select to authenticated
   using (public.tiene_permiso('cohortes'));

@@ -9,7 +9,7 @@ import { agregarEstudiantes, listarInscritosCurso } from '../../../services/coho
 const normal = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /**
- * Elegir inscritos del curso de café (los que pagaron, tengan o no cuenta en el aula) y agregarlos a la cohorte.
+ * Elegir inscritos del curso de café (hayan pagado o no, tengan o no cuenta en el aula) y agregarlos a la cohorte.
  * Por defecto se les envía el correo con el horario. yaEstan: inscripciones que ya están en la cohorte (no se muestran).
  */
 export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones, onCerrar, onAgregados }) {
@@ -104,8 +104,11 @@ export default function ModalAgregarEstudiantes({ cohorte, yaEstan, haySesiones,
                         {a.pais && ` · ${a.pais}`}
                       </span>
                     </span>
-                    <span className={'flex-none rounded-full px-2.5 py-1 text-[11.5px] font-semibold ' + (a.alumno_id ? 'bg-[#DDF1E2] text-good' : 'bg-line-2 text-muted')}>
-                      {a.alumno_id ? x.conCuenta : x.sinCuenta}
+                    <span className="flex flex-none flex-col items-end gap-1">
+                      <span className={'rounded-full px-2.5 py-1 text-[11.5px] font-semibold ' + (a.pagado ? 'bg-[#DDF1E2] text-good' : 'bg-clay-pale text-clay-dark')}>
+                        {t(`insc.estados.${a.estado}`)}
+                      </span>
+                      <span className="text-[11.5px] text-muted">{a.alumno_id ? x.conCuenta : x.sinCuenta}</span>
                     </span>
                   </label>
                 </li>

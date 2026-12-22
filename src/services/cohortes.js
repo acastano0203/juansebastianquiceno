@@ -1,8 +1,8 @@
 // Cohortes: grupos de estudiantes con sesiones presenciales o en vivo.
 // · Panel (/admin/cohortes, permiso "cohortes"): crear y editar cohortes y sesiones, quitar estudiantes → directo a
 //   Supabase (las políticas solo dejan al equipo). Agregar estudiantes y enviarles el horario → función "cohortes-admin".
-// · Los estudiantes son los inscritos que pagaron el curso de café (inscripciones_curso pagado / acceso_enviado),
-//   tengan o no cuenta en el aula; al entrar con el correo de su inscripción ven sus cohortes.
+// · Los estudiantes son los inscritos al curso de café (inscripciones_curso), hayan pagado o no, tengan o no cuenta
+//   en el aula; al entrar al aula con el correo de su inscripción ven sus cohortes.
 // · Aula (/aula/cohortes): cada estudiante lee solo sus cohortes (lo filtra la base).
 import { obtenerSupabase, SUPABASE_ANON, SUPABASE_URL } from '../lib/supabase';
 
@@ -46,10 +46,13 @@ export async function guardarCohorte({ id, nombre, descripcion, zona_horaria, ac
   return data;
 }
 
+/** Borra la cohorte con sus sesiones y su lista de estudiantes (las inscripciones no se tocan). */
 export async function eliminarCohorte(id) {
   const sb = await obtenerSupabase();
-  const { error } = await sb.from('cohortes').delete().eq('id', id);
+  const { error, count } = await sb.from('cohortes').delete({ count: 'exact' }).eq('id', id);
   if (error) throw fallo('guardar');
+  // Sin permiso, Supabase no da error: simplemente no borra nada
+  if (!count) throw fallo('no_borrada');
 }
 
 export async function guardarSesion({ id, cohorte_id, inicia_en, duracion_min, tema, descripcion, modalidad, lugar, enlace }) {
@@ -82,17 +85,21 @@ export async function quitarEstudiante(cohorteId, inscripcionId) {
   if (error) throw fallo('guardar');
 }
 
-/** Inscritos que pagaron el curso de café, para elegir a quién agregar. Un mismo correo sale una sola vez (la más reciente). */
+const PAGADAS = ['pagado', 'acceso_enviado'];
+
+/** Inscritos al curso de café (en cualquier estado de pago), para elegir a quién agregar. Un mismo correo sale una
+ *  sola vez: la inscripción pagada si tiene alguna; si no, la más reciente. */
 export async function listarInscritosCurso() {
   const sb = await obtenerSupabase();
   const { data, error } = await sb
     .from('inscripciones_curso')
     .select('id, nombre, correo, telefono, pais, estado, alumno_id, creado_en')
-    .in('estado', ['pagado', 'acceso_enviado'])
     .order('creado_en', { ascending: false });
   if (error) throw fallo('cargar');
   const vistos = new Set();
   return data
+    .map((i) => ({ ...i, pagado: PAGADAS.includes(i.estado) }))
+    .sort((a, b) => Number(b.pagado) - Number(a.pagado))
     .filter((i) => {
       const c = i.correo.trim().toLowerCase();
       if (vistos.has(c)) return false;
