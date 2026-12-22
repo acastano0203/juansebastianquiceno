@@ -36,22 +36,14 @@ import { classes } from '../../components/ui/Button';
 import { ArrowRight, Check } from '../../components/ui/Icons';
 import fotoTrilladora from '../../assets/curso-cafe/juan-sebastian-trilladora.jpg';
 import portadaVideo from '../../assets/curso-cafe/video-presentacion.jpg'; // miniatura del Short de presentación
-import caso1 from '../../assets/curso-cafe/caso-1.jpg';
-import caso2 from '../../assets/curso-cafe/caso-2.jpg';
-import caso3 from '../../assets/curso-cafe/caso-3.jpg';
-import caso4 from '../../assets/curso-cafe/caso-4.jpg';
 import caso5 from '../../assets/curso-cafe/caso-5.jpg'; // portada del Short de Cristian Gómez
 import caso6 from '../../assets/curso-cafe/caso-6.jpg'; // portada del Short de Café Mauro
 
 // Landing de campaña (anuncios) del curso pregrabado. Lleva el menú del sitio para que nadie quede
 // sin salida; los llamados a comprar se repiten a lo largo de la página y en la barra fija del celular.
 
-// Videos de los casos, en el orden de t('curso.evidencia.casos') (los mismos de la página anterior)
+// Testimonios reales en video (Shorts de YouTube), en el orden de t('curso.evidencia.casos')
 const CASOS = [
-  { id: 'O-pb-PaJLHg', img: caso1 },
-  { id: 'WkOULNobMjc', img: caso2 },
-  { id: 'dniROcVlIbQ', img: caso3 },
-  { id: 'rMyKAaA8OnM', img: caso4 },
   { id: 'anZoQHRwLZw', img: caso5 },
   { id: 'FYwuxrAUEvc', img: caso6 },
 ];
@@ -261,7 +253,7 @@ function Evidencia() {
           <H2 t1={e.titulo} claro />
           <p className="m-0 text-base leading-[1.6] text-pale md:text-[17px]">{e.intro}</p>
         </Revelar>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:gap-4 lg:grid-cols-3">
+        <div className="grid max-w-[840px] grid-cols-2 gap-x-3 gap-y-6 md:gap-4">
           {CASOS.map((c, i) => {
             const caso = e.casos[i];
             return (
@@ -964,7 +956,7 @@ export default function CursoCafe() {
   useEffect(() => {
     registrarOrigen();
   }, []);
-  // "Ver testimonio en video" baja a los casos y reproduce el primero (Café Folklord), como en la página anterior
+  // "Ver testimonio en video" baja a los casos y reproduce el primero (Cristian Gómez)
   const verTestimonio = () => {
     const seccion = document.getElementById('casos');
     seccion?.scrollIntoView({ block: 'start' });

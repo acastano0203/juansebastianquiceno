@@ -70,10 +70,6 @@ export const CURSO_CAFE_MESSAGES = {
       titulo: 'Ellos También Han Exportado sus Productos Conmigo',
       intro: 'Marcas reales de café especial colombiano que hoy conquistan paladares internacionales gracias a una estructuración rigurosa:',
       casos: [
-        { badge: 'Testimonio Real', titulo: 'Café Folklord · Exportación USA', alt: 'Testimonio Café Folklord - Exportación con Acceso Internacional' },
-        { badge: 'Caso de Éxito', titulo: 'Acceso Internacional · COMEX', alt: 'Caso de Éxito Acceso Internacional' },
-        { badge: 'Caso de Éxito', titulo: 'Precol Agro · Exportación Londres', alt: 'Caso de Éxito Precol Harina de Plátano a Londres' },
-        { badge: 'Metodología COMEX', titulo: 'Exportación de Café sin Riesgos', alt: 'Metodología y Curso Exportación de Café' },
         { badge: 'Testimonio Real', titulo: 'Cristian Gómez · Testimonio', alt: 'Testimonio en video de Cristian Gómez' },
         { badge: 'Testimonio Real', titulo: 'Café Mauro · Testimonio', alt: 'Testimonio en video de Café Mauro' },
       ],
@@ -444,10 +440,6 @@ export const CURSO_CAFE_MESSAGES = {
       titulo: 'They Have Also Exported Their Products With Me',
       intro: 'Real Colombian specialty coffee brands now winning over international palates thanks to rigorous structuring:',
       casos: [
-        { badge: 'Real Testimonial', titulo: 'Café Folklord · Export to USA', alt: 'Café Folklord testimonial - Export with Acceso Internacional' },
-        { badge: 'Success Story', titulo: 'Acceso Internacional · Trade', alt: 'Acceso Internacional success story' },
-        { badge: 'Success Story', titulo: 'Precol Agro · Export to London', alt: 'Precol plantain flour to London success story' },
-        { badge: 'Trade Methodology', titulo: 'Risk-Free Coffee Export', alt: 'Coffee export methodology and course' },
         { badge: 'Real Testimonial', titulo: 'Cristian Gómez · Testimonial', alt: 'Cristian Gómez video testimonial' },
         { badge: 'Real Testimonial', titulo: 'Café Mauro · Testimonial', alt: 'Café Mauro video testimonial' },
       ],
