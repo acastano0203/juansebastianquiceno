@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archivoIcs, enlaceGoogleCalendar, enlaceValido, estadoSesion, localAUtc, proximaSesion, utcALocal } from './cohortes';
+import { archivoIcs, bloquesHoras, claveAgendada, enlaceGoogleCalendar, enlaceValido, estadoSesion, localAUtc, proximaSesion, utcALocal } from './cohortes';
 
 const sesion = (inicia_en, extra = {}) => ({ id: inicia_en, inicia_en, duracion_min: 90, tema: 'Incoterms', modalidad: 'en_vivo', ...extra });
 
@@ -18,6 +18,24 @@ describe('zonas horarias de las cohortes', () => {
     expect(localAUtc('', 'America/Bogota')).toBeNull();
     expect(localAUtc('30/12/2026 15:00', 'America/Bogota')).toBeNull();
     expect(utcALocal(null)).toBe('');
+  });
+});
+
+describe('horas que se ofrecen', () => {
+  it('van cada 30 minutos de 6:00 a 21:30, sin repetir', () => {
+    const horas = bloquesHoras().flatMap((b) => b.horas);
+    expect(horas).toHaveLength(32);
+    expect(new Set(horas).size).toBe(32);
+    expect([horas[0], horas[1], horas.at(-1)]).toEqual(['06:00', '06:30', '21:30']);
+    expect(bloquesHoras()[1].horas[0]).toBe('12:00');
+  });
+});
+
+describe('sesiones ya agregadas al calendario', () => {
+  it('deja de contar como agregada si cambia el horario, no si cambia el tema', () => {
+    const s = sesion('2026-12-31T20:00:00Z', { id: 'a' });
+    expect(claveAgendada({ ...s, tema: 'Otro', inicia_en: '2026-12-31T20:00:00+00:00' })).toBe(claveAgendada(s));
+    expect(claveAgendada({ ...s, inicia_en: '2026-12-31T21:00:00Z' })).not.toBe(claveAgendada(s));
   });
 });
 

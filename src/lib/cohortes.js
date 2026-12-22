@@ -42,13 +42,27 @@ export function localAUtc(valor, zona = ZONA_PREDETERMINADA) {
   return new Date(t).toISOString();
 }
 
-/** ISO en UTC → '2026-12-30T15:00' en `zona` (para el campo datetime-local del formulario). */
+/** ISO en UTC → '2026-12-30T15:00' en `zona` (para el formulario de la sesión). */
 export function utcALocal(iso, zona = ZONA_PREDETERMINADA) {
   if (!iso) return '';
   const f = new Date(iso);
   const d = new Date(f.getTime() + desfase(f, zona) * 60000);
   return d.toISOString().slice(0, 16);
 }
+
+/** Horas de inicio que se ofrecen, cada 30 minutos de 6:00 a. m. a 9:30 p. m. */
+export function bloquesHoras() {
+  const horas = (desde, hasta) => Array.from({ length: (hasta - desde) * 2 }, (_, i) => `${String(desde + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+  return [
+    { id: 'manana', horas: horas(6, 12) },
+    { id: 'tarde', horas: horas(12, 18) },
+    { id: 'noche', horas: horas(18, 22) },
+  ];
+}
+
+/** '15:00' → «3:00 p. m.» */
+export const textoHora = (hora, lang = 'es') =>
+  new Intl.DateTimeFormat(LOCALE(lang), { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(new Date(`2026-01-01T${hora}:00Z`));
 
 export const finSesion = (s) => new Date(new Date(s.inicia_en).getTime() + (s.duracion_min || 0) * 60000);
 
@@ -87,6 +101,9 @@ const fechaIcs = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, 
 
 /** Lugar de la sesión para el calendario: la dirección (presencial) o el enlace (en vivo). */
 const dondeSesion = (s) => (s.modalidad === 'presencial' ? s.lugar : s.enlace || s.lugar) || '';
+
+/** Identifica la sesión con su horario: si el equipo la mueve, cuenta como no agendada y se puede volver a agregar. */
+export const claveAgendada = (s) => `${s.id}|${new Date(s.inicia_en).getTime()}|${s.duracion_min}`;
 
 /** Enlace para agregar la sesión a Google Calendar. */
 export function enlaceGoogleCalendar(s, cohorte) {

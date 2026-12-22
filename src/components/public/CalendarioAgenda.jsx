@@ -20,10 +20,15 @@ function semanasDelMes(anio, mes) {
   return Array.from({ length: celdas.length / 7 }, (_, i) => celdas.slice(i * 7, i * 7 + 7));
 }
 
-export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
-  const hoy = useMemo(() => hoyBogota(), []);
-  const primero = useMemo(() => proximoDiaHabil(), []);
-  const ultimo = useMemo(() => ultimoDiaReservable(), []);
+/** rango { hoy, desde, hasta }: opcional; permite cualquier día entre esas fechas (cohortes) en vez de los días reservables. */
+export default function CalendarioAgenda({ valor, onCambio, lang, textos, rango }) {
+  const hoyAgenda = useMemo(() => hoyBogota(), []);
+  const primeroAgenda = useMemo(() => proximoDiaHabil(), []);
+  const ultimoAgenda = useMemo(() => ultimoDiaReservable(), []);
+  const hoy = rango?.hoy ?? hoyAgenda;
+  const primero = rango?.desde ?? primeroAgenda;
+  const ultimo = rango?.hasta ?? ultimoAgenda;
+  const elegible = (d) => (rango ? d >= primero && d <= ultimo : diaReservable(d));
   const [vista, setVista] = useState(() => ({ anio: (valor || primero).getFullYear(), mes: (valor || primero).getMonth() }));
   const [dir, setDir] = useState(0);
   const rejilla = useRef(null);
@@ -46,7 +51,7 @@ export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
 
   // Día que recibe el foco con Tab: el elegido si está en este mes; si no, el primero reservable del mes
   const diasMes = semanas.flat().filter(Boolean);
-  const enfocable = diasMes.find((d) => mismoDia(d, valor) && diaReservable(d)) || diasMes.find((d) => diaReservable(d));
+  const enfocable = diasMes.find((d) => mismoDia(d, valor) && elegible(d)) || diasMes.find((d) => elegible(d));
 
   const teclado = (e, d) => {
     const pasos = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
@@ -57,9 +62,9 @@ export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
     for (let i = 0; i < 14; i++) {
       x.setDate(x.getDate() + pasos);
       if (x < primero || x > ultimo) return;
-      if (diaReservable(x)) break;
+      if (elegible(x)) break;
     }
-    if (!diaReservable(x)) return;
+    if (!elegible(x)) return;
     onCambio(new Date(x));
     if (x.getMonth() !== vista.mes) mover(x > d ? 1 : -1);
     requestAnimationFrame(() => requestAnimationFrame(() => rejilla.current?.querySelector(`[data-dia="${ymdDe(x)}"]`)?.focus()));
@@ -107,7 +112,7 @@ export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
               <div key={i} className="grid grid-cols-7 gap-1">
                 {semana.map((d, j) => {
                   if (!d) return <span key={j} />;
-                  const libre = diaReservable(d);
+                  const libre = elegible(d);
                   const elegido = mismoDia(d, valor);
                   const esHoy = mismoDia(d, hoy);
                   const festivo = esFestivo(d);
@@ -143,7 +148,7 @@ export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
         </AnimatePresence>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-[12px] text-muted">
+      {!rango && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-[12px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="size-2.5 rounded-full bg-mist ring-1 ring-sage" />
           {textos.disponible}
@@ -156,7 +161,7 @@ export default function CalendarioAgenda({ valor, onCambio, lang, textos }) {
           <span aria-hidden="true" className="text-[#A9B9B6] line-through decoration-clay/50">8</span>
           {textos.festivo}
         </span>
-      </div>
+      </div>}
     </div>
     </MotionConfig>
   );

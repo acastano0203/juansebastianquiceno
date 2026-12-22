@@ -1,7 +1,8 @@
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CalendarAdd01Icon, Clock01Icon, Location01Icon, Video01Icon } from '@hugeicons/core-free-icons';
+import { Clock01Icon, Location01Icon, Video01Icon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
-import { ciudadZona, enlaceGoogleCalendar, estadoSesion, nombreZona, textoSesion } from '../../lib/cohortes';
+import { ciudadZona, estadoSesion, nombreZona, textoSesion } from '../../lib/cohortes';
+import BotonCalendario from './BotonCalendario';
 
 const zonaNavegador = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -101,15 +102,12 @@ export default function SesionCohorte({ s, numero, cohorte }) {
               {x.entrar}
             </a>
           )}
-          <a
-            href={enlaceGoogleCalendar(s, cohorte)}
-            target="_blank"
-            rel="noreferrer"
+          <BotonCalendario
+            s={s}
+            cohorte={cohorte}
+            claseAgendada="min-h-11 px-1 text-[13.5px] font-semibold text-good"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-line bg-white px-4 text-sm font-semibold text-ink no-underline hover:border-ink"
-          >
-            <HugeiconsIcon icon={CalendarAdd01Icon} size={16} aria-hidden="true" />
-            {x.agregarCalendario}
-          </a>
+          />
         </div>
       )}
     </li>

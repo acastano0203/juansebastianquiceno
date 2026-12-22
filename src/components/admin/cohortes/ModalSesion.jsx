@@ -4,6 +4,7 @@ import { useI18n } from '../../../i18n/LanguageContext';
 import { Campo, entrada } from '../../academia/ModalAgendar';
 import { Button } from '../../ui/Button';
 import Dialogo from '../Dialogo';
+import CampoFechaHora from './CampoFechaHora';
 import { ciudadZona, enlaceValido, localAUtc, MODALIDADES, nombreZona, utcALocal } from '../../../lib/cohortes';
 import { guardarSesion } from '../../../services/cohortes';
 
@@ -12,7 +13,7 @@ const DURACIONES = [30, 45, 60, 90, 120, 150, 180, 240];
 /**
  * Programar (sesion = null) o editar una sesión de la cohorte. La fecha y hora se escriben en la zona de la
  * cohorte (no en la del navegador), que es la misma con la que sale en el correo.
- * anterior: última sesión programada, para proponer la misma modalidad, lugar y enlace.
+ * anterior: última sesión programada, para proponer la misma hora, modalidad, lugar y enlace.
  */
 export default function ModalSesion({ cohorte, sesion, anterior, onCerrar, onGuardado }) {
   const { t, lang } = useI18n();
@@ -76,8 +77,19 @@ export default function ModalSesion({ cohorte, sesion, anterior, onCerrar, onGua
         </Campo>
 
         <div className="flex flex-wrap gap-3">
-          <Campo id={`${id}-inicia`} label={x.fecha} error={err.inicia} className="flex-[2_1_220px]">
-            <input id={`${id}-inicia`} type="datetime-local" className={entrada(err.inicia)} value={d.inicia} onChange={set('inicia')} aria-invalid={!!err.inicia} />
+          <Campo id={`${id}-inicia`} label={x.fecha} error={err.inicia} className="flex-[1_1_100%]">
+            <CampoFechaHora
+              id={`${id}-inicia`}
+              label={x.fecha}
+              valor={d.inicia}
+              onCambio={(inicia) => {
+                setD((v) => ({ ...v, inicia }));
+                if (inicia) setErr((v) => ({ ...v, inicia: undefined }));
+              }}
+              zona={cohorte.zona_horaria}
+              horaSugerida={anterior ? utcALocal(anterior.inicia_en, cohorte.zona_horaria).slice(11) : ''}
+              error={err.inicia}
+            />
             <span className="text-xs text-muted">{t('coh.formSesion.enZona', { zona: `${ciudadZona(cohorte.zona_horaria)} · ${nombreZona(cohorte.zona_horaria, lang)}` })}</span>
           </Campo>
           <Campo id={`${id}-dur`} label={x.duracion} className="flex-[1_1_140px]">

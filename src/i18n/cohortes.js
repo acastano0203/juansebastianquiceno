@@ -82,6 +82,14 @@ const ES = {
       crear: 'Crear cohorte',
       guardar: 'Guardar',
     },
+    fechaHora: {
+      elegir: 'Elige el día y la hora',
+      faltaHora: 'elige la hora',
+      otraHora: 'Hora exacta',
+      listo: 'Listo',
+      bloques: { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' },
+      calendario: { mesAnterior: 'Mes anterior', mesSiguiente: 'Mes siguiente', disponible: 'Disponible', hoy: 'Hoy', festivo: 'Festivo' },
+    },
     formSesion: {
       tituloNueva: 'Programar sesión',
       tituloEditar: 'Editar sesión',
@@ -212,6 +220,14 @@ const EN = {
       cancelar: 'Cancel',
       crear: 'Create cohort',
       guardar: 'Save',
+    },
+    fechaHora: {
+      elegir: 'Choose the day and time',
+      faltaHora: 'choose the time',
+      otraHora: 'Exact time',
+      listo: 'Done',
+      bloques: { manana: 'Morning', tarde: 'Afternoon', noche: 'Evening' },
+      calendario: { mesAnterior: 'Previous month', mesSiguiente: 'Next month', disponible: 'Available', hoy: 'Today', festivo: 'Holiday' },
     },
     formSesion: {
       tituloNueva: 'Schedule session',

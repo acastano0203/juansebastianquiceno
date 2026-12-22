@@ -1,16 +1,18 @@
 import { useMemo } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CalendarAdd01Icon, Download04Icon, UserGroupIcon, Video01Icon } from '@hugeicons/core-free-icons';
+import { Download04Icon, UserGroupIcon, Video01Icon } from '@hugeicons/core-free-icons';
 import { useI18n } from '../../i18n/LanguageContext';
 import { Animaciones, Aparecer } from '../../components/ui/Aparecer';
 import SesionCohorte, { cuandoEs, LugarSesion, useHorario } from '../../components/aula/SesionCohorte';
-import { archivoIcs, enlaceGoogleCalendar, estadoSesion, ordenarSesiones, proximaSesion } from '../../lib/cohortes';
+import BotonCalendario, { marcarAgendadas } from '../../components/aula/BotonCalendario';
+import { archivoIcs, estadoSesion, ordenarSesiones, proximaSesion } from '../../lib/cohortes';
 
 function descargarIcs(cohorte) {
   const url = URL.createObjectURL(new Blob([archivoIcs(cohorte, cohorte.sesiones)], { type: 'text/calendar;charset=utf-8' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: `${cohorte.nombre.replace(/[^\w\- ]+/g, '').trim() || 'cohorte'}.ics` });
   a.click();
+  marcarAgendadas(cohorte.sesiones.filter((s) => estadoSesion(s) !== 'pasada'));
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -62,15 +64,13 @@ export function ProximaSesion({ cohortes, compacta = false }) {
               {x.entrar}
             </a>
           )}
-          <a
-            href={enlaceGoogleCalendar(s, c)}
-            target="_blank"
-            rel="noreferrer"
+          <BotonCalendario
+            s={s}
+            cohorte={c}
+            icono={18}
+            claseAgendada="min-h-11 justify-center text-[14px] font-semibold text-sage"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/25 px-5 text-[15px] font-semibold text-white no-underline hover:border-white"
-          >
-            <HugeiconsIcon icon={CalendarAdd01Icon} size={18} aria-hidden="true" />
-            {x.agregarCalendario}
-          </a>
+          />
         </div>
       </div>
     </article>
