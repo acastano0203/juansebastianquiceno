@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { Campo, entrada } from '../../academia/ModalAgendar';
@@ -6,10 +6,12 @@ import { Button } from '../../ui/Button';
 import Dialogo from '../Dialogo';
 import { crearEstudiante } from '../../../services/alumnosAdmin';
 import { EnlaceAcceso } from './CuentaAula';
+import { ESTUDIANTE_VACIO, borrarBorrador, conDatos, guardarBorrador, leerBorrador } from '../../../lib/borradorEstudiante';
 
 // Estudiante que pagó por fuera de Stripe (transferencia, efectivo…): queda como inscripción pagada
 // (origen "manual") y recibe su acceso al aula por correo o con un enlace que el equipo le comparte.
 // La contraseña la crea el propio estudiante con ese enlace.
+// Lo escrito se guarda como borrador (lib/borradorEstudiante.js): cerrar la ventana no lo pierde, solo «Vaciar formulario».
 
 const CAMPOS = ['nombre', 'correo', 'telefono', 'pais', 'ciudad', 'direccion', 'monto'];
 const MONEDAS = ['USD', 'COP', 'EUR'];
@@ -32,12 +34,31 @@ export default function ModalNuevoEstudiante({ onCerrar, onCreado }) {
   const x = t('insc.form');
   const errores = t('insc.erroresAcceso');
   const id = useId();
-  const [d, setD] = useState({ nombre: '', correo: '', telefono: '', pais: 'Colombia', ciudad: '', direccion: '', monto: '', moneda: 'USD', notas: '', envio: 'correo' });
+  const [d, setD] = useState(() => leerBorrador()?.datos || ESTUDIANTE_VACIO);
+  const [recuperado, setRecuperado] = useState(() => conDatos(d));
   const [err, setErr] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState('');
   const [resultado, setResultado] = useState(null); // { enlace?, error_acceso? }
   const set = (k) => (e) => setD((v) => ({ ...v, [k]: e.target.value }));
+
+  useEffect(() => {
+    guardarBorrador(d, true);
+  }, [d]);
+
+  // Cerrar conserva el borrador, pero la ventana ya no se reabre sola
+  const cerrar = () => {
+    guardarBorrador(d, false);
+    onCerrar();
+  };
+
+  const vaciar = () => {
+    setD(ESTUDIANTE_VACIO);
+    setErr({});
+    setErrorEnvio('');
+    setRecuperado(false);
+    document.getElementById(`${id}-nombre`)?.focus();
+  };
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -53,6 +74,7 @@ export default function ModalNuevoEstudiante({ onCerrar, onCreado }) {
     try {
       const { envio, ...datos } = d;
       const r = await crearEstudiante(datos, envio);
+      borrarBorrador();
       setResultado(r);
       onCreado();
     } catch (ex) {
@@ -64,7 +86,7 @@ export default function ModalNuevoEstudiante({ onCerrar, onCreado }) {
 
   if (resultado)
     return (
-      <Dialogo titulo={x.listo} subtitulo={d.nombre} cerrarLabel={x.cerrar} onCerrar={onCerrar} ancho={520}>
+      <Dialogo titulo={x.listo} subtitulo={d.nombre} cerrarLabel={x.cerrar} onCerrar={onCerrar} cerrarAlFondo={false} ancho={520}>
         <div className="flex flex-col gap-4">
           {resultado.error_acceso ? (
             <p role="alert" className="m-0 rounded-xl border border-[#B3261E]/30 bg-[#FFF7F6] p-3.5 text-sm leading-[1.55] text-[#8C1D18]">
@@ -96,8 +118,16 @@ export default function ModalNuevoEstudiante({ onCerrar, onCreado }) {
   );
 
   return (
-    <Dialogo titulo={x.titulo} subtitulo={x.sub} cerrarLabel={x.cancelar} onCerrar={onCerrar} ancho={620}>
+    <Dialogo titulo={x.titulo} subtitulo={x.sub} cerrarLabel={x.cerrarGuardando} onCerrar={cerrar} cerrarAlFondo={false} ancho={620}>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+        {recuperado && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF3D6] px-3.5 py-2.5 text-sm text-clay-ink">
+            <span>{x.recuperado}</span>
+            <button type="button" onClick={vaciar} className="min-h-9 cursor-pointer border-0 bg-transparent p-0 font-semibold text-ink underline underline-offset-2">
+              {x.vaciar}
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3">
           {campo('nombre', {}, 'flex-[1_1_100%]')}
           {campo('correo', { type: 'email', inputMode: 'email' }, 'flex-[1_1_240px]')}
@@ -141,7 +171,7 @@ export default function ModalNuevoEstudiante({ onCerrar, onCreado }) {
         )}
 
         <div className="flex flex-wrap justify-end gap-2.5">
-          <Button variant="outline" size="md" onClick={onCerrar}>
+          <Button variant="outline" size="md" onClick={cerrar}>
             {x.cancelar}
           </Button>
           <Button type="submit" variant="ink" size="md" disabled={enviando} aria-busy={enviando}>

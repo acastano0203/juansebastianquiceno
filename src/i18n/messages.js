@@ -209,6 +209,9 @@ export const MESSAGES = {
         envioCorreo: { t: 'Por correo', d: 'Le llega un correo para crear su contraseña y entrar al aula.' },
         envioEnlace: { t: 'Enlace para compartir', d: 'Te damos el enlace y tú se lo envías (por ejemplo por WhatsApp).' },
         crear: 'Crear estudiante',
+        cerrarGuardando: 'Cerrar (se conserva lo escrito)',
+        recuperado: 'Recuperamos lo que llevabas escrito.',
+        vaciar: 'Vaciar formulario',
         cancelar: 'Cancelar',
         cerrar: 'Listo',
         err: {
@@ -720,6 +723,9 @@ export const MESSAGES = {
         envioCorreo: { t: 'By email', d: 'They get an email to create their password and enter the classroom.' },
         envioEnlace: { t: 'Link to share', d: 'We give you the link and you send it to them (e.g. on WhatsApp).' },
         crear: 'Create student',
+        cerrarGuardando: 'Close (your entries are kept)',
+        recuperado: 'We restored what you had typed.',
+        vaciar: 'Clear form',
         cancelar: 'Cancel',
         cerrar: 'Done',
         err: {

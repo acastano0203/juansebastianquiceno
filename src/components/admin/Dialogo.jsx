@@ -2,7 +2,8 @@ import { useEffect, useId, useRef } from 'react';
 import { Close } from '../ui/Icons';
 
 // Ventana modal del panel sobre <dialog> nativo: Escape cierra, el foco queda dentro y vuelve al botón que la abrió.
-export default function Dialogo({ titulo, subtitulo, cerrarLabel, onCerrar, children, ancho = 560 }) {
+// cerrarAlFondo={false}: un clic fuera no la cierra (formularios largos, donde se perdería lo escrito).
+export default function Dialogo({ titulo, subtitulo, cerrarLabel, onCerrar, cerrarAlFondo = true, children, ancho = 560 }) {
   const ref = useRef();
   const id = useId();
   const alCerrar = useRef(onCerrar);
@@ -23,7 +24,7 @@ export default function Dialogo({ titulo, subtitulo, cerrarLabel, onCerrar, chil
       aria-labelledby={`${id}-t`}
       style={{ width: `min(${ancho}px, calc(100% - 24px))` }}
       className="m-auto box-border max-h-[calc(100dvh-24px)] max-w-none overflow-y-auto rounded-[28px_28px_28px_6px] border-0 bg-white p-0 text-ink backdrop:bg-[rgba(9,28,29,0.55)]"
-      onClick={(e) => e.target === ref.current && ref.current.close()}
+      onClick={(e) => cerrarAlFondo && e.target === ref.current && ref.current.close()}
     >
       <div className="flex items-start justify-between gap-4 border-b border-line-2 px-6 py-5">
         <div className="flex min-w-0 flex-col gap-1">

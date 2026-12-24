@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { BotonEliminar, ConfirmarEliminar, FichaDetalle, propsFila } from '../../components/admin/GrillaAcciones';
 import CuentaAula from '../../components/admin/inscripciones/CuentaAula';
 import ModalNuevoEstudiante from '../../components/admin/inscripciones/ModalNuevoEstudiante';
+import { leerBorrador } from '../../lib/borradorEstudiante';
 
 // Inscripciones al Curso de Exportación de Café (tabla inscripciones_curso).
 // Los estados "pagado", "abandonado" y "reembolsado" los pone el webhook de Stripe;
@@ -33,7 +34,7 @@ export default function Inscripciones() {
   const [filtro, setFiltro] = useState('todos');
   const [ficha, setFicha] = useState(null); // fila abierta con doble clic
   const [borrar, setBorrar] = useState(null); // fila por eliminar (pide confirmación)
-  const [nuevo, setNuevo] = useState(false); // ventana «Nuevo estudiante»
+  const [nuevo, setNuevo] = useState(() => !MODO_DEMO && !!leerBorrador()?.abierto); // ventana «Nuevo estudiante»: se reabre si quedó a medias
   const origen = (o) => (o === 'manual' ? x.origenManual : o);
 
   const eliminar = async (fila) => {

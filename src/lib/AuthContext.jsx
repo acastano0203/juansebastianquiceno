@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { obtenerSupabase, supabaseConfigurado } from './supabase';
+import { borrarBorrador } from './borradorEstudiante';
 import { CLAVES_MODULOS, puedeEntrar } from '../config/permisos';
 
 // Dos modos:
@@ -91,6 +92,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    borrarBorrador();
     if (!MODO_DEMO) {
       const sb = await obtenerSupabase();
       await sb.auth.signOut();
