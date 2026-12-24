@@ -1,0 +1,6 @@
+# El panel, el aula y las páginas de gracias no se bloquean aquí: llevan "noindex" en su HTML,
+# y Google solo puede leer esa indicación si se le permite abrirlas.
+User-agent: *
+Disallow:
+
+Sitemap: https://www.juansebastianquiceno.com/sitemap.xml

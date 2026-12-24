@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useProximoLead } from './data/LeadsContext';
 import ScrollAlNavegar from './components/ui/ScrollAlNavegar';
 import MetaPixelRutas from './components/ui/MetaPixelRutas';
+import Seo from './components/ui/Seo';
 import Landing from './pages/public/Landing';
 import SobreMi from './pages/public/SobreMi';
 import CasosExito from './pages/public/CasosExito';
@@ -59,6 +60,7 @@ export default function App() {
   return (
     <>
       <ScrollAlNavegar />
+      <Seo />
       <MetaPixelRutas />
     <Routes>
       <Route path="/" element={<Landing />} />

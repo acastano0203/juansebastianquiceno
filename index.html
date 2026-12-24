@@ -12,7 +12,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Verificación del dominio en Meta Business (debe estar en el HTML, no cargada por JavaScript) -->
     <meta name="facebook-domain-verification" content="2qmyy7i9acl2hc8x2yrgr8du1dllcc" />
-    <title>Acceso Internacional · Costos y Cubicaje Inteligente</title>
+    <!-- Título, descripción y demás etiquetas por página: src/config/seo.js (se escriben aquí al compilar) -->
+    <title>Juan Sebastián Quiceno</title>
+    <!-- El HTML llega en español: si la persona ya eligió inglés, se oculta hasta que carga la página en inglés -->
+    <script>try{if(localStorage.getItem('jsq.lang.v1')==='en')document.documentElement.classList.add('espera-idioma')}catch(e){}</script>
+    <style>.espera-idioma #root{visibility:hidden}</style>
     <!-- Isotipo oficial de juansebastianquiceno.com -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

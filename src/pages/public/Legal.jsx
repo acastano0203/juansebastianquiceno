@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n/LanguageContext';
 import PaginaSeccion from '../../components/public/PaginaSeccion';
@@ -38,10 +38,6 @@ export default function Legal({ doc }) {
   };
   const r = (s) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
   const fecha = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(VERSION_LEGAL + 'T12:00:00'));
-
-  useEffect(() => {
-    document.title = `${x.titulo} · Juan Sebastián Quiceno`;
-  }, [x.titulo]);
 
   return (
     <PaginaSeccion>

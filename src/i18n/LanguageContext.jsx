@@ -9,9 +9,11 @@ function initialLang() {
     const saved = localStorage.getItem(KEY);
     if (saved === 'es' || saved === 'en') return saved;
   } catch {
-    // sin almacenamiento: se usa el idioma del navegador
+    // sin almacenamiento: español
   }
-  return typeof navigator !== 'undefined' && navigator.language?.startsWith('en') ? 'en' : 'es';
+  // Español siempre, salvo que la persona haya elegido inglés. No se mira el idioma del navegador porque el robot
+  // de Google se presenta en inglés, y guardaría el sitio en inglés.
+  return 'es';
 }
 
 function lookup(obj, key) {
@@ -32,7 +34,7 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = lang === 'en' ? 'Acceso Internacional · Smart Costs and Load Planning' : 'Acceso Internacional · Costos y Cubicaje Inteligente';
+    document.documentElement.classList.remove('espera-idioma'); // ver index.html
   }, [lang]);
 
   // t('seccion.clave', { var }) — devuelve el texto (o arreglo/objeto) con las variables reemplazadas

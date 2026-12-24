@@ -1,13 +1,76 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/presentacion-del-curso",
+      "destination": "/curso-exportacion-cafe",
+      "permanent": true
+    },
+    {
+      "source": "/simulador",
+      "destination": "/curso-exportacion-cafe?herramientas=1",
+      "permanent": false
+    },
+    {
+      "source": "/diagnostico",
+      "destination": "/curso-exportacion-cafe?herramientas=1",
+      "permanent": false
+    },
+    {
+      "source": "/cubicaje",
+      "destination": "/curso-exportacion-cafe?herramientas=1",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.vcf",
       "headers": [
-        { "key": "Content-Type", "value": "text/vcard; charset=utf-8" },
-        { "key": "Content-Disposition", "value": "attachment; filename=\"juan-sebastian-quiceno.vcf\"" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Content-Type",
+          "value": "text/vcard; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"juan-sebastian-quiceno.vcf\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/aula",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/aula/(.*)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/academia",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/academia/(.*)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/curso-exportacion-cafe/gracias",
+      "destination": "/app.html"
+    }
+  ]
 }

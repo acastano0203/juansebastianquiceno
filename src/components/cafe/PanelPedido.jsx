@@ -211,6 +211,9 @@ export default function PanelPedido({ lote, onCerrar, onReservar }) {
     };
   }, [abierto, onCerrar]);
 
+  // Al generar el HTML de la página (scripts/prerender.mjs) no hay document donde montar el panel
+  if (typeof document === 'undefined') return null;
+
   return createPortal(
     <MotionConfig reducedMotion="user">
       <AnimatePresence>

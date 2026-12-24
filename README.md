@@ -46,8 +46,8 @@ los prospectos a una base de datos.
 ## Idiomas
 
 Español e inglés, con selector de bandera (España / EE. UU.) en la landing, el simulador, el login y
-la barra lateral del panel. El idioma elegido se guarda en el navegador; la primera vez se toma del
-idioma del navegador.
+la barra lateral del panel. El idioma elegido se guarda en el navegador; la primera vez es
+siempre español (el robot de Google navega en inglés y guardaría el sitio en inglés).
 
 - Textos del simulador: `src/i18n/simulador.js`.
 - Textos de la interfaz: `src/i18n/messages.js` (`t('seccion.clave', { variables })` vía `useI18n()`).
@@ -55,6 +55,13 @@ idioma del navegador.
 - Fechas y horas: `src/lib/format.js` reciben `lang`.
 - Se mantienen en español a propósito: el documento de la propuesta y los mensajes de WhatsApp
   (son lo que recibe el cliente), y los datos escritos por personas (nombres, notas, transcripciones).
+
+## SEO
+
+- `src/config/seo.js`: título, descripción y datos estructurados de cada página pública. Una página nueva se agrega
+  ahí para que entre al sitemap y se genere su HTML; lo que no esté ahí sale con `noindex`.
+- `scripts/prerender.mjs` (parte de `npm run build`): genera el HTML de cada página, `sitemap.xml`, `app.html` y `404.html`.
+- Una ruta privada nueva (fuera de `/admin` y `/aula`) se agrega también en `rewrites` de `vercel.json`.
 
 ## Estructura
 
