@@ -6,7 +6,7 @@ import { ArrowRight } from '../ui/Icons';
 import SiteHeader from './SiteHeader';
 import ServiciosHero from './ServiciosHero';
 import { AparecerImagen, Elemento, Grupo } from '../ui/Aparecer';
-import foto from '../../assets/juan-sebastian-quiceno-hero-cafe.jpg';
+import foto from '../../assets/juan-sebastian-quiceno-hero-oficina.jpg';
 
 // Hero principal migrado de juansebastianquiceno.com: la consultoría de Juan Sebastián.
 // Las herramientas (simulador y cubicaje) ya no están en la portada: viven en el aula del alumno.
