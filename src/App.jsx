@@ -17,7 +17,7 @@ import CafeVerde from './pages/public/CafeVerde';
 import CursoCafe from './pages/public/CursoCafe';
 import CursoCafeGracias from './pages/public/CursoCafeGracias';
 import Inscripciones from './pages/admin/Inscripciones';
-// Administración del curso fuera del panel por ahora (todo se maneja desde el aula); el código sigue en pages/admin/Curso.jsx
+import Curso from './pages/admin/Curso';
 import AulaLayout from './pages/aula/AulaLayout';
 import AulaInicio from './pages/aula/Inicio';
 import AulaLeccion from './pages/aula/Leccion';
@@ -109,6 +109,7 @@ export default function App() {
         <Route path="propuestas/:id" element={PROPUESTAS_ACTIVAS ? <Permiso modulo="propuestas"><Propuesta /></Permiso> : <Navigate to="/admin" replace />} />
         <Route path="resultados" element={<Permiso modulo="resultados"><Resultados /></Permiso>} />
         <Route path="inscripciones" element={<Permiso modulo="inscripciones"><Inscripciones /></Permiso>} />
+        <Route path="curso" element={<Permiso modulo="curso"><Curso /></Permiso>} />
         <Route path="reservas" element={<Permiso modulo="reservas"><Reservas /></Permiso>} />
         <Route path="cafe-verde" element={<Permiso modulo="cafe"><Reservas key="cafe" soloCafe /></Permiso>} />
         <Route path="cohortes" element={<Permiso modulo="cohortes"><Cohortes /></Permiso>} />

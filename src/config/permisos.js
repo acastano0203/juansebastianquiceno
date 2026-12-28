@@ -12,8 +12,8 @@ export const MODULOS = [
   { clave: 'propuestas', ruta: PROPUESTAS_ACTIVAS ? '/admin/propuestas' : null },
   { clave: 'resultados', ruta: '/admin/resultados' },
   { clave: 'inscripciones', ruta: '/admin/inscripciones' },
-  // Sin página en el panel por ahora: el permiso solo da la vista previa del aula (/aula) al equipo
-  { clave: 'curso', ruta: null },
+  // Lecciones, materiales, tests y alumnos; también da la vista previa del aula (/aula)
+  { clave: 'curso', ruta: '/admin/curso' },
   { clave: 'reservas', ruta: '/admin/reservas' },
   { clave: 'cafe', ruta: '/admin/cafe-verde' },
   { clave: 'cubicaje', ruta: '/admin/cubicaje' },

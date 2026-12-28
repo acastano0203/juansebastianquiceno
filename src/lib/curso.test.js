@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nombreArchivo, textoPdf } from './pdfApuntes';
-import { apuntesPorLeccion, armarSecuencia, avance, datosVideo, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductor, urlReproductorVimeo, validarTest, duracionTotal } from './curso';
+import { apuntesPorLeccion, armarSecuencia, avance, datosVideo, datosVimeo, estadoSecuencia, hilos, limpiarPreguntas, mejoresIntentos, pasoSiguiente, urlReproductor, urlReproductorVimeo, validarTest, duracionTotal, enlaceWeb } from './curso';
 
 describe('datosVideo (OneDrive)', () => {
   it('reconoce enlaces de OneDrive y arma el de inserción', () => {
@@ -136,5 +136,16 @@ describe('pdf de apuntes', () => {
   });
   it('arma un nombre de archivo seguro', () => {
     expect(nombreArchivo('Apuntes Curso de Café', 'José Pérez')).toBe('apuntes-curso-de-cafe-jose-perez.pdf');
+  });
+});
+
+describe('enlaceWeb', () => {
+  it('acepta http(s) y completa https:// si falta', () => {
+    expect(enlaceWeb(' https://drive.google.com/a?b=1 ')).toBe('https://drive.google.com/a?b=1');
+    expect(enlaceWeb('HTTP://ejemplo.com/x')).toBe('http://ejemplo.com/x');
+    expect(enlaceWeb('ejemplo.com/guia')).toBe('https://ejemplo.com/guia');
+  });
+  it('rechaza lo que no es una dirección web', () => {
+    for (const v of ['', null, 'hola', 'dos palabras.com', 'javascript:alert(1)', 'https://']) expect(enlaceWeb(v)).toBeNull();
   });
 });

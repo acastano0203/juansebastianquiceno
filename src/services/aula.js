@@ -241,15 +241,21 @@ const nombreSeguro = (n) =>
     .replace(/-+/g, '-')
     .slice(-80);
 
-export async function subirMaterial(leccionId, archivo, titulo) {
+/** Sube el archivo al bucket privado y devuelve su ruta. */
+async function subirArchivo(sb, leccionId, archivo) {
   if (archivo.size > MAX_MATERIAL) throw fallo('muy_grande');
-  const sb = await obtenerSupabase();
   const ruta = `${leccionId}/${Date.now()}-${nombreSeguro(archivo.name)}`;
-  const { error: e1 } = await sb.storage.from(BUCKET_MATERIALES).upload(ruta, archivo, { contentType: archivo.type || 'application/octet-stream' });
-  if (e1) throw fallo('subir');
+  const { error } = await sb.storage.from(BUCKET_MATERIALES).upload(ruta, archivo, { contentType: archivo.type || 'application/octet-stream' });
+  if (error) throw fallo('subir');
+  return ruta;
+}
+
+export async function subirMaterial(leccionId, archivo, titulo) {
+  const sb = await obtenerSupabase();
+  const ruta = await subirArchivo(sb, leccionId, archivo);
   const { data, error } = await sb
     .from('curso_materiales')
-    .insert({ leccion_id: leccionId, tipo: 'archivo', ruta, tamano: archivo.size, titulo: titulo?.trim() || archivo.name })
+    .insert({ leccion_id: leccionId, tipo: 'archivo', ruta, tamano: archivo.size, titulo: (titulo?.trim() || archivo.name).slice(0, 160) })
     .select()
     .single();
   if (error) {
@@ -263,6 +269,21 @@ export async function agregarEnlace(leccionId, titulo, url) {
   const sb = await obtenerSupabase();
   const { data, error } = await sb.from('curso_materiales').insert({ leccion_id: leccionId, tipo: 'enlace', titulo: titulo.trim(), url: url.trim() }).select().single();
   if (error) throw fallo('guardar');
+  return data;
+}
+
+/** Cambia el nombre de un material y, si se indica, su dirección (enlaces) o su archivo (se borra el anterior). */
+export async function editarMaterial(m, { titulo, url, archivo }) {
+  const sb = await obtenerSupabase();
+  const fila = { titulo: titulo.trim() };
+  if (m.tipo === 'enlace') fila.url = url;
+  else if (archivo) Object.assign(fila, { ruta: await subirArchivo(sb, m.leccion_id, archivo), tamano: archivo.size });
+  const { data, error } = await sb.from('curso_materiales').update(fila).eq('id', m.id).select().single();
+  if (error) {
+    if (fila.ruta) await sb.storage.from(BUCKET_MATERIALES).remove([fila.ruta]);
+    throw fallo('guardar');
+  }
+  if (fila.ruta) await sb.storage.from(BUCKET_MATERIALES).remove([m.ruta]);
   return data;
 }
 

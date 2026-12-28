@@ -95,6 +95,18 @@ export function urlReproductor(enlace) {
   return u.toString();
 }
 
+/** Dirección web de un material: completa https:// si falta. null si no es una dirección http(s) válida. */
+export function enlaceWeb(texto) {
+  const s = String(texto ?? '').trim();
+  if (!s || /\s/.test(s)) return null;
+  try {
+    const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(s) ? s : `https://${s}`);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Orden del curso: cada lección seguida de los tests ubicados después de ella.
  * lecciones ya vienen ordenadas; tests tiene despues_de = id de la lección.

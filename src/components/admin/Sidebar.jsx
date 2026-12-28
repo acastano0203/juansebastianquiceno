@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/AuthContext';
 import { PROPUESTAS_ACTIVAS } from '../../config/permisos';
 import { Imagotipo } from '../ui/Logo';
 import { useI18n } from '../../i18n/LanguageContext';
-import { Bean, CalendarCheck, CalendarClock } from 'lucide-react';
+import { Bean, BookOpen, CalendarCheck, CalendarClock } from 'lucide-react';
 import { Board, Chart, Graduacion, Logout, Pen, Usuarios } from '../ui/Icons';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 // import { Cubo } from '../cubicaje/PaqueteIcono'; // volver a importar al mostrar Cubicaje en el menú
@@ -15,6 +15,7 @@ const NAV = [
   { to: '/admin', end: true, key: 'pipeline', modulo: 'pipeline', Icon: Board },
   ...(PROPUESTAS_ACTIVAS ? [{ to: '/admin/propuestas', key: 'proposals', modulo: 'propuestas', Icon: Pen }] : []),
   { to: '/admin/inscripciones', key: 'inscripciones', modulo: 'inscripciones', Icon: Graduacion },
+  { to: '/admin/curso', key: 'curso', modulo: 'curso', Icon: BookOpen },
   { to: '/admin/reservas', key: 'reservas', modulo: 'reservas', Icon: CalendarCheck },
   { to: '/admin/cafe-verde', key: 'cafe', modulo: 'cafe', Icon: Bean },
   // prefix: la ficha de cada cohorte (/admin/cohortes/:id) deja marcado el menú

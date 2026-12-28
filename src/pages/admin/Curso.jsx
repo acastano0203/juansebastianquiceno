@@ -34,7 +34,7 @@ import {
 } from '../../services/aula';
 
 // Administración del aula del curso (permiso "curso"):
-// · Contenido: lecciones (video de Vimeo, descripción, materiales), su orden, y los tests, que se ubican después
+// · Contenido: lecciones (video de YouTube, Vimeo u OneDrive, descripción, materiales), su orden, y los tests, que se ubican después
 //   de cualquier lección con el botón que aparece debajo de cada una (o cambiando "Ubicación" en el test).
 // · Alumnos: avance de cada uno; quitar o devolver el acceso.
 // · Comentarios: lo último que preguntaron, para responder como equipo.
@@ -66,8 +66,10 @@ function Contenido({ datos, setDatos, onError }) {
   const [modalTest, setModalTest] = useState(null); // { test?, despuesDe? }
 
   const mover = async (i, dir) => {
-    const orden = [...lecciones];
-    [orden[i], orden[i + dir]] = [orden[i + dir], orden[i]];
+    const movidas = [...lecciones];
+    [movidas[i], movidas[i + dir]] = [movidas[i + dir], movidas[i]];
+    // Mismos valores que guarda reordenarLecciones: de ellos sale el orden de la próxima lección nueva
+    const orden = movidas.map((l, n) => ({ ...l, orden: (n + 1) * 10 }));
     const previo = lecciones;
     setDatos((d) => ({ ...d, lecciones: orden }));
     try {
