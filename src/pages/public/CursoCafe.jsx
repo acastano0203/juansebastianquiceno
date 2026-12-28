@@ -39,6 +39,7 @@ import portadaVideo from '../../assets/curso-cafe/video-presentacion.jpg'; // mi
 import caso5 from '../../assets/curso-cafe/caso-5.jpg'; // portada del Short de Cristian Gómez
 import caso6 from '../../assets/curso-cafe/caso-6.jpg'; // portada del Short de Café Mauro
 import caso1 from '../../assets/curso-cafe/caso-1.jpg'; // portada del video de Café Folklord
+import caso7 from '../../assets/curso-cafe/caso-7.jpg'; // portada del Short de Juan Diego Duque (Ducafé)
 
 // Landing de campaña (anuncios) del curso pregrabado. Lleva el menú del sitio para que nadie quede
 // sin salida; los llamados a comprar se repiten a lo largo de la página y en la barra fija del celular.
@@ -48,6 +49,7 @@ const CASOS = [
   { id: 'anZoQHRwLZw', img: caso5 },
   { id: 'FYwuxrAUEvc', img: caso6 },
   { id: 'O-pb-PaJLHg', img: caso1 },
+  { id: 'gCCPsbpd9dM', img: caso7 },
 ];
 const ICONOS_PROBLEMA = [Scale, CircleAlert, CircleAlert];
 const ICONOS_PERFIL = [Coffee, Store, Users];
@@ -255,7 +257,7 @@ function Evidencia() {
           <H2 t1={e.titulo} claro />
           <p className="m-0 text-base leading-[1.6] text-pale md:text-[17px]">{e.intro}</p>
         </Revelar>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-4">
           {CASOS.map((c, i) => {
             const caso = e.casos[i];
             return (
