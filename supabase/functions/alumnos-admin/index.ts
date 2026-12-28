@@ -1,4 +1,4 @@
-// Estudiantes del curso desde el panel (/admin/inscripciones):
+// Estudiantes del curso desde el panel (/admin/inscripciones y /admin/curso → Alumnos):
 //   · crear  { nombre, correo, telefono, pais, ciudad, direccion?, monto?, moneda?, notas?, envio }
 //            → alumno que pagó por fuera de Stripe (transferencia, efectivo…): crea la inscripción como "pagado"
 //              (origen "manual") y le da acceso al aula.
@@ -6,12 +6,15 @@
 //            → da o vuelve a dar acceso a una inscripción pagada. Sin cuenta: la crea con una invitación.
 //              Con cuenta: enlace para definir una contraseña nueva (recuperación).
 //   · cuenta { inscripcion_id } → datos de la cuenta del aula (correo, creada, último ingreso, acceso activo).
+//   · alumno { alumno_id, envio } → a un alumno que ya tiene cuenta y acceso, enlace nuevo para crear su contraseña
+//              (el anterior venció o se usó). No cambia su acceso ni su inscripción. Devuelve { telefono?, enlace? }.
 //
 // envio: "correo" → Supabase Auth le envía el correo (plantillas "Invite user" / "Reset password").
 //        "enlace" → no envía nada: devuelve el enlace para que el equipo lo comparta (p. ej. por WhatsApp).
 // La contraseña la define siempre el estudiante en /aula/nueva-clave: el equipo nunca la ve ni la conoce.
 //
 // Quién puede llamarla: una cuenta del panel con perfil activo y permiso "inscripciones" (o administrador).
+// La acción "alumno" también se permite con el permiso "curso".
 // Secretos: SITE_URL (el mismo de pago-curso: a dónde lleva el enlace), ALLOWED_ORIGINS (opcional).
 // Despliegue: supabase functions deploy alumnos-admin --no-verify-jwt   (el token se verifica abajo)
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
@@ -121,6 +124,39 @@ async function darAcceso(sb: SupabaseClient, ins: Inscripcion, envio: string, si
   return {};
 }
 
+/** Enlace nuevo de contraseña para un alumno con acceso, por correo o para compartir. */
+async function nuevaClaveAlumno(sb: SupabaseClient, id: unknown, envio: string, sitio: string) {
+  if (typeof id !== 'string') throw new Fallo('no_existe', 404);
+  const { data: al } = await sb.from('alumnos').select('id, activo, inscripcion_id').eq('id', id).maybeSingle();
+  if (!al) throw new Fallo('no_existe', 404);
+  if (!al.activo) throw new Fallo('inactivo', 409);
+  const { data: u } = await sb.auth.admin.getUserById(al.id);
+  const correo = u?.user?.email;
+  if (!correo) throw new Fallo('no_existe', 404);
+  const redirectTo = `${sitio}/aula/nueva-clave`;
+
+  if (envio === 'enlace') {
+    // El enlace abre la sesión de esa cuenta: si también es del panel, solo se le manda a su propio correo
+    const { data: perfil, error: e1 } = await sb.from('perfiles').select('id').eq('id', al.id).maybeSingle();
+    if (e1) throw new Fallo('servidor', 500);
+    if (perfil) throw new Fallo('es_equipo', 409);
+    const { data: r, error } = await sb.auth.admin.generateLink({ type: 'recovery', email: correo, options: { redirectTo } });
+    if (error || !r?.properties) {
+      console.error('generateLink', error?.message);
+      throw new Fallo('enlace', 502);
+    }
+    const { data: ins } = al.inscripcion_id ? await sb.from('inscripciones_curso').select('telefono').eq('id', al.inscripcion_id).maybeSingle() : { data: null };
+    return { enlace: r.properties.action_link, telefono: ins?.telefono ?? null };
+  }
+
+  const { error } = await sb.auth.resetPasswordForEmail(correo, { redirectTo });
+  if (error) {
+    console.error('recovery', error.message);
+    throw new Fallo(/rate|limit|seconds/i.test(error.message) ? 'limite_correos' : 'correo', 502);
+  }
+  return {};
+}
+
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get('origin'));
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
@@ -130,19 +166,20 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
   try {
-    // 1. ¿Quién llama? Token de sesión del panel con permiso "inscripciones"
+    // 1. ¿Quién llama? Token de sesión del panel con el permiso que pide la acción
     const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: auth } = await sb.auth.getUser(token);
     if (!auth?.user) throw new Fallo('sesion', 401);
     const { data: mio } = await sb.from('perfiles').select('activo, rol:roles(sistema, permisos)').eq('id', auth.user.id).maybeSingle();
     const miRol = mio as unknown as { activo: boolean; rol: { sistema: boolean; permisos: string[] } } | null;
-    if (!miRol?.activo || !(miRol.rol.sistema || miRol.rol.permisos.includes('inscripciones'))) throw new Fallo('permiso', 403);
+    const b = await req.json().catch(() => ({}));
+    const permisos = b.accion === 'alumno' ? ['inscripciones', 'curso'] : ['inscripciones'];
+    if (!miRol?.activo || !(miRol.rol.sistema || permisos.some((p) => miRol.rol.permisos.includes(p)))) throw new Fallo('permiso', 403);
 
     // El enlace lleva al mismo sitio desde donde trabaja el equipo (si está en SITE_URL); si no, al principal
     const origen = (req.headers.get('origin') || '').replace(/\/+$/, '');
     const sitio = SITIOS.includes(origen) ? origen : SITIOS[0];
 
-    const b = await req.json().catch(() => ({}));
     const envio = b.envio === 'enlace' ? 'enlace' : 'correo';
 
     switch (b.accion) {
@@ -176,6 +213,11 @@ Deno.serve(async (req) => {
         if (!sitio) throw new Fallo('sin_configurar', 500);
         const ins = await inscripcion(sb, b.inscripcion_id);
         return json({ ok: true, ...(await darAcceso(sb, ins, envio, sitio)) });
+      }
+
+      case 'alumno': {
+        if (!sitio) throw new Fallo('sin_configurar', 500);
+        return json({ ok: true, ...(await nuevaClaveAlumno(sb, b.alumno_id, envio, sitio)) });
       }
 
       case 'cuenta': {

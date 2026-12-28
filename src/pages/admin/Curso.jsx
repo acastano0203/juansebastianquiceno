@@ -19,6 +19,7 @@ import { MODO_DEMO } from '../../lib/AuthContext';
 import { Button } from '../../components/ui/Button';
 import ModalLeccion from '../../components/admin/curso/ModalLeccion';
 import ModalTest from '../../components/admin/curso/ModalTest';
+import ModalClaveAlumno from '../../components/admin/curso/ModalClaveAlumno';
 import { fechaCorta } from '../../components/aula/Comentarios';
 import { datosVideo, mejoresIntentos } from '../../lib/curso';
 import {
@@ -36,7 +37,7 @@ import {
 // Administración del aula del curso (permiso "curso"):
 // · Contenido: lecciones (video de YouTube, Vimeo u OneDrive, descripción, materiales), su orden, y los tests, que se ubican después
 //   de cualquier lección con el botón que aparece debajo de cada una (o cambiando "Ubicación" en el test).
-// · Alumnos: avance de cada uno; quitar o devolver el acceso.
+// · Alumnos: avance de cada uno; quitar o devolver el acceso; reenviar el enlace para crear la contraseña.
 // · Comentarios: lo último que preguntaron, para responder como equipo.
 
 const Icono = ({ i, size = 16 }) => <HugeiconsIcon icon={i} size={size} aria-hidden="true" />;
@@ -208,6 +209,7 @@ function Alumnos({ curso }) {
   const { t, lang } = useI18n();
   const x = t('cur.alumnos');
   const [d, setD] = useState(null);
+  const [clave, setClave] = useState(null); // alumno al que se le envía el enlace de contraseña
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -321,15 +323,23 @@ function Alumnos({ curso }) {
                   <Etiqueta tono={a.activo ? 'bg-[#DDF1E2] text-good' : 'bg-line-2 text-muted'}>{a.activo ? x.activo : x.inactivo}</Etiqueta>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Button variant="outline" size="sm" onClick={() => cambiarAcceso(a)}>
-                    {a.activo ? x.desactivar : x.activar}
-                  </Button>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {a.activo && (
+                      <Button variant="ink" size="sm" className="whitespace-nowrap" onClick={() => setClave(a)}>
+                        {x.clave}
+                      </Button>
+                    )}
+                    <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => cambiarAcceso(a)}>
+                      {a.activo ? x.desactivar : x.activar}
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {clave && <ModalClaveAlumno alumno={clave} onCerrar={() => setClave(null)} />}
     </div>
   );
 }

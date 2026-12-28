@@ -30,5 +30,8 @@ export const crearEstudiante = (datos, envio) => llamar({ accion: 'crear', ...da
 /** Envía (o reenvía) el acceso al aula de una inscripción pagada. Devuelve { enlace? }. */
 export const enviarAcceso = (inscripcionId, envio) => llamar({ accion: 'acceso', inscripcion_id: inscripcionId, envio });
 
+/** Enlace nuevo de contraseña para un alumno con acceso (el anterior venció o se usó). Devuelve { enlace?, telefono? }. */
+export const enviarClaveAlumno = (alumnoId, envio) => llamar({ accion: 'alumno', alumno_id: alumnoId, envio });
+
 /** { cuenta: null | { correo, creada, invitado, confirmada, ultimo_ingreso, alumno: { activo, herramientas_hasta } } } */
 export const cuentaEstudiante = (inscripcionId) => llamar({ accion: 'cuenta', inscripcion_id: inscripcionId });

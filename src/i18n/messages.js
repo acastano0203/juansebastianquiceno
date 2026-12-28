@@ -260,6 +260,10 @@ export const MESSAGES = {
       erroresAcceso: {
         ya_inscrito: 'Ese correo ya tiene una inscripción pagada. Búscala en la lista y envíale el acceso desde su ficha.',
         no_pagado: 'Esta inscripción no está pagada.',
+        inactivo: 'Este alumno no tiene acceso al aula. Dale acceso primero.',
+        es_equipo: 'Esta cuenta también entra al panel: por seguridad, el enlace solo se puede enviar a su correo.',
+        no_existe: 'No encontramos la cuenta de este alumno.',
+        accion: 'Falta actualizar la función alumnos-admin en Supabase.',
         limite_correos: 'Supabase llegó a su límite de correos por hora. Usa «Generar enlace para compartir» o configura un servidor de correo (SMTP) propio en Supabase.',
         correo: 'No se pudo enviar el correo. Revisa la configuración de correo de Supabase o usa el enlace para compartir.',
         enlace: 'No se pudo generar el enlace.',
@@ -774,6 +778,10 @@ export const MESSAGES = {
       erroresAcceso: {
         ya_inscrito: 'That email already has a paid sign-up. Find it in the list and send access from their record.',
         no_pagado: 'This sign-up is not paid.',
+        inactivo: 'This student has no classroom access. Give them access first.',
+        es_equipo: 'This account can also sign in to the panel: for security, the link can only be sent to its email.',
+        no_existe: 'We couldn’t find this student’s account.',
+        accion: 'The alumnos-admin function needs to be updated in Supabase.',
         limite_correos: 'Supabase reached its hourly email limit. Use “Generate link to share” or set up your own email server (SMTP) in Supabase.',
         correo: 'The email could not be sent. Check Supabase’s email settings or use the link to share.',
         enlace: 'The link could not be generated.',
