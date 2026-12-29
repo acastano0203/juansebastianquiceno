@@ -9,6 +9,7 @@ export const ENLACES_SITIO = [
   { to: '/criterios', clave: 'criterios.menu' },
   { to: '/programas', clave: 'programas.menu' },
   { to: '/videos-podcast', clave: 'videos.menu' },
+  { to: '/blog', clave: 'blog.menu' },
   { to: '/sedes', clave: 'sedes.menu' },
   { to: '/cafe-verde', clave: 'cafe.menu' },
 ];

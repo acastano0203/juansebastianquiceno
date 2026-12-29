@@ -6,6 +6,7 @@ import { LanguageProvider } from './i18n/LanguageContext';
 import App from './App';
 
 export { PAGINAS_SEO, SITIO, seoDe } from './config/seo';
+export { armarHtml, revisarPlantilla } from './lib/htmlPagina';
 
 // Solo se usa al compilar (scripts/prerender.mjs): devuelve el HTML de una página pública, en español.
 // Mismos proveedores que main.jsx.

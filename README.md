@@ -60,8 +60,21 @@ siempre español (el robot de Google navega en inglés y guardaría el sitio en 
 
 - `src/config/seo.js`: título, descripción y datos estructurados de cada página pública. Una página nueva se agrega
   ahí para que entre al sitemap y se genere su HTML; lo que no esté ahí sale con `noindex`.
-- `scripts/prerender.mjs` (parte de `npm run build`): genera el HTML de cada página, `sitemap.xml`, `app.html` y `404.html`.
+- `scripts/prerender.mjs` (parte de `npm run build`): genera el HTML de cada página, los sitemaps, `app.html` y `404.html`.
 - Una ruta privada nueva (fuera de `/admin` y `/aula`) se agrega también en `rewrites` de `vercel.json`.
+
+## Blog
+
+Se administra en `/admin/blog` (permiso `blog`) y se ve en `/blog` y `/blog/<artículo>`. Requiere la migración
+`20261229000000_blog.sql` (tabla `blog_articulos` y bucket público `blog`).
+
+- En producción `/blog`, los artículos y `sitemap-blog.xml` los entrega la función `api/blog.js` con el HTML completo
+  (título, contenido y datos estructurados), guardado 1 minuto en Vercel: publicar no requiere volver a compilar.
+  La función usa `dist-blog/`, que `npm run build` genera a partir de `src/entry-blog.jsx`.
+- En local (`npm run dev`) el blog lo dibuja el navegador, sin la función.
+- El contenido se guarda como JSON del editor (TipTap) y lo dibuja `components/blog/Contenido.jsx`, que solo acepta los
+  bloques que conoce. Un bloque nuevo se agrega ahí y en `components/admin/blog/EditorTexto.jsx`.
+- La dirección de un artículo queda fija al publicarlo por primera vez.
 
 ## Estructura
 

@@ -113,3 +113,65 @@
     scroll-behavior: smooth;
   }
 }
+
+/* Contenido de un artículo del blog. Lo usan la página (components/blog/Contenido.jsx) y el editor del panel. */
+@layer components {
+  .articulo {
+    @apply text-[17px] leading-[1.75] break-words text-ink;
+  }
+  .articulo > :first-child {
+    margin-top: 0;
+  }
+  .articulo > :last-child {
+    margin-bottom: 0;
+  }
+  .articulo p {
+    @apply my-5;
+  }
+  .articulo h2 {
+    @apply mt-11 mb-4 scroll-mt-8 font-serif text-[26px] leading-[1.2] font-semibold md:text-[30px];
+  }
+  .articulo h3 {
+    @apply mt-8 mb-3 scroll-mt-8 font-serif text-[21px] leading-[1.25] font-semibold;
+  }
+  .articulo ul,
+  .articulo ol {
+    @apply my-5 pl-6;
+  }
+  .articulo ul {
+    list-style: disc;
+  }
+  .articulo ol {
+    list-style: decimal;
+  }
+  .articulo li {
+    @apply my-2;
+  }
+  .articulo li::marker {
+    @apply font-semibold text-clay;
+  }
+  .articulo li p {
+    @apply my-0;
+  }
+  .articulo a {
+    @apply font-medium text-clay underline decoration-gold decoration-2 underline-offset-4 hover:text-clay-dark;
+  }
+  .articulo blockquote {
+    @apply mx-0 my-7 rounded-[4px_20px_20px_4px] border-0 border-l-4 border-solid border-gold bg-mist px-6 py-4 font-serif text-[19px] italic;
+  }
+  .articulo blockquote p {
+    @apply my-2;
+  }
+  .articulo img {
+    @apply my-7 block h-auto max-w-full rounded-[20px_20px_20px_6px];
+  }
+  .articulo hr {
+    @apply my-10 border-0 border-t border-solid border-line;
+  }
+}
+
+/* Editor del blog: la imagen seleccionada se resalta (su descripción se escribe en la barra) */
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}

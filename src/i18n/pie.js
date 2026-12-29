@@ -116,7 +116,7 @@ export const PIE_MESSAGES = {
     pie: {
       desc: 'Consultoría de Alta Dirección en Comercio Exterior, Cadena de Suministro Internacional y Finanzas Comerciales. Acompañamos a PYMEs y directivos a conquistar mercados globales con margen protegido y rigor normativo.',
       navTitulo: 'Navegación',
-      nav: ['Inicio', 'Sobre Juan Sebastián', 'Casos de Éxito COMEX', 'Servicios de Consultoría', 'Criterios y Normativa', 'Programas de Formación', 'Galería de Videos & Podcast', 'Sedes & Contacto'],
+      nav: ['Inicio', 'Sobre Juan Sebastián', 'Casos de Éxito COMEX', 'Servicios de Consultoría', 'Criterios y Normativa', 'Programas de Formación', 'Galería de Videos & Podcast', 'Blog de Comercio Exterior', 'Sedes & Contacto'],
       portTitulo: 'Portafolio Directivo',
       port: ['Potencialización Comercial', 'Dirección Financiera Estratégica', 'Estrategia Logística Global', 'Go to Market (Jugar a Ganar)', 'Exportación de Café & Frutas', 'Optimización de Costos Portuarios'],
       credTitulo: 'Credenciales & Experiencia',
@@ -248,7 +248,7 @@ export const PIE_MESSAGES = {
     pie: {
       desc: 'Executive Advisory in International Trade, Global Supply Chain, and Trade Finance. We partner with enterprises and corporate leaders to scale global markets with protected margins and regulatory rigor.',
       navTitulo: 'Navigation',
-      nav: ['Home', 'About Juan Sebastián', 'COMEX Case Studies', 'Consulting Services', 'Criteria & Regulations', 'Training Programs', 'Videos & Podcast Gallery', 'Offices & Contact'],
+      nav: ['Home', 'About Juan Sebastián', 'COMEX Case Studies', 'Consulting Services', 'Criteria & Regulations', 'Training Programs', 'Videos & Podcast Gallery', 'Foreign Trade Blog', 'Offices & Contact'],
       portTitulo: 'Executive Portfolio',
       port: ['Commercial Expansion', 'Strategic Trade Finance', 'Global Logistics Strategy', 'Go-to-Market Strategy', 'Coffee & Fresh Produce Export', 'Port Cost Optimization'],
       credTitulo: 'Credentials & Track Record',

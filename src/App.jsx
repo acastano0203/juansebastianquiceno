@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useProximoLead } from './data/LeadsContext';
 import ScrollAlNavegar from './components/ui/ScrollAlNavegar';
@@ -11,6 +12,8 @@ import Criterios from './pages/public/Criterios';
 import Programas from './pages/public/Programas';
 import VideosPodcast from './pages/public/VideosPodcast';
 import Sedes from './pages/public/Sedes';
+import Blog from './pages/public/Blog';
+import BlogArticulo from './pages/public/BlogArticulo';
 import Legal from './pages/public/Legal';
 import { RUTA_PRIVACIDAD, RUTA_TERMINOS } from './config/legal';
 import CafeVerde from './pages/public/CafeVerde';
@@ -45,10 +48,21 @@ import Resultados from './pages/admin/Resultados';
 import Reservas from './pages/admin/Reservas';
 import Cohortes from './pages/admin/Cohortes';
 import Cohorte from './pages/admin/Cohorte';
+import BlogPanel from './pages/admin/Blog';
 import DashboardCubicaje from './pages/admin/cubicaje/Dashboard';
 import ListaCubicajes from './pages/admin/cubicaje/Lista';
 import EditarCubicaje from './pages/admin/cubicaje/Editar';
 import DetalleCubicaje from './pages/admin/cubicaje/Detalle';
+
+// El editor de texto pesa: se descarga solo al escribir un artículo, no con el sitio
+const EditarArticulo = lazy(() => import('./pages/admin/BlogEditar'));
+const Editor = (props) => (
+  <Permiso modulo="blog">
+    <Suspense fallback={null}>
+      <EditarArticulo {...props} />
+    </Suspense>
+  </Permiso>
+);
 
 // "Briefs" y "Propuestas" del menú abren el prospecto con la próxima llamada
 function ProximoLead({ to }) {
@@ -70,6 +84,8 @@ export default function App() {
       <Route path="/criterios" element={<Criterios />} />
       <Route path="/programas" element={<Programas />} />
       <Route path="/videos-podcast" element={<VideosPodcast />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogArticulo />} />
       <Route path="/sedes" element={<Sedes />} />
       <Route path={RUTA_PRIVACIDAD} element={<Legal key="privacidad" doc="privacidad" />} />
       <Route path={RUTA_TERMINOS} element={<Legal key="terminos" doc="terminos" />} />
@@ -114,6 +130,9 @@ export default function App() {
         <Route path="cafe-verde" element={<Permiso modulo="cafe"><Reservas key="cafe" soloCafe /></Permiso>} />
         <Route path="cohortes" element={<Permiso modulo="cohortes"><Cohortes /></Permiso>} />
         <Route path="cohortes/:id" element={<Permiso modulo="cohortes"><Cohorte /></Permiso>} />
+        <Route path="blog" element={<Permiso modulo="blog"><BlogPanel /></Permiso>} />
+        <Route path="blog/nuevo" element={<Editor key="nuevo" />} />
+        <Route path="blog/:id" element={<Editor key="editar" />} />
         <Route path="cubicaje" element={<Permiso modulo="cubicaje"><DashboardCubicaje /></Permiso>} />
         <Route path="cubicaje/lista" element={<Permiso modulo="cubicaje"><ListaCubicajes /></Permiso>} />
         <Route path="cubicaje/nuevo" element={<Permiso modulo="cubicaje"><EditarCubicaje key="nuevo" /></Permiso>} />

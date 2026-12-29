@@ -1,10 +1,12 @@
 // SEO del sitio público: título y descripción de cada página, y qué páginas pueden salir en Google.
 // Una página pública nueva se agrega aquí: con eso queda en el sitemap y se genera su HTML al compilar
 // (scripts/prerender.mjs). Lo que no esté en PAGINAS_SEO se marca "noindex".
+// Con dinamica: true su HTML no se genera al compilar sino en cada visita (el blog: src/entry-blog.jsx).
 // Los textos en inglés solo cambian la pestaña de quien elige inglés: Google recibe siempre el español.
 import { RESPONSABLE, RUTA_PRIVACIDAD, RUTA_TERMINOS } from './legal';
 import { CURSO_CAFE, RUTA_CURSO_CAFE } from './cursoCafe';
 import { RUTA_CAFE_VERDE } from './cafeVerde';
+import { RUTA_BLOG, rutaArticulo } from '../lib/blog';
 
 export const SITIO = RESPONSABLE.sitio;
 export const MARCA = 'Juan Sebastián Quiceno';
@@ -92,6 +94,17 @@ export const PAGINAS_SEO = {
       descripcion: 'Direct presence in Colombia and the United States to support your foreign trade operations and negotiations. See our offices and how to reach us.',
     },
   },
+  [RUTA_BLOG]: {
+    dinamica: true,
+    es: {
+      titulo: 'Blog de comercio exterior y exportación | Juan Sebastián Quiceno',
+      descripcion: 'Guías y análisis de comercio exterior: cómo exportar café y otros productos de Colombia, costos, aduanas, logística y negociación internacional.',
+    },
+    en: {
+      titulo: 'Foreign trade and export blog | Juan Sebastián Quiceno',
+      descripcion: 'Guides and analysis on foreign trade: exporting coffee and other products from Colombia, costs, customs, logistics and international negotiation.',
+    },
+  },
   [RUTA_CAFE_VERDE]: {
     es: {
       titulo: 'Café verde de Colombia para exportación | Juan Sebastián Quiceno',
@@ -160,6 +173,8 @@ function datosEstructurados(ruta) {
     ];
   } else if (ruta === '/sobre-mi') {
     grafo = [PERSONA];
+  } else if (ruta === RUTA_BLOG) {
+    grafo = [{ '@type': 'Blog', '@id': `${SITIO}${RUTA_BLOG}#blog`, url: SITIO + RUTA_BLOG, name: PAGINAS_SEO[RUTA_BLOG].es.titulo, inLanguage: 'es', author: PERSONA, publisher: { '@id': ID_PERSONA } }];
   } else if (ruta === RUTA_CURSO_CAFE) {
     grafo = [
       {
@@ -182,6 +197,35 @@ function datosEstructurados(ruta) {
   return grafo && { '@context': 'https://schema.org', '@graph': grafo };
 }
 
+const NO_INDEXAR = { titulo: MARCA, canonica: null, datos: null, etiquetas: [['name', 'robots', 'noindex']] };
+
+function cabeza({ titulo, descripcion, canonica, datos, lang = 'es', tipo = 'website', imagen, imagenAlt, extra = [] }) {
+  return {
+    titulo,
+    canonica,
+    datos,
+    etiquetas: [
+      ['name', 'description', descripcion],
+      ['property', 'og:type', tipo],
+      ['property', 'og:site_name', MARCA],
+      ['property', 'og:locale', lang === 'en' ? 'en_US' : 'es_CO'],
+      ['property', 'og:title', titulo],
+      ['property', 'og:description', descripcion],
+      ['property', 'og:url', canonica],
+      ['property', 'og:image', imagen || IMAGEN_COMPARTIR],
+      // La portada de un artículo tiene la misma proporción, pero su tamaño depende de la foto original
+      ...(imagen
+        ? [['property', 'og:image:alt', imagenAlt]].filter((e) => e[2])
+        : [
+            ['property', 'og:image:width', '1200'],
+            ['property', 'og:image:height', '630'],
+          ]),
+      ['name', 'twitter:card', 'summary_large_image'],
+      ...extra,
+    ],
+  };
+}
+
 /**
  * Todo lo que va en el <head> para una dirección. Lo usan el navegador (components/ui/Seo.jsx) y la
  * generación del HTML (scripts/prerender.mjs), para que ambos digan exactamente lo mismo.
@@ -190,25 +234,61 @@ function datosEstructurados(ruta) {
 export function seoDe(pathname, lang = 'es') {
   const ruta = sinBarraFinal(pathname);
   const pagina = PAGINAS_SEO[ruta];
-  if (!pagina) return { titulo: MARCA, canonica: null, datos: null, etiquetas: [['name', 'robots', 'noindex']] };
+  if (!pagina) return NO_INDEXAR;
   const { titulo, descripcion } = pagina[lang] || pagina.es;
-  const canonica = SITIO + ruta;
-  return {
-    titulo,
-    canonica,
-    datos: datosEstructurados(ruta),
-    etiquetas: [
-      ['name', 'description', descripcion],
-      ['property', 'og:type', 'website'],
-      ['property', 'og:site_name', MARCA],
-      ['property', 'og:locale', lang === 'en' ? 'en_US' : 'es_CO'],
-      ['property', 'og:title', titulo],
-      ['property', 'og:description', descripcion],
-      ['property', 'og:url', canonica],
-      ['property', 'og:image', IMAGEN_COMPARTIR],
-      ['property', 'og:image:width', '1200'],
-      ['property', 'og:image:height', '630'],
-      ['name', 'twitter:card', 'summary_large_image'],
+  return cabeza({ titulo, descripcion, canonica: SITIO + ruta, datos: datosEstructurados(ruta), lang });
+}
+
+/** Título de un artículo en Google: con la marca al final si cabe. */
+export function tituloArticulo(a) {
+  const titulo = (a.seo_titulo || a.titulo || '').trim();
+  const conMarca = `${titulo} | ${MARCA}`;
+  return conMarca.length <= 65 ? conMarca : titulo;
+}
+
+/** El <head> de un artículo del blog (datos de la base; null: no existe). Los artículos están en español. */
+export function seoArticulo(a) {
+  if (!a) return NO_INDEXAR;
+  const canonica = SITIO + rutaArticulo(a.slug);
+  const descripcion = (a.seo_descripcion || a.resumen || '').trim();
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': `${canonica}#articulo`,
+        mainEntityOfPage: canonica,
+        headline: a.titulo,
+        description: descripcion,
+        image: a.portada_url || IMAGEN_COMPARTIR,
+        datePublished: a.publicado_en,
+        dateModified: a.actualizado_en,
+        inLanguage: 'es',
+        ...(a.categoria ? { articleSection: a.categoria } : {}),
+        author: PERSONA,
+        publisher: { '@id': ID_PERSONA },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: SITIO + RUTA_BLOG },
+          { '@type': 'ListItem', position: 3, name: a.titulo, item: canonica },
+        ],
+      },
     ],
   };
+  return cabeza({
+    titulo: tituloArticulo(a),
+    descripcion,
+    canonica,
+    datos,
+    tipo: 'article',
+    imagen: a.portada_url,
+    imagenAlt: a.portada_alt,
+    extra: [
+      ['property', 'article:published_time', a.publicado_en],
+      ['property', 'article:modified_time', a.actualizado_en],
+    ],
+  });
 }

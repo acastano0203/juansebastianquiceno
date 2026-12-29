@@ -2,6 +2,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
+  "functions": {
+    "api/blog.js": {
+      "includeFiles": "dist-blog/**",
+      "maxDuration": 20
+    }
+  },
   "redirects": [
     {
       "source": "/presentacion-del-curso",
@@ -44,6 +50,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/sitemap-blog.xml",
+      "destination": "/api/blog?sitemap=1"
+    },
     {
       "source": "/admin",
       "destination": "/app.html"

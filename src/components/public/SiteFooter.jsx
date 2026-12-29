@@ -11,7 +11,7 @@ import { Elemento, Grupo } from '../ui/Aparecer';
 import logo from '../../assets/logo-juan-sebastian-quiceno.svg';
 
 // Mismos destinos que el pie de juansebastianquiceno.com, ahora como páginas propias
-const NAV = ['/', '/sobre-mi', '/casos-de-exito', '/servicios', '/criterios', '/programas', '/videos-podcast', '/sedes'];
+const NAV = ['/', '/sobre-mi', '/casos-de-exito', '/servicios', '/criterios', '/programas', '/videos-podcast', '/blog', '/sedes'];
 // Cada ítem del portafolio abre su servicio o su caso concreto, no la página en general
 const PORTAFOLIO = [
   '/servicios#servicio-1', // Potencialización Comercial

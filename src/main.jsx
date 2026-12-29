@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './lib/AuthContext';
 import { LeadsProvider } from './data/LeadsContext';
 import { LanguageProvider } from './i18n/LanguageContext';
+import { BlogInicial, leerDatosIniciales } from './components/blog/datosBlog';
 import App from './App';
 import './index.css';
 
@@ -19,7 +20,9 @@ createRoot(document.getElementById('root')).render(
       <LanguageProvider>
         <AuthProvider>
           <LeadsProvider>
-            <App />
+            <BlogInicial.Provider value={leerDatosIniciales()}>
+              <App />
+            </BlogInicial.Provider>
           </LeadsProvider>
         </AuthProvider>
       </LanguageProvider>
