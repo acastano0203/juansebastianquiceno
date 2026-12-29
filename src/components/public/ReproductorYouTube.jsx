@@ -100,8 +100,10 @@ function BotonControl({ etiqueta, onClick, children }) {
  *   portadaPausa recibe entonces (reanudar, iniciado): iniciado=false antes del primer play (la portada debe ser opaca).
  * escala: YouTube elige la calidad según el tamaño del reproductor; con escala 2 el iframe mide el doble y se muestra
  *   reducido a la mitad, así entrega 720p/1080p en un recuadro mediano en lugar de 360p/480p (sigue adaptándose a la conexión).
+ * vertical: Short en un marco 9:16. El recorte ya deja fuera el título de YouTube, así que no lleva la franja oscura
+ *   de arriba, que taparía los textos propios del video.
  */
-export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa, conSubtitulos = false, idioma = 'es', onTerminado, autoplay = true, escala = 1 }) {
+export default function ReproductorYouTube({ videoId, titulo, textos, portadaPausa, conSubtitulos = false, idioma = 'es', onTerminado, autoplay = true, escala = 1, vertical = false }) {
   const marco = useRef(null);
   const destino = useRef(null);
   const player = useRef(null);
@@ -292,7 +294,7 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
   const sonando = estado === 'reproduciendo';
 
   return (
-    <div ref={marco} className="group/rep absolute inset-0 overflow-hidden bg-ink">
+    <div ref={marco} className="group/rep @container absolute inset-0 overflow-hidden bg-ink">
       {/* El iframe es 80px más alto por arriba y por abajo que el marco visible. YouTube ajusta el video al ancho,
           así que el video se ve completo, y lo que YouTube pinta en los bordes del iframe (barra con título,
           foto y nombre del canal arriba; logo de YouTube abajo a la derecha) queda fuera del recorte. */}
@@ -308,7 +310,7 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
       <button type="button" onClick={alternar} aria-label={sonando ? textos.pausar : textos.reproducir} className="absolute inset-0 cursor-pointer border-0 bg-transparent p-0" />
 
       {/* Franja superior: el reproductor de YouTube muestra el título unos segundos al arrancar */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[72px] bg-gradient-to-b from-ink to-transparent" />
+      {!vertical && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[72px] bg-gradient-to-b from-ink to-transparent" />}
 
       {/* Mientras carga: fondo de la marca con un indicador (sin imágenes); al arrancar se desvanece */}
       <div
@@ -336,10 +338,11 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
         </button>
       )}
 
-      {/* Barra de controles */}
+      {/* Barra de controles. En marcos angostos (Shorts) el avance va en su propia línea, arriba de los botones;
+          en los muy angostos (celular) se oculta el tiempo para que quepan todos los botones */}
       <div
         className={
-          'absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent px-3 pt-10 pb-3 transition-opacity duration-300 md:gap-3 md:px-5 md:pb-4 ' +
+          'absolute inset-x-0 bottom-0 flex items-center gap-2.5 @max-[360px]:flex-wrap @max-[360px]:justify-between @max-[360px]:gap-y-1 @max-[360px]:px-3 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent px-3 pt-10 pb-3 transition-opacity duration-300 md:gap-3 md:px-5 md:pb-4 ' +
           (estado === 'reproduciendo' ? 'opacity-0 group-hover/rep:opacity-100 focus-within:opacity-100' : 'opacity-100') +
           (estado === 'cargando' ? ' invisible' : '')
         }
@@ -347,10 +350,10 @@ export default function ReproductorYouTube({ videoId, titulo, textos, portadaPau
         <BotonControl etiqueta={sonando ? textos.pausar : textos.reproducir} onClick={alternar}>
           {sonando ? <Pause size={18} fill="currentColor" strokeWidth={0} /> : <Play size={18} className="ml-0.5" fill="currentColor" strokeWidth={0} />}
         </BotonControl>
-        <span className="w-[86px] flex-none text-center text-[12px] font-semibold text-white tabular-nums md:text-[13px]">
+        <span className="w-[86px] flex-none text-center @max-[230px]:hidden text-[12px] font-semibold text-white tabular-nums md:text-[13px]">
           {mmss(actual)} / {mmss(tiempo.total)}
         </span>
-        <div className="relative flex h-10 min-w-0 flex-1 items-center">
+        <div className="relative flex h-10 min-w-0 flex-1 items-center @max-[360px]:order-first @max-[360px]:h-7 @max-[360px]:basis-full">
           <div className="pointer-events-none absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-white/20">
             <div className="h-full rounded-full bg-gold" style={{ width: `${avance}%` }} />
           </div>

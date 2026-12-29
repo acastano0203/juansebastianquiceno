@@ -44,12 +44,12 @@ import caso7 from '../../assets/curso-cafe/caso-7.jpg'; // portada del Short de 
 // Landing de campaña (anuncios) del curso pregrabado. Lleva el menú del sitio para que nadie quede
 // sin salida; los llamados a comprar se repiten a lo largo de la página y en la barra fija del celular.
 
-// Testimonios reales en video (YouTube), en el orden de t('curso.evidencia.casos')
+// Testimonios reales en video (YouTube), en el orden de t('curso.evidencia.casos'). vertical: es un Short (9:16)
 const CASOS = [
-  { id: 'anZoQHRwLZw', img: caso5 },
-  { id: 'FYwuxrAUEvc', img: caso6 },
+  { id: 'anZoQHRwLZw', img: caso5, vertical: true },
+  { id: 'FYwuxrAUEvc', img: caso6, vertical: true },
   { id: 'O-pb-PaJLHg', img: caso1 },
-  { id: '-uvwSjtQSok', img: caso7 },
+  { id: '-uvwSjtQSok', img: caso7, vertical: true },
 ];
 const ICONOS_PROBLEMA = [Scale, CircleAlert, CircleAlert];
 const ICONOS_PERFIL = [Coffee, Store, Users];
@@ -112,20 +112,25 @@ function H2({ t1, em, claro = false, className = '' }) {
   );
 }
 
-/** Video con portada propia: YouTube solo se carga al pulsar reproducir */
-function Video({ id, img, titulo, etiqueta, children, className = '' }) {
+/**
+ * Video con portada propia: YouTube solo se carga al pulsar reproducir.
+ * vertical: al reproducir, el marco pasa a 9:16 para que el Short se vea completo (en un cuadro se le cortarían
+ * los textos de arriba y de abajo).
+ */
+function Video({ id, img, titulo, etiqueta, children, vertical = false, className = '' }) {
   const { t } = useI18n();
   const [activo, setActivo] = useState(false);
   const cerca = usePrecalentarCerca();
   return (
-    <div ref={cerca} className={'relative overflow-hidden bg-ink ' + className}>
+    <div ref={cerca} className={'relative overflow-hidden bg-ink ' + className} style={activo && vertical ? { aspectRatio: '9 / 16' } : undefined}>
       {activo ? (
         <ReproductorYouTube
           videoId={id}
           titulo={titulo}
+          vertical={vertical}
           textos={t('videos.controles')}
           portadaPausa={(reanudar) => (
-            <button type="button" onClick={reanudar} aria-label={t('videos.controles.reproducir')} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-ink/40 p-0">
+            <button type="button" onClick={reanudar} aria-label={t('videos.controles.reproducir')} className={'absolute inset-0 grid cursor-pointer place-items-center border-0 p-0 ' + (vertical ? 'bg-ink/10' : 'bg-ink/40')}>
               <span className="grid size-16 place-items-center rounded-full bg-gold text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)]">
                 <Play size={26} fill="currentColor" aria-hidden="true" />
               </span>
@@ -188,6 +193,7 @@ function Hero() {
             <Video
               id={CURSO_CAFE.videoVenta}
               img={portadaVideo}
+              vertical
               titulo={h.videoTitulo}
               etiqueta={h.video}
               className="mx-auto aspect-[9/16] w-[82%] max-w-[340px] rounded-[24px_64px_24px_6px] border-2 border-gold/40 shadow-[0_30px_60px_rgba(0,0,0,.35)]"
@@ -266,6 +272,7 @@ function Evidencia() {
                 <Video
                   id={c.id}
                   img={c.img}
+                  vertical={c.vertical}
                   titulo={caso.titulo}
                   etiqueta={t('curso.evidencia.reproducir', { titulo: caso.titulo })}
                   className="aspect-square rounded-[22px_22px_22px_6px]"

@@ -31,6 +31,7 @@ function Vitrina() {
           <ReproductorYouTube
             videoId={CURSO_CAFE.videoVenta}
             titulo={b.reproducir}
+            vertical
             textos={t('videos.controles')}
             portadaPausa={(reanudar) => (
               <button type="button" onClick={reanudar} aria-label={t('videos.controles.reproducir')} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-ink/40 p-0">
