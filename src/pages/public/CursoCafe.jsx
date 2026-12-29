@@ -49,7 +49,7 @@ const CASOS = [
   { id: 'anZoQHRwLZw', img: caso5 },
   { id: 'FYwuxrAUEvc', img: caso6 },
   { id: 'O-pb-PaJLHg', img: caso1 },
-  { id: 'gCCPsbpd9dM', img: caso7 },
+  { id: '-uvwSjtQSok', img: caso7 },
 ];
 const ICONOS_PROBLEMA = [Scale, CircleAlert, CircleAlert];
 const ICONOS_PERFIL = [Coffee, Store, Users];
